@@ -1,0 +1,2 @@
+div_trace(a,b)=print(a);print(a/b)
+div_trace(12,3)

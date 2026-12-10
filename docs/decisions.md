@@ -61,3 +61,7 @@ La interfaz `Frontend` acepta bytes, etiqueta de origen y límites, y devuelve u
 ## 015. Transporte exacto de vectores
 
 El CLI devuelve enteros como cadenas decimales etiquetadas e incluye la salida parcial y el código de trampa al invocar una función. Esto permite que un evaluador distinga un valor correcto, una impresión y un fallo esperado incluso en clientes con números de doble precisión. Las 214 observaciones de referencia se prueban ejecutando el binario.
+
+## 016. Superficies experimentales `exp04@1` y `exp05@1` con inferencia monomórfica compartida
+
+**Implementada; extiende ADR 014.** Las superficies `exp04@1` (firmas con tipos inferidos) y `exp05@1` (operadores compactos `? :`, `;`, `id=init;cuerpo` sobre firmas inferidas) reutilizan el mismo lexer parametrizado, parser de expresiones acotado, motor compartido de inferencia monomórfica (`infer.rs`), bajada a IR (`lower.rs`) y verificador del núcleo (`axl::verify`). La inferencia usa unificación iterativa acotada sobre `{int, bool, str, unit}` más la restricción no-`unit` para `==`/`!=`/`print`, soporta referencias adelantadas y recursión mutua, y rechaza explícitamente tipos indeterminados con `T_AMBIGUOUS` sin adivinar nunca un tipo. `infija@1` conserva compatibilidad estricta (exigiendo firmas explícitas con `T_SIGNATURE` y rechazando `?`/`;` con `L_TOKEN`). Esta incorporación amplía las superficies medibles en Fase 2 sin seleccionar una sintaxis definitiva y sin modificar la semántica del núcleo.

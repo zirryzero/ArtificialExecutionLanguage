@@ -1,0 +1,2 @@
+max(a,b)=if(a>b,a,b)
+print(max(4,9))

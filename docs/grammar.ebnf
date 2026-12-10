@@ -14,6 +14,32 @@ infix_v1_program = infix_v1_named | infix_v1_implicit ;
 infix_v1_named = infix_v1_function, {newline, infix_v1_function}, [newline] ;
 infix_v1_implicit = {infix_v1_function, newline}, infix, [newline] ;
 infix_v1_function = signature, "=", infix ;
+
+(* Superficies experimentales de producción exp04@1 y exp05@1.
+   Ambas admiten anotaciones opcionales de parámetro y resultado; los tipos omitidos
+   se resuelven mediante inferencia monomórfica determinista (T_AMBIGUOUS si quedan
+   indeterminados). La cabecera de función se distingue de forma no ambigua por el
+   patrón `id "(" ... ")" (":" | "=")` al inicio de línea. *)
+opt_signature = id, "(", [opt_param, {",", opt_param}], ")", [":", type] ;
+opt_param     = id, [":", type] ;
+
+exp04_v1_program  = exp04_v1_named | exp04_v1_implicit ;
+exp04_v1_named    = exp04_v1_function, {newline, exp04_v1_function}, [newline] ;
+exp04_v1_implicit = {exp04_v1_function, newline}, infix, [newline] ;
+exp04_v1_function = opt_signature, "=", infix ;
+
+(* exp05@1 añade ?, ;, ternario compacto (cond?si:no), enlace compacto (id=init;cuerpo)
+   y secuencia compacta (a;b). Las ramas de ? : aceptan exp05_expr completo; usar
+   paréntesis `(c?a:b);d` para secuenciar tras un ternario. *)
+exp05_v1_program  = exp05_v1_named | exp05_v1_implicit ;
+exp05_v1_named    = exp05_v1_function, {newline, exp05_v1_function}, [newline] ;
+exp05_v1_implicit = {exp05_v1_function, newline}, exp05_expr, [newline] ;
+exp05_v1_function = opt_signature, "=", exp05_expr ;
+exp05_expr        = id, "=", exp05_tern, ";", exp05_expr
+                  | exp05_tern, [";", exp05_expr] ;
+exp05_tern        = disjunction, ["?", exp05_expr, ":", exp05_expr] ;
+(* En exp05@1, `(...)` y argumentos de llamada aceptan `exp05_expr`. *)
+
 function      = signature, "=", body ;
 signature     = id, "(", [param, {",", param}], ")", ":", type ;
 param         = id, ":", type ;

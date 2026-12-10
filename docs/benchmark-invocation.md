@@ -1,16 +1,16 @@
-# Benchmark contract · infija@1 · wire schema 1
+# Benchmark contract · infija@1, exp04@1, exp05@1 · wire schema 1
 
-Build with `cargo build --locked --release --bin axl`. Set `AXL_BIN` to the absolute executable path. Programs are UTF-8 bytes, with LF or CRLF. Select `--surface infija@1` to pin the revision. The alias `infija` currently selects revision 1.
+Build with `cargo build --locked --release --bin axl`. Set `AXL_BIN` to the absolute executable path. Programs are UTF-8 bytes, with LF or CRLF. Discover supported surfaces from `axl --version` (currently `axl 0.1.0 infija@1 exp04@1 exp05@1 core@1`). Select `--surface infija@1`, `--surface exp04@1`, or `--surface exp05@1` to pin a revision. The aliases `infija`, `exp04`, and `exp05` currently select revision 1. Unimplemented surfaces (e.g. `exp07@1`, `arbol@1`) return exit `4` with `F_SURFACE`.
 
 | Command | Successful stdout | Failure |
 |---|---|---|
-| `axl check [--surface infija] file.axl` | Empty | One JSON diagnostic on stderr |
-| `axl ir file.axl` | Canonical semantic IR JSON and LF | One JSON diagnostic on stderr |
-| `axl run file.axl` | Exact AXL output bytes | Prior output on stdout, diagnostic on stderr |
-| `axl invoke --function NAME --args-json JSON file.axl` | One JSON observation and LF | Once invoked, observation on stdout and diagnostic on stderr. Argument decoding, file or compilation failures produce only stderr. |
-| `axl --version` | Package, surface and core revisions | — |
+| `axl check [--surface infija@1\|exp04@1\|exp05@1] file.axl` | Empty | One JSON diagnostic on stderr |
+| `axl ir [--surface ...] file.axl` | Canonical semantic IR JSON and LF | One JSON diagnostic on stderr |
+| `axl run [--surface ...] file.axl` | Exact AXL output bytes | Prior output on stdout, diagnostic on stderr |
+| `axl invoke [--surface ...] --function NAME --args-json JSON file.axl` | One JSON observation and LF | Once invoked, observation on stdout and diagnostic on stderr. Argument decoding, file or compilation failures produce only stderr. |
+| `axl --version` | Package, all supported surface revisions, and core revision | — |
 
-Exit codes are 0 for success, 2 for source rejection (including frontend resource limits), 3 for program traps or interpreter resource exhaustion, and 4 for command, host or configuration errors. A diagnostic has a stable `code` and `phase`. Frontend phases include `lex`, `parse`, `resolve` and `type`. Source spans are half-open byte ranges. Invalid UTF-8 refers to bytes in the original input. A size-limited diagnostic retains `schema`, `phase`, `code` and `truncated:true`.
+Exit codes are 0 for success, 2 for source rejection (including `T_AMBIGUOUS` when monomorphic inference leaves an unresolved type and frontend resource limits), 3 for program traps or interpreter resource exhaustion, and 4 for command, host or configuration errors. A diagnostic has a stable `code` and `phase`. Frontend phases include `lex`, `parse`, `resolve` and `type`. Source spans are half-open byte ranges. Invalid UTF-8 refers to bytes in the original input. A size-limited diagnostic retains `schema`, `phase`, `code` and `truncated:true`.
 
 ## Scalar values
 

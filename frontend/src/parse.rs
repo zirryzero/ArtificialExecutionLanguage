@@ -1,12 +1,12 @@
 use super::lex::{Kind, Token};
-use super::{Error, Limits, Result, Span};
+use super::{Error, Limits, Result, Span, Syntax};
 use axl::{Binary, Type, Unary, Value};
 
 pub(super) struct Decl<'a> {
     pub name: &'a str,
     pub span: Span,
-    pub params: Vec<(&'a str, Type, Span)>,
-    pub result: Type,
+    pub params: Vec<(&'a str, Option<Type>, Span)>,
+    pub result: Option<Type>,
 }
 pub(super) struct Item<'a> {
     pub header: Option<Decl<'a>>,
@@ -49,7 +49,47 @@ fn reserved(s: &str) -> bool {
             | "not"
     )
 }
-pub(super) fn parse<'a>(text: &'a str, tokens: &[Token], limits: Limits) -> Result<Vec<Item<'a>>> {
+fn is_fn_header(line: &[Token], text: &str) -> bool {
+    if line.len() < 3 {
+        return false;
+    }
+    let first = line[0];
+    if first.kind != Kind::Word || reserved(first.text(text)) {
+        return false;
+    }
+    if line[1].text(text) != "(" {
+        return false;
+    }
+    let mut depth = 0usize;
+    let mut close = None;
+    for (idx, tok) in line.iter().enumerate().skip(1) {
+        match tok.text(text) {
+            "(" => depth += 1,
+            ")" => {
+                depth = depth.saturating_sub(1);
+                if depth == 0 {
+                    close = Some(idx);
+                    break;
+                }
+            }
+            _ => {}
+        }
+    }
+    let Some(close_idx) = close else {
+        return false;
+    };
+    matches!(
+        line.get(close_idx + 1).map(|t| t.text(text)),
+        Some("=" | ":")
+    )
+}
+
+pub(super) fn parse<'a>(
+    text: &'a str,
+    tokens: &[Token],
+    limits: Limits,
+    mode: Syntax,
+) -> Result<Vec<Item<'a>>> {
     let mut items = vec![];
     let mut nodes = 0;
     let mut implicit = false;
@@ -74,14 +114,19 @@ pub(super) fn parse<'a>(text: &'a str, tokens: &[Token], limits: Limits) -> Resu
             index: 0,
             nodes: &mut nodes,
             limits,
+            syntax: mode,
         };
-        let header = if line.iter().any(|t| matches!(t.text(text), ":" | "=")) {
+        let has_header = match mode {
+            Syntax::Infix => line.iter().any(|t| matches!(t.text(text), ":" | "=")),
+            Syntax::Exp04 | Syntax::Exp05 => is_fn_header(line, text),
+        };
+        let header = if has_header {
             Some(p.signature()?)
         } else {
             implicit = true;
             None
         };
-        let body = p.expr(0, 1)?;
+        let body = p.body_expr(1)?;
         if p.index != line.len() {
             return Err(syntax(
                 "P_TRAILING",
@@ -99,6 +144,7 @@ struct Parser<'a, 'b> {
     index: usize,
     nodes: &'b mut usize,
     limits: Limits,
+    syntax: Syntax,
 }
 impl<'a> Parser<'a, '_> {
     fn peek(&self) -> Option<&'a str> {
@@ -147,15 +193,7 @@ impl<'a> Parser<'a, '_> {
             Ok((s, t.span))
         }
     }
-    fn ty(&mut self) -> Result<Type> {
-        if !self.take(":") {
-            return Err(Error::new(
-                "type",
-                "T_SIGNATURE",
-                Some(self.span()),
-                "Signature requires an explicit type",
-            ));
-        }
+    fn ty_name(&mut self) -> Result<Type> {
         let t = self.bump()?;
         match t.text(self.text) {
             "int" => Ok(Type::Int),
@@ -164,6 +202,20 @@ impl<'a> Parser<'a, '_> {
             "unit" => Ok(Type::Unit),
             _ => Err(syntax("P_TYPE", t.span, "Unknown type")),
         }
+    }
+    fn ty(&mut self) -> Result<Option<Type>> {
+        if self.take(":") {
+            return Ok(Some(self.ty_name()?));
+        }
+        if self.syntax == Syntax::Infix {
+            return Err(Error::new(
+                "type",
+                "T_SIGNATURE",
+                Some(self.span()),
+                "Signature requires an explicit type",
+            ));
+        }
+        Ok(None)
     }
     fn signature(&mut self) -> Result<Decl<'a>> {
         let (name, span) = self.name()?;
@@ -212,6 +264,63 @@ impl<'a> Parser<'a, '_> {
             height,
         })
     }
+    fn body_expr(&mut self, depth: usize) -> Result<Expr<'a>> {
+        match self.syntax {
+            Syntax::Infix | Syntax::Exp04 => self.expr(0, depth),
+            Syntax::Exp05 => self.exp05_expr(depth),
+        }
+    }
+    fn exp05_expr(&mut self, depth: usize) -> Result<Expr<'a>> {
+        if depth > self.limits.depth {
+            return Err(syntax(
+                "F_DEPTH",
+                self.span(),
+                "Parser nesting limit exceeded",
+            ));
+        }
+        // Compact let binding: `id = init ; body` (only when `id` is a non-reserved word followed by `=`)
+        if let (Some(t0), Some(t1)) = (self.tokens.get(self.index), self.tokens.get(self.index + 1))
+            && t0.kind == Kind::Word
+            && !reserved(t0.text(self.text))
+            && t1.text(self.text) == "="
+        {
+            let name = t0.text(self.text);
+            let name_span = t0.span;
+            self.index += 2;
+            let init = self.exp05_tern(depth + 1)?;
+            self.need(";")?;
+            let body = self.exp05_expr(depth + 1)?;
+            let span = Span {
+                start: name_span.start,
+                end: body.span.end,
+            };
+            return self.node(Form::Let(name, name_span), vec![init, body], span);
+        }
+        let first = self.exp05_tern(depth)?;
+        if self.take(";") {
+            let second = self.exp05_expr(depth + 1)?;
+            let span = Span {
+                start: first.span.start,
+                end: second.span.end,
+            };
+            return self.node(Form::Seq, vec![first, second], span);
+        }
+        Ok(first)
+    }
+    fn exp05_tern(&mut self, depth: usize) -> Result<Expr<'a>> {
+        let cond = self.expr(0, depth)?;
+        if self.take("?") {
+            let then_branch = self.exp05_expr(depth + 1)?;
+            self.need(":")?;
+            let else_branch = self.exp05_expr(depth + 1)?;
+            let span = Span {
+                start: cond.span.start,
+                end: else_branch.span.end,
+            };
+            return self.node(Form::If, vec![cond, then_branch, else_branch], span);
+        }
+        Ok(cond)
+    }
     fn expr(&mut self, min: u8, depth: usize) -> Result<Expr<'a>> {
         if depth > self.limits.depth {
             return Err(syntax(
@@ -241,7 +350,7 @@ impl<'a> Parser<'a, '_> {
         let mut span = token.span;
         let value = match word {
             "(" => {
-                let mut expr = self.expr(0, depth + 1)?;
+                let mut expr = self.body_expr(depth + 1)?;
                 self.need(")")?;
                 expr.span = Span {
                     start: span.start,
@@ -326,7 +435,7 @@ impl<'a> Parser<'a, '_> {
                                 "Too many operands",
                             ));
                         }
-                        args.push(self.expr(0, depth + 1)?);
+                        args.push(self.body_expr(depth + 1)?);
                         if !self.take(",") {
                             break;
                         }

@@ -1,4 +1,5 @@
-use crate::parse::{Decl, Expr, Form, Item};
+use crate::infer::ResolvedItem;
+use crate::parse::{Expr, Form};
 use crate::{Error, Result, Span};
 use axl::{Binary, BindingId, Function, NodeId, Op, Origin, Program, Type, Unary};
 use std::collections::{BTreeMap, BTreeSet};
@@ -20,48 +21,18 @@ fn require(actual: Type, expected: Type, s: Span) -> Result<()> {
     e.actual = Some(actual);
     Err(e)
 }
-pub(super) fn lower(items: Vec<Item<'_>>, source: &str, label: &str) -> Result<Program> {
+pub(super) fn lower(items: Vec<ResolvedItem<'_>>, source: &str, label: &str) -> Result<Program> {
     let mut signatures = BTreeMap::new();
-    let mut bodies = Vec::new();
-    for item in items {
-        let d = item.header.unwrap_or_else(|| Decl {
-            name: "main",
-            span: item.body.span,
-            params: vec![],
-            result: Type::Unit,
-        });
-        if signatures
-            .insert(
-                d.name,
-                (d.params.iter().map(|p| p.1).collect::<Vec<_>>(), d.result),
-            )
-            .is_some()
-        {
-            return Err(err(
-                "N_DUP_FUNCTION",
-                d.span,
-                "Function defined twice (including implicit entry)",
-            ));
-        }
-        if d.name == "main" && (!d.params.is_empty() || d.result != Type::Unit) {
-            return Err(err(
-                "N_ENTRY",
-                d.span,
-                "Entry must take zero parameters and return unit",
-            ));
-        }
-        bodies.push((d, item.body));
-    }
-    if !signatures.contains_key("main") {
-        return Err(Error::new(
-            "resolve",
-            "N_ENTRY",
-            None,
-            "Missing entry point",
-        ));
+    for item in &items {
+        let d = &item.decl;
+        signatures.insert(
+            d.name,
+            (d.params.iter().map(|p| p.1).collect::<Vec<_>>(), d.result),
+        );
     }
     let mut program = Program::default();
-    for (d, body) in bodies {
+    for item in items {
+        let d = item.decl;
         let mut ctx = Context {
             fun: Function::new(d.name, d.result),
             signatures: &signatures,
@@ -75,8 +46,8 @@ pub(super) fn lower(items: Vec<Item<'_>>, source: &str, label: &str) -> Result<P
             let id = ctx.fun.parameter(name, ty);
             ctx.scope.insert(name, (id, ty));
         }
-        let (_, ty) = ctx.emit(&body)?;
-        require(ty, d.result, body.span)?;
+        let (_, ty) = ctx.emit(&item.body)?;
+        require(ty, d.result, item.body.span)?;
         program.0.push(ctx.fun);
     }
     Ok(program)

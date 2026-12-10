@@ -18,7 +18,14 @@ for (const t of corpus.filter(t => t.status === "executable_v0_1")) {
       value: t.return_type === "int" ? item.expected.int : (item.expected ?? null) },
     output: item.expected_stdout ?? "", code: item.expected_trap ?? null
   }));
-  rows.push({ id: t.id, entry: t.entry_fn, source: t.source.infija, cases });
+  rows.push({
+    id: t.id,
+    entry: t.entry_fn,
+    source: t.source.infija,
+    exp04: t.source.exp04_type_inferred,
+    exp05: t.source.exp05_tokenizer_aware_ops,
+    cases,
+  });
 }
 assert.equal(rows.length, 43);
 assert.equal(rows.reduce((n, r) => n + r.cases.length, 0), 214);
@@ -26,4 +33,4 @@ const file = new URL("../frontend/tests/gemini.jsonl", import.meta.url);
 const data = rows.map(r => JSON.stringify(r)).join("\n") + "\n";
 if (process.argv.includes("--verify")) assert.equal(readFileSync(file, "utf8").replaceAll("\r\n", "\n"), data);
 else writeFileSync(file, data);
-console.log("43 infija tasks, 214 public repository vectors, revision " + revision);
+console.log("43 tasks (infija, exp04, exp05), 214 public repository vectors, revision " + revision);

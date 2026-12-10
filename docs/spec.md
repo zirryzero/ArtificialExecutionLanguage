@@ -1,10 +1,16 @@
 # AXL 0.1 — contrato del núcleo semántico
 
-**Estado.** La semántica v1 acepta IR construida en Rust y programas compilados con `infija@1`. Las gramáticas r0 conservan su función de control experimental. La edición incremental sigue en investigación.
+**Estado.** La semántica v1 acepta IR construida en Rust y programas compilados con `infija@1`, `exp04@1` y `exp05@1`. Las gramáticas r0 (`arbol`, `prefija`, `posfija`, `filas`) y `exp07` conservan su función de control experimental. Ninguna superficie constituye aún sintaxis definitiva. La edición incremental sigue en investigación.
 
-## Frontend de referencia
+## Frontends de producción (`infija@1`, `exp04@1`, `exp05@1`)
 
-Una línea contiene una definición con firma explícita o una expresión de entrada. Las líneas vacías se ignoran. La expresión de entrada solo puede aparecer al final, debe tener tipo `unit` y normaliza a una función `main():unit`. Es un error combinarla con una definición explícita de `main`. El frontend recolecta todas las firmas antes de resolver cuerpos. Infiere los tipos de expresiones y enlaces locales. Una firma sin los tipos requeridos produce `T_SIGNATURE`.
+Una línea contiene una definición de función o una expresión de entrada. Las líneas vacías se ignoran. La expresión de entrada solo puede aparecer al final, debe tener tipo `unit` y normaliza a una función `main():unit`. Es un error combinarla con una definición explícita de `main`. El frontend recolecta todas las cabeceras antes de resolver cuerpos (admitiendo referencias adelantadas y recursión mutua) e infiere tipos de expresiones y enlaces locales.
+
+- **`infija@1`:** exige tipos explícitos en todos los parámetros y resultados de firma; omitirlos produce `T_SIGNATURE`.
+- **`exp04@1`:** comparte la gramática de expresiones de `infija@1` y hace opcionales las anotaciones `:tipo` en parámetros y resultados, resolviéndolas mediante inferencia monomórfica determinista compartida.
+- **`exp05@1`:** hereda la inferencia de firmas de `exp04@1` y añade operadores compactos amigables para tokenizadores: condicional ternario (`cond?si:no`), enlace compacto (`id=init;cuerpo`) y secuencia compacta (`a;b`), manteniendo compatibilidad con `if(...)`, `let(...)` y `seq(...)`.
+
+La inferencia monomórfica propaga restricciones exactas sobre `{int, bool, str, unit}` (incluyendo la restricción no-`unit` para `==`, `!=` y `print`) mediante unificación acotada. Nunca adivina un tipo indeterminado: cualquier parámetro, resultado o enlace que permanezca sin tipo concreto tras propagar restricciones produce `T_AMBIGUOUS` (fase `type`, salida `2`), exigiendo una anotación explícita. Los conflictos de tipo producen `T_MISMATCH` o `T_UNIT_OPERAND`. Programas equivalentes en `infija@1`, `exp04@1` y `exp05@1` deben producir IR canónica, salida, valores, trampas y combustible idénticos.
 
 Las precedencias binarias de menor a mayor son disyunción, conjunción, igualdad, orden, suma/resta y producto/división/resto. Cada nivel binario asocia a izquierda. Los prefijos tienen mayor precedencia. El signo menos inmediatamente anterior a un token decimal forma un literal firmado; aplicado a una expresión compuesta produce un nodo de negación. La agrupación carece de coste semántico. Cada nodo emitido recibe un rango de bytes de origen.
 

@@ -35,41 +35,74 @@ fn json(bytes: &[u8]) -> Json {
 }
 #[test]
 fn gemini_reference_programs_check_and_invoke() {
+    let surfaces = [
+        ("infija@1", "source"),
+        ("exp04@1", "exp04"),
+        ("exp05@1", "exp05"),
+    ];
     for line in include_str!("gemini.jsonl").lines() {
         let row = json(line.as_bytes());
-        let file = Source::new(row["source"].as_str().unwrap().as_bytes());
-        let checked = file.cmd(&["check", "--surface", "infija"]);
-        assert!(
-            checked.status.success(),
-            "{}: {}",
-            row["id"],
-            String::from_utf8_lossy(&checked.stderr)
-        );
-        assert!(checked.stdout.is_empty() && checked.stderr.is_empty());
-        for v in row["cases"].as_array().unwrap() {
-            let res = file.cmd(&[
-                "invoke",
-                "--function",
-                row["entry"].as_str().unwrap(),
-                "--args-json",
-                &v["args"].to_string(),
-            ]);
-            let observed = json(&res.stdout);
-            let trap = !v["code"].is_null();
-            assert_eq!(
-                res.status.code(),
-                Some(if trap { 3 } else { 0 }),
-                "{} {}",
-                row["id"],
-                v
+        let id = row["id"].as_str().unwrap();
+        let entry = row["entry"].as_str().unwrap();
+        let mut files = Vec::new();
+        let mut ref_ir: Option<Vec<u8>> = None;
+        for (surf, field) in surfaces {
+            let file = Source::new(row[field].as_str().unwrap().as_bytes());
+            let checked = file.cmd(&["check", "--surface", surf]);
+            assert!(
+                checked.status.success(),
+                "{id} ({surf}): {}",
+                String::from_utf8_lossy(&checked.stderr)
             );
-            for field in ["value", "output", "code"] {
-                assert_eq!(observed[field], v[field], "{}: {field} {}", row["id"], v)
-            }
-            if trap {
-                assert_eq!(json(&res.stderr)["code"], v["code"])
+            assert!(checked.stdout.is_empty() && checked.stderr.is_empty());
+            let ir = file.cmd(&["ir", "--surface", surf]);
+            assert!(ir.status.success(), "{id} ({surf}) ir failed");
+            if let Some(expected_ir) = &ref_ir {
+                assert_eq!(
+                    &ir.stdout, expected_ir,
+                    "{id}: canonical IR mismatch between infija@1 and {surf}"
+                );
             } else {
-                assert!(res.stderr.is_empty())
+                ref_ir = Some(ir.stdout);
+            }
+            files.push((surf, file));
+        }
+        for v in row["cases"].as_array().unwrap() {
+            let trap = !v["code"].is_null();
+            let args_json = v["args"].to_string();
+            let mut ref_obs: Option<Json> = None;
+            for (surf, file) in &files {
+                let res = file.cmd(&[
+                    "invoke",
+                    "--surface",
+                    surf,
+                    "--function",
+                    entry,
+                    "--args-json",
+                    &args_json,
+                ]);
+                let observed = json(&res.stdout);
+                assert_eq!(
+                    res.status.code(),
+                    Some(if trap { 3 } else { 0 }),
+                    "{id} ({surf}) {v}"
+                );
+                for field in ["value", "output", "code"] {
+                    assert_eq!(observed[field], v[field], "{id} ({surf}): {field} {v}")
+                }
+                if let Some(expected_obs) = &ref_obs {
+                    assert_eq!(
+                        &observed, expected_obs,
+                        "{id} ({surf}): observation/fuel mismatch vs infija@1 on {v}"
+                    );
+                } else {
+                    ref_obs = Some(observed);
+                }
+                if trap {
+                    assert_eq!(json(&res.stderr)["code"], v["code"])
+                } else {
+                    assert!(res.stderr.is_empty())
+                }
             }
         }
     }
@@ -119,6 +152,9 @@ fn command_contract_and_bounded_diagnostics() {
     assert_eq!(json(&missing.stderr)["code"], "H_FUNCTION");
     let unsupported = f.cmd(&["check", "--surface", "arbol"]);
     assert_eq!(json(&unsupported.stderr)["code"], "F_SURFACE");
+    let unsupported_exp07 = f.cmd(&["check", "--surface", "exp07@1"]);
+    assert_eq!(unsupported_exp07.status.code(), Some(4));
+    assert_eq!(json(&unsupported_exp07.stderr)["code"], "F_SURFACE");
     let bad = f.cmd(&[
         "check",
         "--max-source-bytes",
@@ -134,10 +170,10 @@ fn command_contract_and_bounded_diagnostics() {
         .arg("--version")
         .output()
         .unwrap();
-    assert!(
-        String::from_utf8(version.stdout)
-            .unwrap()
-            .contains("infija@1")
-    );
+    let ver_str = String::from_utf8(version.stdout).unwrap();
+    assert!(ver_str.contains("infija@1"));
+    assert!(ver_str.contains("exp04@1"));
+    assert!(ver_str.contains("exp05@1"));
+    assert!(ver_str.contains("core@1"));
     assert!(Path::new(env!("CARGO_BIN_EXE_axl")).exists());
 }
