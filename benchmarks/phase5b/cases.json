@@ -1,0 +1,483 @@
+[
+  {
+    "id": "get",
+    "group": "simple",
+    "input": {
+      "user": {
+        "name": "Ana",
+        "age": 28
+      }
+    },
+    "stages": [
+      [
+        "get",
+        "/user/name"
+      ]
+    ],
+    "py": "y=x[\"user\"][\"name\"]",
+    "expected": "Ana",
+    "legacy": "get [{\"user\":{\"name\":\"Ana\",\"age\":28}},\"/user/name\"]",
+    "compact": "{\"user\":{\"name\":\"Ana\",\"age\":28}};g \"/user/name\""
+  },
+  {
+    "id": "set",
+    "group": "simple",
+    "input": {
+      "a": [
+        1,
+        2
+      ]
+    },
+    "stages": [
+      [
+        "set",
+        "/a/1",
+        9
+      ]
+    ],
+    "py": "x[\"a\"][1]=9;y=x",
+    "expected": {
+      "a": [
+        1,
+        9
+      ]
+    },
+    "legacy": "set [{\"a\":[1,2]},\"/a/1\",9]",
+    "compact": "{\"a\":[1,2]};t \"/a/1\",9"
+  },
+  {
+    "id": "parse",
+    "group": "simple",
+    "input": "{\"n\":123,\"ok\":true}",
+    "stages": [
+      [
+        "parse"
+      ]
+    ],
+    "py": "y=json.loads(x)",
+    "expected": {
+      "n": 123,
+      "ok": true
+    },
+    "legacy": "parse [\"{\\\"n\\\":123,\\\"ok\\\":true}\"]",
+    "compact": "\"{\\\"n\\\":123,\\\"ok\\\":true}\";j"
+  },
+  {
+    "id": "stringify",
+    "group": "simple",
+    "input": {
+      "b": 2,
+      "a": 1
+    },
+    "stages": [
+      [
+        "stringify"
+      ]
+    ],
+    "py": "y=json.dumps(x,sort_keys=True,separators=(\",\",\":\"),ensure_ascii=False)",
+    "expected": "{\"a\":1,\"b\":2}",
+    "legacy": "stringify [{\"b\":2,\"a\":1}]",
+    "compact": "{\"b\":2,\"a\":1};J"
+  },
+  {
+    "id": "sum",
+    "group": "simple",
+    "input": [
+      10,
+      20,
+      30
+    ],
+    "stages": [
+      [
+        "sum"
+      ]
+    ],
+    "py": "y=sum(x)",
+    "expected": 60,
+    "legacy": "sum [[10,20,30]]",
+    "compact": "[10,20,30];+"
+  },
+  {
+    "id": "sort",
+    "group": "simple",
+    "input": [
+      3,
+      -1,
+      2,
+      2
+    ],
+    "stages": [
+      [
+        "sort"
+      ]
+    ],
+    "py": "y=sorted(x)",
+    "expected": [
+      -1,
+      2,
+      2,
+      3
+    ],
+    "legacy": "sort [[3,-1,2,2]]",
+    "compact": "[3,-1,2,2];o"
+  },
+  {
+    "id": "split",
+    "group": "simple",
+    "input": "a,,ñ,",
+    "stages": [
+      [
+        "split",
+        ","
+      ]
+    ],
+    "py": "y=x.split(\",\")",
+    "expected": [
+      "a",
+      "",
+      "ñ",
+      ""
+    ],
+    "legacy": "split [\"a,,ñ,\",\",\"]",
+    "compact": "\"a,,ñ,\";x \",\""
+  },
+  {
+    "id": "replace",
+    "group": "simple",
+    "input": "Hello, WORLD! WORLD!",
+    "stages": [
+      [
+        "replace",
+        "WORLD",
+        "AXL"
+      ]
+    ],
+    "py": "y=x.replace(\"WORLD\",\"AXL\")",
+    "expected": "Hello, AXL! AXL!",
+    "legacy": "replace [\"Hello, WORLD! WORLD!\",\"WORLD\",\"AXL\"]",
+    "compact": "\"Hello, WORLD! WORLD!\";r \"WORLD\",\"AXL\""
+  },
+  {
+    "id": "contains",
+    "group": "simple",
+    "input": "Hola 🌎",
+    "stages": [
+      [
+        "contains",
+        "🌎"
+      ]
+    ],
+    "py": "y=\"🌎\" in x",
+    "expected": true,
+    "legacy": "contains [\"Hola 🌎\",\"🌎\"]",
+    "compact": "\"Hola 🌎\";? \"🌎\""
+  },
+  {
+    "id": "select",
+    "group": "simple",
+    "input": [
+      {
+        "status": "ok",
+        "amount": 120
+      },
+      {
+        "status": "bad",
+        "amount": 99
+      },
+      {
+        "status": "ok",
+        "amount": 80
+      }
+    ],
+    "stages": [
+      [
+        "select",
+        "/amount"
+      ]
+    ],
+    "py": "y=[r[\"amount\"] for r in x]",
+    "expected": [
+      120,
+      99,
+      80
+    ],
+    "legacy": "select [[{\"status\":\"ok\",\"amount\":120},{\"status\":\"bad\",\"amount\":99},{\"status\":\"ok\",\"amount\":80}],\"/amount\"]",
+    "compact": "[{\"status\":\"ok\",\"amount\":120},{\"status\":\"bad\",\"amount\":99},{\"status\":\"ok\",\"amount\":80}];s \"/amount\""
+  },
+  {
+    "id": "filter_sum",
+    "group": "pipeline",
+    "input": {
+      "rows": [
+        {
+          "status": "ok",
+          "amount": 120
+        },
+        {
+          "status": "bad",
+          "amount": 99
+        },
+        {
+          "status": "ok",
+          "amount": 80
+        }
+      ]
+    },
+    "stages": [
+      [
+        "get",
+        "/rows"
+      ],
+      [
+        "filter",
+        "/status",
+        "ok"
+      ],
+      [
+        "select",
+        "/amount"
+      ],
+      [
+        "sum"
+      ]
+    ],
+    "py": "y=sum(r[\"amount\"] for r in x[\"rows\"] if r[\"status\"]==\"ok\")",
+    "expected": 200,
+    "legacy": "pipe [{\"rows\":[{\"status\":\"ok\",\"amount\":120},{\"status\":\"bad\",\"amount\":99},{\"status\":\"ok\",\"amount\":80}]},[[\"get\",\"/rows\"],[\"filter\",\"/status\",\"ok\"],[\"select\",\"/amount\"],[\"sum\"]]]",
+    "compact": "{\"rows\":[{\"status\":\"ok\",\"amount\":120},{\"status\":\"bad\",\"amount\":99},{\"status\":\"ok\",\"amount\":80}]};g \"/rows\";f \"/status\",\"ok\";s \"/amount\";+"
+  },
+  {
+    "id": "filter_count",
+    "group": "pipeline",
+    "input": [
+      {
+        "status": "ok",
+        "amount": 120
+      },
+      {
+        "status": "bad",
+        "amount": 99
+      },
+      {
+        "status": "ok",
+        "amount": 80
+      }
+    ],
+    "stages": [
+      [
+        "filter",
+        "/status",
+        "ok"
+      ],
+      [
+        "count"
+      ]
+    ],
+    "py": "y=sum(r[\"status\"]==\"ok\" for r in x)",
+    "expected": 2,
+    "legacy": "pipe [[{\"status\":\"ok\",\"amount\":120},{\"status\":\"bad\",\"amount\":99},{\"status\":\"ok\",\"amount\":80}],[[\"filter\",\"/status\",\"ok\"],[\"count\"]]]",
+    "compact": "[{\"status\":\"ok\",\"amount\":120},{\"status\":\"bad\",\"amount\":99},{\"status\":\"ok\",\"amount\":80}];f \"/status\",\"ok\";#"
+  },
+  {
+    "id": "select_sort",
+    "group": "pipeline",
+    "input": [
+      {
+        "n": 4
+      },
+      {
+        "n": -1
+      },
+      {
+        "n": 2
+      }
+    ],
+    "stages": [
+      [
+        "select",
+        "/n"
+      ],
+      [
+        "sort"
+      ]
+    ],
+    "py": "y=sorted(r[\"n\"] for r in x)",
+    "expected": [
+      -1,
+      2,
+      4
+    ],
+    "legacy": "pipe [[{\"n\":4},{\"n\":-1},{\"n\":2}],[[\"select\",\"/n\"],[\"sort\"]]]",
+    "compact": "[{\"n\":4},{\"n\":-1},{\"n\":2}];s \"/n\";o"
+  },
+  {
+    "id": "filtered_max",
+    "group": "pipeline",
+    "input": [
+      {
+        "status": "ok",
+        "amount": 120
+      },
+      {
+        "status": "bad",
+        "amount": 99
+      },
+      {
+        "status": "ok",
+        "amount": 80
+      }
+    ],
+    "stages": [
+      [
+        "filter",
+        "/status",
+        "ok"
+      ],
+      [
+        "select",
+        "/amount"
+      ],
+      [
+        "max"
+      ]
+    ],
+    "py": "y=max(r[\"amount\"] for r in x if r[\"status\"]==\"ok\")",
+    "expected": 120,
+    "legacy": "pipe [[{\"status\":\"ok\",\"amount\":120},{\"status\":\"bad\",\"amount\":99},{\"status\":\"ok\",\"amount\":80}],[[\"filter\",\"/status\",\"ok\"],[\"select\",\"/amount\"],[\"max\"]]]",
+    "compact": "[{\"status\":\"ok\",\"amount\":120},{\"status\":\"bad\",\"amount\":99},{\"status\":\"ok\",\"amount\":80}];f \"/status\",\"ok\";s \"/amount\";M"
+  },
+  {
+    "id": "nested_min",
+    "group": "pipeline",
+    "input": {
+      "metrics": {
+        "latencies": [
+          35,
+          12,
+          45
+        ]
+      }
+    },
+    "stages": [
+      [
+        "get",
+        "/metrics/latencies"
+      ],
+      [
+        "min"
+      ]
+    ],
+    "py": "y=min(x[\"metrics\"][\"latencies\"])",
+    "expected": 12,
+    "legacy": "pipe [{\"metrics\":{\"latencies\":[35,12,45]}},[[\"get\",\"/metrics/latencies\"],[\"min\"]]]",
+    "compact": "{\"metrics\":{\"latencies\":[35,12,45]}};g \"/metrics/latencies\";m"
+  },
+  {
+    "id": "split_join",
+    "group": "pipeline",
+    "input": "a,b,c",
+    "stages": [
+      [
+        "split",
+        ","
+      ],
+      [
+        "join",
+        "-"
+      ]
+    ],
+    "py": "y=x.replace(\",\",\"-\")",
+    "expected": "a-b-c",
+    "legacy": "pipe [\"a,b,c\",[[\"split\",\",\"],[\"join\",\"-\"]]]",
+    "compact": "\"a,b,c\";x \",\";k \"-\""
+  },
+  {
+    "id": "replace_length",
+    "group": "pipeline",
+    "input": "a--🌎--b",
+    "stages": [
+      [
+        "replace",
+        "--",
+        " "
+      ],
+      [
+        "length"
+      ]
+    ],
+    "py": "y=len(x.replace(\"--\",\" \"))",
+    "expected": 5,
+    "legacy": "pipe [\"a--🌎--b\",[[\"replace\",\"--\",\" \"],[\"length\"]]]",
+    "compact": "\"a--🌎--b\";r \"--\",\" \";l"
+  },
+  {
+    "id": "parse_extract",
+    "group": "pipeline",
+    "input": "{\"items\":[{\"n\":5},{\"n\":8}]}",
+    "stages": [
+      [
+        "parse"
+      ],
+      [
+        "get",
+        "/items"
+      ],
+      [
+        "select",
+        "/n"
+      ],
+      [
+        "sum"
+      ]
+    ],
+    "py": "y=sum(r[\"n\"] for r in json.loads(x)[\"items\"])",
+    "expected": 13,
+    "legacy": "pipe [\"{\\\"items\\\":[{\\\"n\\\":5},{\\\"n\\\":8}]}\",[[\"parse\"],[\"get\",\"/items\"],[\"select\",\"/n\"],[\"sum\"]]]",
+    "compact": "\"{\\\"items\\\":[{\\\"n\\\":5},{\\\"n\\\":8}]}\";j;g \"/items\";s \"/n\";+"
+  },
+  {
+    "id": "validate_sum",
+    "group": "pipeline",
+    "input": [
+      1,
+      2,
+      3
+    ],
+    "stages": [
+      [
+        "sum"
+      ],
+      [
+        "assert",
+        6
+      ]
+    ],
+    "py": "y=sum(x);assert y==6",
+    "expected": 6,
+    "legacy": "pipe [[1,2,3],[[\"sum\"],[\"assert\",6]]]",
+    "compact": "[1,2,3];+;a 6"
+  },
+  {
+    "id": "exists_get",
+    "group": "pipeline",
+    "input": {
+      "a": {
+        "b": null
+      }
+    },
+    "stages": [
+      [
+        "exists",
+        "/a/b"
+      ],
+      [
+        "get",
+        "/a/b"
+      ]
+    ],
+    "py": "y=x[\"a\"][\"b\"]",
+    "expected": null,
+    "legacy": "pipe [{\"a\":{\"b\":null}},[[\"exists\",\"/a/b\"],[\"get\",\"/a/b\"]]]",
+    "compact": "{\"a\":{\"b\":null}};e \"/a/b\";g \"/a/b\""
+  }
+]
