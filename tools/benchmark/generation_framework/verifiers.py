@@ -11,10 +11,15 @@ Security & oracle integrity guarantees:
    it emits raw typed JSON observations per vector to stderr while preserving candidate stdout
    separately, and classifies exact Rust trap payloads (`R_ZERO`, `R_OVERFLOW`, `R_ASSERT` vs
    rejected `R_PANIC_OTHER`).
-3. AXL: Supports Codex's future `axl invoke --surface <S> --function <NAME> --args-json <JSON> <file.axl>`
-   contract via trusted parent-side oracle comparison when `AXL_BIN` implements `invoke`.
-   NEVER fabricates functional results from `axl check` or reference text matching; leaves
-   `public_tests_passed = None` and `hidden_tests_passed = None` until verified runtime exists.
+3. AXL: Adopts Codex's authoritative production CLI contract (`docs/benchmark-invocation.md`,
+   `infija@1`, wire schema 1):
+   - Version-based capability detection via `axl --version` (never `--help`).
+   - Surface pinning (`--surface infija@1` for reference `infija`).
+   - Tagged return values (`value.type`, `value.value` with exact i64 decimal strings), `output`, `code`, `fuel_used`.
+   - Exit code semantics: 0 success, 2 source rejection, 3 runtime trap/resource exhaustion, 4 host/CLI/config error.
+   - Strict separation of `passed`, `incorrect_program`, `syntax_or_semantic_error`,
+     `unsupported_surface`, `infrastructure_error`, and `unmeasured`.
+   NEVER fabricates functional results from `axl check` or reference text matching.
 """
 
 from __future__ import annotations
@@ -46,6 +51,8 @@ class VerificationResult:
     public_feedback: str
     timed_out: bool = False
     sandbox_backend: str | None = None
+    outcome_category: str | None = None
+    fuel_used_total: int | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -75,6 +82,7 @@ def verify_python(
                 diagnostic_phase="syntax",
                 diagnostic_code="PY_SYNTAX",
                 public_feedback=str(exc.msg),
+                outcome_category="syntax_or_semantic_error",
             )
 
     pub_ok, pub_msg, pub_sbx = run_isolated_python_vectors(
@@ -96,6 +104,7 @@ def verify_python(
             public_feedback="Public test execution timed out.",
             timed_out=True,
             sandbox_backend=pub_sbx.sandbox_backend,
+            outcome_category="incorrect_program",
         )
 
     hidden_vecs = eval_vectors_override if eval_vectors_override is not None else task["hidden_vectors"]
@@ -120,19 +129,22 @@ def verify_python(
             public_feedback="Execution timed out." if not pub_ok else "",
             timed_out=True,
             sandbox_backend=hid_sbx.sandbox_backend,
+            outcome_category="incorrect_program",
         )
 
+    all_passed = bool(pub_ok and hid_ok)
     return VerificationResult(
         syntax_valid=True,
         semantic_valid=True,
         public_tests_passed=pub_ok,
-        hidden_tests_passed=bool(pub_ok and hid_ok),
+        hidden_tests_passed=all_passed,
         validation_ms=elapsed,
         diagnostic_phase=None if pub_ok else "oracle_public",
         diagnostic_code=None if pub_ok else "ORACLE_FAIL",
         public_feedback="" if pub_ok else pub_msg,
         timed_out=False,
         sandbox_backend=hid_sbx.sandbox_backend,
+        outcome_category="passed" if all_passed else "incorrect_program",
     )
 
 
@@ -184,7 +196,7 @@ def _make_rustc_sandbox_cfg(base_cfg: SandboxConfig | None) -> SandboxConfig:
     return SandboxConfig(
         wall_timeout_s=25.0,
         cpu_timeout_s=20.0,
-        memory_limit_bytes=2 * 1024 * 1024 * 1024,  # 2 GiB virtual AS cap for rustc/LLVM
+        memory_limit_bytes=3 * 1024 * 1024 * 1024,  # 3 GiB virtual AS cap for rustc/LLVM + linker
         max_output_bytes=262_144,
         max_processes=16,
         max_file_write_bytes=64 * 1024 * 1024,  # 64 MiB max compiled artifact size
@@ -206,7 +218,7 @@ def _compile_rust_isolated(
 ) -> SandboxResult:
     """Compile untrusted Rust source INSIDE the isolated sandbox (no secrets, bounded CPU/mem/time)."""
     rustc_bin, _, _ = _resolve_rustc_toolchain()
-    cmd = [rustc_bin, "--edition", "2021", "-C", "overflow-checks=on"]
+    cmd = [rustc_bin, "--edition", "2021", "-C", "overflow-checks=on", "-C", "codegen-units=1"]
     if crate_type:
         cmd.extend(["--crate-type", crate_type])
     cmd.extend([str(rs_path), "-o", str(out_path)])
@@ -539,56 +551,210 @@ def verify_rust(
         source, task, hidden_vecs, sandbox_cfg
     )
     elapsed = round((time.perf_counter() - t0) * 1000.0, 2)
+    all_passed = bool(pub_ok and hid_comp and hid_ok and not hid_to)
     return VerificationResult(
         syntax_valid=True,
         semantic_valid=True,
         public_tests_passed=pub_ok,
-        hidden_tests_passed=bool(pub_ok and hid_comp and hid_ok and not hid_to),
+        hidden_tests_passed=all_passed,
         validation_ms=elapsed,
         diagnostic_phase=None if pub_ok else "oracle_public",
         diagnostic_code=("R_TIMEOUT" if hid_to else (None if pub_ok else "ORACLE_FAIL")),
         public_feedback="" if pub_ok else pub_fb,
         timed_out=pub_to or hid_to,
         sandbox_backend=hid_sbx or pub_sbx,
+        outcome_category="passed" if all_passed else "incorrect_program",
     )
 
 
 # ---------------------------------------------------------------------------
-# AXL Verifier & Coordinated `axl invoke` Adapter (NEVER fabricates results!)
+# AXL Verifier — Production CLI Contract (`docs/benchmark-invocation.md`, wire schema 1)
 # ---------------------------------------------------------------------------
 
-def _axl_bin_supports_invoke(axl_bin: str, cwd: Path, cfg: SandboxConfig | None) -> bool:
-    """Probe `[axl_bin, '--help']` in sandbox to verify `invoke` subcommand exists."""
-    probe = run_isolated_command([axl_bin, "--help"], cwd=cwd, cfg=cfg)
-    if probe.exit_code != 0 or probe.timed_out:
-        return False
-    return bool(re.search(r"\binvoke\b", probe.stdout + "\n" + probe.stderr))
+def _parse_axl_stderr_diagnostic(stderr: str) -> dict[str, Any] | None:
+    """Parse structured JSON diagnostic emitted on stderr by Codex's `axl` CLI."""
+    for line in reversed(stderr.splitlines()):
+        s = line.strip()
+        if not s:
+            continue
+        try:
+            obj = json.loads(s)
+            if isinstance(obj, dict) and "code" in obj:
+                return obj
+        except Exception:
+            continue
+    return None
+
+
+def _probe_axl_version(axl_bin: str, cwd: Path, cfg: SandboxConfig | None) -> tuple[bool, dict[str, Any], SandboxResult]:
+    """
+    Version-based capability detection via `axl --version` (per `docs/benchmark-invocation.md`).
+    Never relies on unsupported `--help` (which returns exit 4 `C_USAGE`).
+    Expected output: `axl <pkg_ver> <surface@rev...> core@<core_ver>` (exit 0).
+    """
+    probe = run_isolated_command([axl_bin, "--version"], cwd=cwd, cfg=cfg)
+    if probe.timed_out:
+        return False, {"error": "axl --version timed out", "code": "R_TIMEOUT"}, probe
+    if probe.exit_code != 0:
+        diag = _parse_axl_stderr_diagnostic(probe.stderr)
+        return (
+            False,
+            {
+                "error": f"axl --version failed rc={probe.exit_code}: {probe.stderr[:200]}",
+                "code": (diag.get("code") if diag else "AXL_VERSION_PROBE_FAILED"),
+            },
+            probe,
+        )
+    lines = [ln.strip() for ln in probe.stdout.splitlines() if ln.strip()]
+    if len(lines) != 1:
+        return False, {"error": f"axl --version unexpected stdout lines={len(lines)}", "code": "AXL_VERSION_MALFORMED"}, probe
+    parts = lines[0].split()
+    if len(parts) < 3 or parts[0] != "axl":
+        return False, {"error": f"axl --version unparseable: {lines[0]!r}", "code": "AXL_VERSION_MALFORMED"}, probe
+
+    pkg_version = parts[1]
+    surfaces: set[str] = set()
+    core_version: str | None = None
+    flags: set[str] = set()
+    for tok in parts[2:]:
+        if tok.startswith("core@"):
+            core_version = tok
+        elif "@" in tok:
+            surfaces.add(tok)
+        else:
+            flags.add(tok)
+
+    if not surfaces or core_version is None:
+        return False, {"error": f"axl --version missing surface/core revision: {lines[0]!r}", "code": "AXL_VERSION_MALFORMED"}, probe
+
+    return (
+        True,
+        {
+            "raw": lines[0],
+            "package_version": pkg_version,
+            "surfaces": sorted(surfaces),
+            "core_version": core_version,
+            "supports_invoke": "check-only" not in flags,
+        },
+        probe,
+    )
+
+
+def _resolve_surface_pin(variant: str, supported_surfaces: list[str]) -> str | None:
+    """Resolve a benchmark variant name to a pinned surface revision (using `infija@1` for `infija`)."""
+    supported = set(supported_surfaces)
+    if variant == "infija":
+        return "infija@1" if "infija@1" in supported else None
+    if variant in supported:
+        return variant
+    if f"{variant}@1" in supported:
+        return f"{variant}@1"
+    return None
+
+
+def _encode_axl_args_json(args: list[Any]) -> str:
+    """
+    Encode AXL v0.1 scalar arguments using Codex's portable wire representation:
+    - integers use exact canonical decimal strings `{"int": "..."}` (zero float64 precision loss)
+    - bool/str/None map directly to JSON booleans/strings/null
+    """
+    encoded: list[Any] = []
+    for val in args:
+        if type(val) is bool:
+            encoded.append(val)
+        elif type(val) is int:
+            encoded.append({"int": str(val)})
+        elif type(val) is str:
+            encoded.append(val)
+        elif val is None:
+            encoded.append(None)
+        else:
+            raise ValueError(f"Unsupported AXL v0.1 scalar argument type: {type(val).__name__}")
+    return json.dumps(encoded, ensure_ascii=False, separators=(",", ":"))
+
+
+def _decode_axl_tagged_value(val_obj: Any, expected_type: str) -> tuple[bool, Any, str]:
+    """Decode and strictly type-check Codex wire schema 1 tagged value `{type, value}`."""
+    if not isinstance(val_obj, dict) or "type" not in val_obj or "value" not in val_obj:
+        return False, None, "malformed_tagged_value"
+    vtype = val_obj["type"]
+    raw_val = val_obj["value"]
+    if vtype != expected_type:
+        return False, None, f"type_mismatch:expected={expected_type}:got={vtype}"
+    if vtype == "int":
+        if type(raw_val) is not str:
+            return False, None, f"int_not_decimal_string:got={type(raw_val).__name__}"
+        try:
+            parsed = int(raw_val, 10)
+        except ValueError:
+            return False, None, f"invalid_int_decimal_string:{raw_val!r}"
+        if str(parsed) != raw_val:
+            return False, None, f"non_canonical_int_string:{raw_val!r}"
+        return True, parsed, ""
+    if vtype == "bool":
+        if type(raw_val) is not bool:
+            return False, None, f"bool_type_error:got={type(raw_val).__name__}"
+        return True, raw_val, ""
+    if vtype == "str":
+        if type(raw_val) is not str:
+            return False, None, f"str_type_error:got={type(raw_val).__name__}"
+        return True, raw_val, ""
+    if vtype == "unit":
+        if raw_val is not None:
+            return False, None, f"unit_value_not_null:got={raw_val!r}"
+        return True, None, ""
+    return False, None, f"unsupported_return_type:{vtype}"
 
 
 def _eval_axl_vectors_via_invoke(
     axl_bin: str,
     src_path: Path,
-    variant: str,
+    surface_pin: str,
     task: dict[str, Any],
     vectors: list[dict[str, Any]],
     cwd: Path,
     cfg: SandboxConfig | None,
-) -> tuple[bool, str, bool, str | None]:
+) -> dict[str, Any]:
     """
-    Execute vectors via Codex's coordinated CLI contract:
-      axl invoke --surface <variant> --function <entry_fn> --args-json <JSON> <file.axl>
-    Evaluates exact return_type, value, stdout, and trap code in the trusted parent.
+    Execute ALL vectors of a split via Codex's authoritative CLI contract:
+      axl invoke --surface <surface_pin> --function <entry_fn> --args-json <JSON> <file.axl>
+
+    Wire schema 1 exit codes:
+      0 -> ok observation on stdout (`value.type`, `value.value`, `output`, `fuel_used`, `code: null`)
+      2 -> source rejection (stderr only)
+      3 -> runtime trap or interpreter resource exhaustion (observation on stdout + diagnostic on stderr)
+      4 -> host / CLI / configuration / arg-decoding error (infrastructure failure, NOT wrong candidate)
     """
     rtype = task["return_type"]
-    last_backend = None
+    last_backend: str | None = None
+    fuel_total = 0
+    passed_count = 0
+    first_failure_msg = ""
+    first_failure_code: str | None = None
+    any_timeout = False
+
     for idx, vec in enumerate(vectors):
-        args_json = json.dumps(vec["args"], ensure_ascii=False)
+        try:
+            args_json = _encode_axl_args_json(vec["args"])
+        except ValueError as exc:
+            return {
+                "status": "unsupported_surface",
+                "passed": None,
+                "passed_count": passed_count,
+                "total": len(vectors),
+                "feedback": str(exc),
+                "code": "AXL_UNSUPPORTED_ARG_TYPE",
+                "timed_out": False,
+                "sandbox_backend": last_backend,
+                "fuel_used_total": None,
+            }
+
         res = run_isolated_command(
             [
                 axl_bin,
                 "invoke",
                 "--surface",
-                variant,
+                surface_pin,
                 "--function",
                 task["entry_fn"],
                 "--args-json",
@@ -599,38 +765,215 @@ def _eval_axl_vectors_via_invoke(
             cfg=cfg,
         )
         last_backend = res.sandbox_backend
+
         if res.timed_out:
-            return False, f"axl invoke timed out on vector {idx}", True, res.sandbox_backend
+            any_timeout = True
+            return {
+                "status": "incorrect_program",
+                "passed": False,
+                "passed_count": passed_count,
+                "total": len(vectors),
+                "feedback": f"axl invoke timed out on vector {idx}",
+                "code": "R_TIMEOUT",
+                "timed_out": True,
+                "sandbox_backend": last_backend,
+                "fuel_used_total": fuel_total,
+            }
         if res.output_limit_exceeded:
-            return False, f"axl invoke exceeded output limit on vector {idx}", False, res.sandbox_backend
-        if res.exit_code != 0:
-            return False, f"axl invoke failed rc={res.exit_code}: {res.stderr[:200]}", False, res.sandbox_backend
+            if not first_failure_msg:
+                first_failure_msg = f"axl invoke exceeded OS output limit on vector {idx}"
+                first_failure_code = "R_OUTPUT"
+            continue
+
+        # Exit 4: CLI / host / configuration / argument decoding error -> infrastructure failure
+        if res.exit_code == 4:
+            diag = _parse_axl_stderr_diagnostic(res.stderr)
+            d_code = diag.get("code") if diag else "AXL_CLI_ERROR"
+            if d_code == "C_USAGE":
+                return {
+                    "status": "unmeasured",
+                    "passed": None,
+                    "passed_count": passed_count,
+                    "total": len(vectors),
+                    "feedback": "axl binary rejected `invoke` subcommand with C_USAGE; functional metrics unmeasured.",
+                    "code": "AXL_INVOKE_UNAVAILABLE",
+                    "timed_out": False,
+                    "sandbox_backend": last_backend,
+                    "fuel_used_total": None,
+                }
+            return {
+                "status": "infrastructure_error",
+                "passed": None,
+                "passed_count": passed_count,
+                "total": len(vectors),
+                "feedback": f"axl invoke host/config error (exit 4) on vector {idx}: {res.stderr[:240]}",
+                "code": str(d_code),
+                "timed_out": False,
+                "sandbox_backend": last_backend,
+                "fuel_used_total": None,
+            }
+
+        # Exit 2: source rejection
+        if res.exit_code == 2:
+            diag = _parse_axl_stderr_diagnostic(res.stderr)
+            return {
+                "status": "syntax_or_semantic_error",
+                "passed": False,
+                "passed_count": passed_count,
+                "total": len(vectors),
+                "feedback": f"axl invoke source rejection (exit 2) on vector {idx}: {res.stderr[:240]}",
+                "code": str(diag.get("code")) if diag else "AXL_SOURCE_REJECTED",
+                "timed_out": False,
+                "sandbox_backend": last_backend,
+                "fuel_used_total": None,
+            }
+
+        if res.exit_code not in (0, 3):
+            return {
+                "status": "infrastructure_error",
+                "passed": None,
+                "passed_count": passed_count,
+                "total": len(vectors),
+                "feedback": f"axl invoke unexpected exit_code={res.exit_code} on vector {idx}: {res.stderr[:200]}",
+                "code": "AXL_UNEXPECTED_EXIT",
+                "timed_out": False,
+                "sandbox_backend": last_backend,
+                "fuel_used_total": None,
+            }
+
         raw_lines = [ln for ln in res.stdout.splitlines() if ln.strip()]
         if len(raw_lines) != 1:
-            return False, f"axl invoke protocol error: expected 1 JSON line, got {len(raw_lines)}", False, res.sandbox_backend
+            return {
+                "status": "infrastructure_error",
+                "passed": None,
+                "passed_count": passed_count,
+                "total": len(vectors),
+                "feedback": f"axl invoke protocol error on vector {idx}: expected 1 JSON line, got {len(raw_lines)}",
+                "code": "AXL_PROTOCOL_ERROR",
+                "timed_out": False,
+                "sandbox_backend": last_backend,
+                "fuel_used_total": None,
+            }
         try:
             obs = json.loads(raw_lines[0])
         except Exception as exc:
-            return False, f"axl invoke invalid JSON: {exc}", False, res.sandbox_backend
+            return {
+                "status": "infrastructure_error",
+                "passed": None,
+                "passed_count": passed_count,
+                "total": len(vectors),
+                "feedback": f"axl invoke invalid JSON on vector {idx}: {exc}",
+                "code": "AXL_PROTOCOL_ERROR",
+                "timed_out": False,
+                "sandbox_backend": last_backend,
+                "fuel_used_total": None,
+            }
+
+        if not isinstance(obs, dict) or obs.get("schema") != 1:
+            return {
+                "status": "infrastructure_error",
+                "passed": None,
+                "passed_count": passed_count,
+                "total": len(vectors),
+                "feedback": f"axl invoke unsupported wire schema on vector {idx}: {obs.get('schema') if isinstance(obs, dict) else None!r}",
+                "code": "AXL_SCHEMA_MISMATCH",
+                "timed_out": False,
+                "sandbox_backend": last_backend,
+                "fuel_used_total": None,
+            }
+
+        fuel_raw = obs.get("fuel_used")
+        if isinstance(fuel_raw, str) and fuel_raw.isdigit():
+            fuel_total += int(fuel_raw, 10)
+        elif type(fuel_raw) is int and fuel_raw >= 0:
+            fuel_total += fuel_raw
+
+        obs_status = obs.get("status")
+        obs_code = obs.get("code")
+        obs_output = obs.get("output")
+        if type(obs_output) is not str:
+            return {
+                "status": "infrastructure_error",
+                "passed": None,
+                "passed_count": passed_count,
+                "total": len(vectors),
+                "feedback": f"axl invoke missing string `output` field on vector {idx}",
+                "code": "AXL_PROTOCOL_ERROR",
+                "timed_out": False,
+                "sandbox_backend": last_backend,
+                "fuel_used_total": None,
+            }
 
         exp_trap = vec.get("expected_trap")
-        obs_trap = obs.get("trap")
-        obs_stdout = obs.get("stdout", "")
+        exp_stdout = vec.get("expected_stdout", "")
 
-        if rtype == "unit":
-            if obs_stdout != vec["expected_stdout"] or obs_trap != exp_trap:
-                return False, f"axl unit mismatch on vector {idx}", False, res.sandbox_backend
-        elif exp_trap is not None:
-            if obs_trap != exp_trap:
-                return False, f"axl trap mismatch on vector {idx}: expected={exp_trap} got={obs_trap}", False, res.sandbox_backend
+        vec_err = ""
+        vec_code = "ORACLE_FAIL"
+        if res.exit_code == 0:
+            if obs_status != "ok" or obs_code is not None:
+                return {
+                    "status": "infrastructure_error",
+                    "passed": None,
+                    "passed_count": passed_count,
+                    "total": len(vectors),
+                    "feedback": f"axl invoke exit 0 inconsistent observation on vector {idx}: status={obs_status!r} code={obs_code!r}",
+                    "code": "AXL_PROTOCOL_ERROR",
+                    "timed_out": False,
+                    "sandbox_backend": last_backend,
+                    "fuel_used_total": None,
+                }
+            if exp_trap is not None:
+                vec_err = f"axl trap_mismatch on vector {idx}: expected={exp_trap} got=None"
+            elif obs_output != exp_stdout:
+                vec_err = f"axl output_mismatch on vector {idx}: expected={exp_stdout!r} got={obs_output!r}"
+            else:
+                dec_ok, dec_val, dec_err = _decode_axl_tagged_value(obs.get("value"), rtype)
+                if not dec_ok:
+                    vec_err = f"axl value_decode_fail on vector {idx}: {dec_err}"
+                elif rtype != "unit" and (dec_val != vec["expected"] or type(dec_val) is not type(vec["expected"])):
+                    vec_err = f"axl value_mismatch on vector {idx}: expected={vec['expected']!r} got={dec_val!r}"
         else:
-            if obs_trap is not None or obs_stdout != "":
-                return False, f"axl unexpected trap/stdout on vector {idx}", False, res.sandbox_backend
-            if obs.get("return_type") != rtype:
-                return False, f"axl type mismatch on vector {idx}", False, res.sandbox_backend
-            if obs.get("value") != vec["expected"] or type(obs.get("value")) is not type(vec["expected"]):
-                return False, f"axl value mismatch on vector {idx}", False, res.sandbox_backend
-    return True, "", False, last_backend
+            # res.exit_code == 3: runtime trap or interpreter resource exhaustion
+            if obs_status != "error" or obs.get("value") is not None or not isinstance(obs_code, str):
+                return {
+                    "status": "infrastructure_error",
+                    "passed": None,
+                    "passed_count": passed_count,
+                    "total": len(vectors),
+                    "feedback": f"axl invoke exit 3 inconsistent observation on vector {idx}: status={obs_status!r} code={obs_code!r}",
+                    "code": "AXL_PROTOCOL_ERROR",
+                    "timed_out": False,
+                    "sandbox_backend": last_backend,
+                    "fuel_used_total": None,
+                }
+            if exp_trap is None:
+                vec_err = f"axl unexpected_trap on vector {idx}: got={obs_code}"
+                vec_code = obs_code
+            elif obs_code != exp_trap:
+                vec_err = f"axl trap_mismatch on vector {idx}: expected={exp_trap} got={obs_code}"
+                vec_code = obs_code
+            elif obs_output != exp_stdout:
+                vec_err = f"axl output_mismatch_before_trap on vector {idx}: expected={exp_stdout!r} got={obs_output!r}"
+
+        if vec_err:
+            if not first_failure_msg:
+                first_failure_msg = vec_err
+                first_failure_code = vec_code
+        else:
+            passed_count += 1
+
+    all_ok = passed_count == len(vectors)
+    return {
+        "status": "passed" if all_ok else "incorrect_program",
+        "passed": all_ok,
+        "passed_count": passed_count,
+        "total": len(vectors),
+        "feedback": "" if all_ok else first_failure_msg,
+        "code": None if all_ok else first_failure_code,
+        "timed_out": any_timeout,
+        "sandbox_backend": last_backend,
+        "fuel_used_total": fuel_total,
+    }
 
 
 def verify_axl(
@@ -642,94 +985,232 @@ def verify_axl(
     eval_vectors_override: list[dict[str, Any]] | None = None,
 ) -> VerificationResult:
     """
-    Verify AXL candidate strictly without fabricating results.
-    - If `AXL_BIN` is missing: all metrics remain `None` (unmeasured).
-    - If `AXL_BIN` has `check` only: `syntax_valid`/`semantic_valid` populated; functional flags remain `None`.
-    - If `AXL_BIN` also implements `axl invoke`: runs trusted parent-side oracle across public & eval vectors.
+    Verify AXL candidate strictly against Codex's production CLI contract (`docs/benchmark-invocation.md`):
+    - Missing `AXL_BIN` -> `outcome_category="unmeasured"`, all boolean flags `None`.
+    - Version probe via `axl --version` (never `--help`); probe failure -> `infrastructure_error` (`None` flags).
+    - Unsupported surface -> `unsupported_surface` (`None` flags; never misclassified as incorrect program!).
+    - `axl check --surface <pin>` -> exit 0 valid, exit 2 `syntax_or_semantic_error`, exit 4 `infrastructure_error`.
+    - `axl invoke --surface <pin> --function <entry_fn> --args-json <JSON>` -> trusted parent-side oracle
+      evaluating wire schema 1 (`value.type`, `value.value` decimal string, `output`, `code`, `fuel_used`).
     """
     t0 = time.perf_counter()
     axl_bin = os.environ.get("AXL_BIN")
-    if axl_bin and Path(axl_bin).exists():
-        with tempfile.TemporaryDirectory(prefix="axl_gen_bin_") as tmp:
-            tmp_dir = Path(tmp)
-            p = tmp_dir / "cand.axl"
-            p.write_text(source, encoding="utf-8", newline="\n")
-            chk = run_isolated_command([axl_bin, "check", "--surface", variant, str(p)], cwd=tmp_dir, cfg=sandbox_cfg)
-            check_ok = (chk.exit_code == 0) and (not chk.timed_out)
-            if not check_ok:
-                return VerificationResult(
-                    syntax_valid=False,
-                    semantic_valid=False,
-                    public_tests_passed=False,
-                    hidden_tests_passed=False,
-                    validation_ms=round((time.perf_counter() - t0) * 1000.0, 2),
-                    diagnostic_phase="axl_check",
-                    diagnostic_code="R_TIMEOUT" if chk.timed_out else "AXL_CHECK_ERR",
-                    public_feedback=chk.stderr[:400] or "axl check failed",
-                    timed_out=chk.timed_out,
-                    sandbox_backend=chk.sandbox_backend,
-                )
+    if not axl_bin or not Path(axl_bin).exists():
+        return VerificationResult(
+            syntax_valid=None,
+            semantic_valid=None,
+            public_tests_passed=None,
+            hidden_tests_passed=None,
+            validation_ms=round((time.perf_counter() - t0) * 1000.0, 2),
+            diagnostic_phase="unexecuted",
+            diagnostic_code="AXL_RUNTIME_UNAVAILABLE",
+            public_feedback="Verified AXL frontend/runtime (`AXL_BIN`) not available; metrics marked unmeasured.",
+            timed_out=False,
+            sandbox_backend=None,
+            outcome_category="unmeasured",
+        )
 
-            if not _axl_bin_supports_invoke(axl_bin, tmp_dir, sandbox_cfg):
-                return VerificationResult(
-                    syntax_valid=True,
-                    semantic_valid=True,
-                    # CRITICAL: `axl check` alone NEVER populates functional correctness!
-                    public_tests_passed=None,
-                    hidden_tests_passed=None,
-                    validation_ms=round((time.perf_counter() - t0) * 1000.0, 2),
-                    diagnostic_phase="unexecuted",
-                    diagnostic_code="AXL_INVOKE_UNAVAILABLE",
-                    public_feedback="axl check passed, but `axl invoke` runtime is not yet available; functional metrics unmeasured.",
-                    timed_out=False,
-                    sandbox_backend=chk.sandbox_backend,
-                )
+    with tempfile.TemporaryDirectory(prefix="axl_gen_bin_") as tmp:
+        tmp_dir = Path(tmp)
+        p = tmp_dir / "cand.axl"
+        p.write_text(source, encoding="utf-8", newline="\n")
 
-            pub_ok, pub_fb, pub_to, pub_sbx = _eval_axl_vectors_via_invoke(
-                axl_bin, p, variant, task, task["public_vectors"], tmp_dir, sandbox_cfg
+        # Step 1: Version-based capability & surface discovery via `axl --version`
+        v_ok, v_info, v_sbx = _probe_axl_version(axl_bin, tmp_dir, sandbox_cfg)
+        if not v_ok:
+            return VerificationResult(
+                syntax_valid=None,
+                semantic_valid=None,
+                public_tests_passed=None,
+                hidden_tests_passed=None,
+                validation_ms=round((time.perf_counter() - t0) * 1000.0, 2),
+                diagnostic_phase="infrastructure",
+                diagnostic_code=v_info.get("code", "AXL_VERSION_PROBE_FAILED"),
+                public_feedback=v_info.get("error", "axl --version failed"),
+                timed_out=v_sbx.timed_out,
+                sandbox_backend=v_sbx.sandbox_backend,
+                outcome_category="infrastructure_error",
             )
-            if pub_to:
-                return VerificationResult(
-                    syntax_valid=True,
-                    semantic_valid=True,
-                    public_tests_passed=False,
-                    hidden_tests_passed=False,
-                    validation_ms=round((time.perf_counter() - t0) * 1000.0, 2),
-                    diagnostic_phase="runtime",
-                    diagnostic_code="R_TIMEOUT",
-                    public_feedback=pub_fb,
-                    timed_out=True,
-                    sandbox_backend=pub_sbx,
-                )
-            hidden_vecs = eval_vectors_override if eval_vectors_override is not None else task["hidden_vectors"]
-            hid_ok, _hfb, hid_to, hid_sbx = _eval_axl_vectors_via_invoke(
-                axl_bin, p, variant, task, hidden_vecs, tmp_dir, sandbox_cfg
+
+        surface_pin = _resolve_surface_pin(variant, v_info["surfaces"])
+        if surface_pin is None:
+            return VerificationResult(
+                syntax_valid=None,
+                semantic_valid=None,
+                public_tests_passed=None,
+                hidden_tests_passed=None,
+                validation_ms=round((time.perf_counter() - t0) * 1000.0, 2),
+                diagnostic_phase="surface",
+                diagnostic_code="AXL_SURFACE_UNSUPPORTED",
+                public_feedback=(
+                    f"Surface {variant!r} is not supported by {v_info['raw']!r} "
+                    f"(supported: {v_info['surfaces']}); metrics marked unmeasured."
+                ),
+                timed_out=False,
+                sandbox_backend=v_sbx.sandbox_backend,
+                outcome_category="unsupported_surface",
             )
+
+        # Step 2: `axl check --surface <pin> <file.axl>`
+        chk = run_isolated_command([axl_bin, "check", "--surface", surface_pin, str(p)], cwd=tmp_dir, cfg=sandbox_cfg)
+        if chk.timed_out:
+            return VerificationResult(
+                syntax_valid=None,
+                semantic_valid=None,
+                public_tests_passed=None,
+                hidden_tests_passed=None,
+                validation_ms=round((time.perf_counter() - t0) * 1000.0, 2),
+                diagnostic_phase="infrastructure",
+                diagnostic_code="R_TIMEOUT",
+                public_feedback="axl check timed out.",
+                timed_out=True,
+                sandbox_backend=chk.sandbox_backend,
+                outcome_category="infrastructure_error",
+            )
+        if chk.exit_code == 4:
+            diag = _parse_axl_stderr_diagnostic(chk.stderr)
+            return VerificationResult(
+                syntax_valid=None,
+                semantic_valid=None,
+                public_tests_passed=None,
+                hidden_tests_passed=None,
+                validation_ms=round((time.perf_counter() - t0) * 1000.0, 2),
+                diagnostic_phase="infrastructure",
+                diagnostic_code=str(diag.get("code")) if diag else "AXL_CLI_ERROR",
+                public_feedback=chk.stderr[:400] or "axl check host/config error (exit 4)",
+                timed_out=False,
+                sandbox_backend=chk.sandbox_backend,
+                outcome_category="infrastructure_error",
+            )
+        if chk.exit_code == 2:
+            diag = _parse_axl_stderr_diagnostic(chk.stderr)
+            phase = str(diag.get("phase")) if diag and diag.get("phase") else "axl_check"
+            code = str(diag.get("code")) if diag and diag.get("code") else "AXL_CHECK_ERR"
+            is_syntax = phase in {"lex", "parse"}
+            return VerificationResult(
+                syntax_valid=not is_syntax,
+                semantic_valid=False,
+                public_tests_passed=False,
+                hidden_tests_passed=False,
+                validation_ms=round((time.perf_counter() - t0) * 1000.0, 2),
+                diagnostic_phase=phase,
+                diagnostic_code=code,
+                public_feedback=chk.stderr[:400] or "axl check rejected source",
+                timed_out=False,
+                sandbox_backend=chk.sandbox_backend,
+                outcome_category="syntax_or_semantic_error",
+            )
+        if chk.exit_code != 0:
+            return VerificationResult(
+                syntax_valid=None,
+                semantic_valid=None,
+                public_tests_passed=None,
+                hidden_tests_passed=None,
+                validation_ms=round((time.perf_counter() - t0) * 1000.0, 2),
+                diagnostic_phase="infrastructure",
+                diagnostic_code="AXL_UNEXPECTED_EXIT",
+                public_feedback=f"axl check unexpected exit_code={chk.exit_code}: {chk.stderr[:300]}",
+                timed_out=False,
+                sandbox_backend=chk.sandbox_backend,
+                outcome_category="infrastructure_error",
+            )
+
+        if not v_info["supports_invoke"]:
             return VerificationResult(
                 syntax_valid=True,
                 semantic_valid=True,
-                public_tests_passed=pub_ok,
-                hidden_tests_passed=bool(pub_ok and hid_ok and not hid_to),
+                # CRITICAL: `axl check` alone NEVER populates functional correctness!
+                public_tests_passed=None,
+                hidden_tests_passed=None,
                 validation_ms=round((time.perf_counter() - t0) * 1000.0, 2),
-                diagnostic_phase=None if pub_ok else "oracle_public",
-                diagnostic_code=("R_TIMEOUT" if hid_to else (None if pub_ok else "ORACLE_FAIL")),
-                public_feedback="" if pub_ok else pub_fb,
-                timed_out=pub_to or hid_to,
-                sandbox_backend=hid_sbx or pub_sbx,
+                diagnostic_phase="unexecuted",
+                diagnostic_code="AXL_INVOKE_UNAVAILABLE",
+                public_feedback="axl check passed, but binary advertises check-only; functional metrics unmeasured.",
+                timed_out=False,
+                sandbox_backend=chk.sandbox_backend,
+                outcome_category="unmeasured",
             )
 
-    return VerificationResult(
-        syntax_valid=None,
-        semantic_valid=None,
-        public_tests_passed=None,
-        hidden_tests_passed=None,
-        validation_ms=round((time.perf_counter() - t0) * 1000.0, 2),
-        diagnostic_phase="unexecuted",
-        diagnostic_code="AXL_RUNTIME_UNAVAILABLE",
-        public_feedback="Verified AXL frontend/runtime (`AXL_BIN`) not available; metrics marked unmeasured.",
-        timed_out=False,
-        sandbox_backend=None,
-    )
+        # Step 3: Public vectors via `axl invoke`
+        pub = _eval_axl_vectors_via_invoke(
+            axl_bin, p, surface_pin, task, task["public_vectors"], tmp_dir, sandbox_cfg
+        )
+        if pub["status"] in {"infrastructure_error", "unsupported_surface", "unmeasured"}:
+            return VerificationResult(
+                syntax_valid=True,
+                semantic_valid=True,
+                public_tests_passed=None,
+                hidden_tests_passed=None,
+                validation_ms=round((time.perf_counter() - t0) * 1000.0, 2),
+                diagnostic_phase=pub["status"],
+                diagnostic_code=pub["code"],
+                public_feedback=pub["feedback"],
+                timed_out=pub["timed_out"],
+                sandbox_backend=pub["sandbox_backend"],
+                outcome_category=pub["status"],
+            )
+        if pub["timed_out"]:
+            return VerificationResult(
+                syntax_valid=True,
+                semantic_valid=True,
+                public_tests_passed=False,
+                hidden_tests_passed=False,
+                validation_ms=round((time.perf_counter() - t0) * 1000.0, 2),
+                diagnostic_phase="runtime",
+                diagnostic_code="R_TIMEOUT",
+                public_feedback=pub["feedback"],
+                timed_out=True,
+                sandbox_backend=pub["sandbox_backend"],
+                outcome_category="incorrect_program",
+                fuel_used_total=pub["fuel_used_total"],
+            )
+
+        # Step 4: Evaluation / public-regression split via `axl invoke`
+        hidden_vecs = eval_vectors_override if eval_vectors_override is not None else task["hidden_vectors"]
+        hid = _eval_axl_vectors_via_invoke(
+            axl_bin, p, surface_pin, task, hidden_vecs, tmp_dir, sandbox_cfg
+        )
+        if hid["status"] in {"infrastructure_error", "unsupported_surface", "unmeasured"}:
+            return VerificationResult(
+                syntax_valid=True,
+                semantic_valid=True,
+                public_tests_passed=pub["passed"],
+                hidden_tests_passed=None,
+                validation_ms=round((time.perf_counter() - t0) * 1000.0, 2),
+                diagnostic_phase=hid["status"],
+                diagnostic_code=hid["code"],
+                public_feedback=hid["feedback"],
+                timed_out=hid["timed_out"],
+                sandbox_backend=hid["sandbox_backend"] or pub["sandbox_backend"],
+                outcome_category=hid["status"],
+            )
+
+        pub_ok = bool(pub["passed"])
+        hid_ok = bool(hid["passed"]) and not hid["timed_out"]
+        all_passed = pub_ok and hid_ok
+        total_fuel = (
+            (pub["fuel_used_total"] or 0) + (hid["fuel_used_total"] or 0)
+            if pub["fuel_used_total"] is not None and hid["fuel_used_total"] is not None
+            else None
+        )
+        return VerificationResult(
+            syntax_valid=True,
+            semantic_valid=True,
+            public_tests_passed=pub_ok,
+            hidden_tests_passed=all_passed,
+            validation_ms=round((time.perf_counter() - t0) * 1000.0, 2),
+            diagnostic_phase=None if all_passed else ("oracle_public" if not pub_ok else "oracle_eval"),
+            diagnostic_code=(
+                "R_TIMEOUT"
+                if hid["timed_out"]
+                else (None if all_passed else (pub["code"] if not pub_ok else hid["code"]))
+            ),
+            public_feedback="" if pub_ok else pub["feedback"],
+            timed_out=pub["timed_out"] or hid["timed_out"],
+            sandbox_backend=hid["sandbox_backend"] or pub["sandbox_backend"],
+            outcome_category="passed" if all_passed else "incorrect_program",
+            fuel_used_total=total_fuel,
+        )
 
 
 def verify_candidate(

@@ -142,14 +142,49 @@ Under identical `base_fn_only` + edit-instruction input context, **localized nom
 
 ---
 
+## 4B. Benchmark CI Fixes & Real Codex CLI Integration (`infija@1`, Wire Schema 1)
+
+Synchronized `gemini/phase-1-research` with approved `origin/main` (`a2060e8`, merge commit `ffd9441`) and resolved all four P0 CI failures from GitHub Actions run `48460653663` (Windows job `148859883480`, Linux job `148859883837`) without weakening sandbox restrictions or removing tests:
+
+| Failure from Run `48460653663` | Root Cause | Implemented Fix | Verification Evidence |
+|---|---|---|---|
+| **Missing `cc` linker inside Bubblewrap (Linux)** | Ubuntu `/usr/bin/cc` symlinks via `/etc/alternatives/cc` -> `/usr/bin/gcc`, which was outside the RO bind list; `TMPDIR=/tmp` was also absent from clean Linux env. | Added `/etc/alternatives` to read-only mounts, set `TMPDIR=/tmp` and `MALLOC_ARENA_MAX=1` in Linux clean env, added `-C codegen-units=1` for `rustc` inside `bwrap`, and counted per-UID kernel threads across `/proc/<pid>/task` for `RLIMIT_NPROC`. | Verified compiling and linking native C binary via `/usr/bin/cc` inside `bwrap+prlimit` (`require_approved_sandbox=True`) on WSL2 Ubuntu + full Rust driver tests on GitHub Actions `ubuntu-latest`. |
+| **Missing mock / external `AXL_BIN` inside sandbox namespaces (Linux)** | Mock CLI scripts lived in `/tmp/pytest-...` (masked by execution-mode empty RO `/tmp`) and referenced a second file; real `AXL_BIN` binaries outside `/usr` and `cwd` faced the same issue. | `_build_bwrap_command` mounts only the single executable file `cmd[0]` read-only at neutral `/tool/<basename>` when outside `/work` and already-bound RO prefixes (never exposing parent directories); mock CLI test scripts are self-contained single executables. | Verified in `ci/verify_linux_bwrap.py` (`LINUX_EXT_TOOL: rc=0 out='TOOL_MOUNT_OK'`) and Linux `test_coordinated_axl_invoke_adapter_against_mock_contract`. |
+| **Output-flood test hitting `MemoryError` before output limit (Windows & Linux)** | `_PY_OBSERVE_HARNESS` captured candidate `print()` in an unbounded `io.StringIO()`, exhausting the 128 MiB memory limit before writing to the bounded OS pipe or hitting wall timeout. | Replaced `io.StringIO()` with `_BoundedStringIO(max_output_bytes)` raising `_OutputLimitExceeded(BaseException)` -> structured `output_limit_exceeded` (`res.output_limit_exceeded=True`), and classified `MemoryError` independently (`res.memory_or_resource_killed=True`). Also fixed a Windows venv security gap where `venvlauncher.exe` on AppX Python could spawn outside the Win32 Job Object by launching `sys._base_executable` directly in `-I -S` mode. | Independent assertions pass on both Windows and Linux for buffered output flood (`output_limit_exceeded=True, memory_or_resource_killed=False`), raw OS stdout pipe flood, and 512 MiB memory bomb (`memory_or_resource_killed=True, output_limit_exceeded=False`). |
+| **Python alternative/infinite-loop verifier regression on Linux** | `SandboxConfig(wall_timeout_s=1.5, cpu_timeout_s=1.5)` truncated `cpu_timeout_s` via `int(1.5)=1`, causing `prlimit --cpu=1` to deliver `SIGKILL` (`rc=137`) at 1.0s before `wall_timeout_s=1.5`, leaving `timed_out=False`. | Switched to `prlimit --cpu={cpu_soft}:{cpu_hard}` with `cpu_soft=ceil(cpu_timeout_s)` so `RLIMIT_CPU` delivers unambiguous `SIGXCPU` (`rc=152`/`-24`), classified as `cpu_limit_exceeded=True` and `timed_out=True`; refined resource-kill detection so normal CLI exit codes (`2`, `3`, `4`) are never misclassified as OOM/signal kills. | Verified `LINUX_CPU_LIMIT: rc=152 timed_out=True cpu_exc=True` and all 18 Linux-applicable suite tests in WSL2 Ubuntu + full Windows & Linux CI. |
+
+### Production Codex CLI Verification (`origin/codex/phase-2-frontend`, commit `1470756`)
+
+Updated [verifiers.py](../../tools/benchmark/generation_framework/verifiers.py) to match Codex's authoritative contract (`docs/benchmark-invocation.md`, wire schema 1, `--surface infija@1`):
+
+- Capability discovery via `axl --version` (`axl 0.1.0 infija@1 core@1`), never `--help` (verified exit `4` `C_USAGE`).
+- Portable exact `i64` argument encoding (`{"int": "<decimal>"}`) and strict tagged return decoding (`value.type`, `value.value` canonical decimal string, `output`, `code`, `fuel_used`).
+- Strict outcome separation (`passed`, `incorrect_program`, `syntax_or_semantic_error`, `unsupported_surface`, `infrastructure_error`, `unmeasured`).
+
+Built Codex's real `axl` binary (`cargo build --locked --release --bin axl` at commit `1470756f995f7fab600c1f3db85da715879e14d5`) and executed all **214** supported public regression vectors via [verify_axl_cli.py](../../tools/benchmark/verify_axl_cli.py) (recorded in [axl_cli_verification.json](../../benchmarks/phase1/axl_cli_verification.json)):
+
+| Check | Result |
+|---|---|
+| `axl --version` | `axl 0.1.0 infija@1 core@1` |
+| `executable_v0_1` tasks (`--surface infija@1`) | **43 / 43 passed** |
+| Supported public regression vectors (`axl invoke`) | **214 / 214 passed** (**20,679** total fuel, **9,948.89 ms** total elapsed) |
+| Exploratory future tasks (`exploratory_future`) | **11 / 11** classified `unsupported_surface` (`null` flags, unmeasured) |
+| Implicit entry point on `infija@1` (`exp01_implicit_entry`) | **PASSED** (`rec_factorial` with `print(fact(6))`) |
+| Incorrect program (`fact(n:int):int=720`) | `incorrect_program` (`public=True`, `hidden=False`) |
+| Syntax error (exit `2`, `P_EOF`) vs Type error (exit `2`, `T_MISMATCH`) | `syntax_or_semantic_error` (`syntax=False` vs `syntax=True, semantic=False`) |
+| Unsupported surface (`exp05_tokenizer_aware_ops`) | `unsupported_surface` (`syntax=null`, `public=null`, `hidden=null`) |
+| Host / CLI error (exit `4`: `--help` `C_USAGE`, missing fn `H_FUNCTION`) | `infrastructure_error` (`null` functional flags) |
+
+---
+
 ## 5. Limitations & Remaining Blockers Before Phase 2 Live Trials
 
-1. **AXL runtime blocker (Codex dependency):** `verify_axl` cannot measure `public_tests_passed` or `hidden_tests_passed` until Codex delivers verified `axl check` + `axl invoke` support ([axl-invoke-contract.md](../../research/axl-invoke-contract.md)) for `infija`, `arbol`, and promoted experimental frontends (`exp05`, `exp04`, `exp07`).
-2. **Production round-trip equivalence blocker:** Our `344`-parse round-trip validation runs in Python research tooling; production compiler round-trip proof (`parse -> lower -> type-check -> verify -> canonical IR`) awaits Codex's Rust frontends.
+1. **Experimental frontend runtime blocker (Codex Phase 2B+ dependency):** `infija@1` (`axl 0.1.0 infija@1 core@1`) is now verified across all `43/43` `executable_v0_1` tasks (`214/214` public regression vectors). Promoted experimental frontends (`exp05`, `exp04`, `exp07`) and `arbol` remain unsupported by the Phase 2A binary and are cleanly reported as `unsupported_surface` (`null` functional metrics) until Codex implements them.
+2. **Production round-trip equivalence blocker (experimental frontends):** Our `344`-parse round-trip validation runs in Python research tooling; production compiler round-trip proof (`parse -> lower -> type-check -> verify -> canonical IR`) is now verified for `infija@1` and awaits Codex's Rust frontends for `exp05`/`exp04`/`exp07`/`arbol`.
 3. **Linux approved-sandbox execution requirement for live runs:** Live untrusted Phase 2 evaluations must run on Linux (`bwrap` + `prlimit`, `require_approved_sandbox=True`) rather than a Windows host, because Windows native binaries lack kernel network/FS namespace isolation.
-4. **Private holdout authoring blocker:** Public repository vectors are regression checks only. Before running confirmatory Phase 2 evaluations, an external private holdout bundle (`>=30` generation + `>=30` multi-function edit tasks) must be authored outside the public repository and loaded via `AXL_HOLDOUT_PATH`.
+4. **Private holdout authoring blocker:** Public repository vectors (`214` supported `v0.1` + `46` exploratory = `260` total) are regression checks only. Before running confirmatory Phase 2 evaluations, an external private holdout bundle (`>=30` generation + `>=30` multi-function edit tasks) must be authored outside the public repository and loaded via `AXL_HOLDOUT_PATH`.
 5. **Unfinished remote provider SDKs & proprietary tokenizers:** `openai`, `google-genai`, and `anthropic` SDK transports are intentionally stubbed until Phase 2 budget sign-off; local tokenizers for Claude 3+ and Gemini 1.5/2.0/2.5 remain proprietary (`anthropic_legacy_claude2` covers Claude 1/2 only; `google_flan_t5_sp` is an open 32k Unigram baseline with `20.89%` round-trip fidelity).
-6. **Live execution gate:** No paid API calls or real-model execution are permitted until the Lead Architect approves sandbox and oracle integrity.
+6. **Live execution gate:** No paid API calls or real-model execution are permitted until explicitly approved by the Lead Architect.
 
 ---
 
@@ -164,6 +199,7 @@ All files remain strictly inside `benchmarks/`, `research/`, `docs/research/`, `
   - `benchmarks/phase1/corpus_phase1.json`
   - `benchmarks/phase1/test_vectors.json`
   - `benchmarks/phase1/corpus_verification.json`
+  - `benchmarks/phase1/axl_cli_verification.json`
   - `benchmarks/phase1/roundtrip_validation.json`
   - `benchmarks/phase1/tokenization_results.json`
   - `benchmarks/phase1/tokenization_summary.json`
@@ -192,6 +228,7 @@ All files remain strictly inside `benchmarks/`, `research/`, `docs/research/`, `
   - `tools/benchmark/primitives_lab.py`
   - `tools/benchmark/roundtrip_validator.py`
   - `tools/benchmark/tokenization_lab.py`
+  - `tools/benchmark/verify_axl_cli.py`
   - `tools/benchmark/test_phase1_suite.py`
   - `tools/benchmark/ci/run_ci.py`
   - `tools/benchmark/ci/verify_linux_bwrap.py`

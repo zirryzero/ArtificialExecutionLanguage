@@ -130,6 +130,45 @@ def main() -> int:
         print(f"LINUX_STDIN_DEADLOCK: timed_out={r_stdin.timed_out} elapsed={dt:.2f}s")
         assert r_stdin.timed_out and dt < 3.5
 
+        # 2g. CPU limit (SIGXCPU) classified as timed_out=True, cpu_limit_exceeded=True
+        r_cpu = run_isolated_command(
+            [py_bin, "-I", "-S", "-c", "while True: pass"],
+            cwd=td_path,
+            cfg=SandboxConfig(
+                wall_timeout_s=3.0,
+                cpu_timeout_s=1.0,
+                memory_limit_bytes=256 * 1024 * 1024,
+                require_approved_sandbox=True,
+            ),
+        )
+        print(f"LINUX_CPU_LIMIT: rc={r_cpu.exit_code} timed_out={r_cpu.timed_out} cpu_exc={r_cpu.cpu_limit_exceeded}")
+        assert r_cpu.timed_out and r_cpu.cpu_limit_exceeded
+
+        # 2h. Output flood inside Python harness hits output_limit_exceeded BEFORE MemoryError
+        ok_out, err_out, sbx_out = run_isolated_python_vectors(
+            "def f(x):\n while True:\n  print('A'*1000)\n",
+            entry_fn="f",
+            ret_type="int",
+            vectors=[{"args": [1], "expected": 1}],
+            cfg=SandboxConfig(
+                wall_timeout_s=1.5,
+                cpu_timeout_s=1.5,
+                max_output_bytes=4096,
+                require_approved_sandbox=True,
+            ),
+        )
+        print(f"LINUX_OUTPUT_FLOOD: ok={ok_out} err={err_out!r} out_lim={sbx_out.output_limit_exceeded} mem={sbx_out.memory_or_resource_killed}")
+        assert not ok_out and sbx_out.output_limit_exceeded and not sbx_out.memory_or_resource_killed
+
+        # 2i. External tool executable outside cwd mounts read-only at `/tool/<basename>`
+        with tempfile.TemporaryDirectory(prefix="axl_linux_tool_") as td_tool:
+            tool_sh = Path(td_tool) / "ext_probe.sh"
+            tool_sh.write_text("#!/bin/sh\necho TOOL_MOUNT_OK\n", encoding="utf-8")
+            tool_sh.chmod(0o755)
+            r_tool = run_isolated_command([str(tool_sh)], cwd=td_path, cfg=cfg)
+            print(f"LINUX_EXT_TOOL: rc={r_tool.exit_code} out={r_tool.stdout.strip()!r}")
+            assert r_tool.exit_code == 0 and r_tool.stdout.strip() == "TOOL_MOUNT_OK"
+
     print("LINUX_BWRAP_ALL_CHECKS_PASSED")
     return 0
 

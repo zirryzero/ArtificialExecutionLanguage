@@ -26,6 +26,7 @@ import ctypes
 from ctypes import wintypes
 from dataclasses import dataclass, field
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -67,6 +68,7 @@ class SandboxResult:
     elapsed_ms: float
     sandbox_backend: str
     approved_for_untrusted_live: bool
+    cpu_limit_exceeded: bool = False
 
 
 def _clean_env(tmp_dir: Path, extra_path_dirs: tuple[str, ...] = (), compiler_mode: bool = False) -> dict[str, str]:
@@ -90,6 +92,8 @@ def _clean_env(tmp_dir: Path, extra_path_dirs: tuple[str, ...] = (), compiler_mo
     else:
         base_paths = ["/usr/bin", "/bin", *extra_path_dirs]
         env["PATH"] = ":".join(dict.fromkeys(base_paths))
+        env["TMPDIR"] = str(tmp_dir)
+        env["MALLOC_ARENA_MAX"] = "1"
     return env
 
 
@@ -432,22 +436,28 @@ if os.name == "nt":
 
         stderr_str = err_box[0].decode("utf-8", errors="replace")
         stdout_str = out_box[0].decode("utf-8", errors="replace")
+        cpu_timed_out = not timed_out and not killed_for_output[0] and exit_code in {1816, -1073741756}
+        effective_timed_out = timed_out or cpu_timed_out
         mem_or_res = (
             "MemoryError" in stderr_str
-            or exit_code in {137, -1073741801, -1073741571}
-            or (not timed_out and not killed_for_output[0] and exit_code not in (0, 1))
+            or (
+                not effective_timed_out
+                and not killed_for_output[0]
+                and exit_code in {137, -1073741801, -1073741571, -1073741819, -1073740791}
+            )
         )
         return SandboxResult(
             exit_code=exit_code,
             stdout=stdout_str,
             stderr=stderr_str,
-            timed_out=timed_out,
+            timed_out=effective_timed_out,
             output_limit_exceeded=killed_for_output[0],
             memory_or_resource_killed=mem_or_res,
             elapsed_ms=elapsed_ms,
             sandbox_backend=backend,
             # Windows host lacks kernel network/FS namespaces -> NOT approved for live untrusted code!
             approved_for_untrusted_live=False,
+            cpu_limit_exceeded=cpu_timed_out,
         )
 
 
@@ -529,6 +539,7 @@ def _build_bwrap_command(
         "/lib32",
         "/bin",
         "/sbin",
+        "/etc/alternatives",
         "/etc/ld.so.cache",
         "/etc/ld.so.conf",
         "/etc/ld.so.conf.d",
@@ -553,6 +564,28 @@ def _build_bwrap_command(
             seen.add(p)
             ro_binds.append(p)
 
+    # Bind external executable cmd[0] read-only at neutral `/tool/<basename>` if not already
+    # inside `/work` or an already-mounted RO prefix (e.g. mock CLI in pytest tmp_path or AXL_BIN).
+    # Only the single executable file is mounted — never its parent directory!
+    extra_file_binds: list[tuple[str, str]] = []
+    if cmd and remapped_cmd and not remapped_cmd[0].startswith("/work"):
+        exe_cand = cmd[0]
+        if os.path.isfile(exe_cand):
+            exe_real = os.path.realpath(exe_cand)
+            exe_path = Path(exe_real)
+            covered = False
+            for b in ro_binds:
+                try:
+                    if exe_path.is_relative_to(Path(b)):
+                        covered = True
+                        break
+                except Exception:
+                    pass
+            if not covered:
+                tool_mount = f"/tool/{exe_path.name}"
+                extra_file_binds.append((exe_real, tool_mount))
+                remapped_cmd[0] = tool_mount
+
     args: list[str] = [
         bwrap,
         "--unshare-all",
@@ -570,6 +603,8 @@ def _build_bwrap_command(
         args.extend(["--ro-bind", str(ro_tmp_dir.resolve()), "/tmp"])
     for p in ro_binds:
         args.extend(["--ro-bind", p, p])
+    for src_file, dst_file in extra_file_binds:
+        args.extend(["--ro-bind", src_file, dst_file])
 
     if cfg.writable_work_dir:
         args.extend(["--bind", cwd_resolved, "/work"])
@@ -577,16 +612,18 @@ def _build_bwrap_command(
         args.extend(["--ro-bind", cwd_resolved, "/work"])
     args.extend(["--chdir", "/work", "--clearenv"])
 
-    # Clean env inside bwrap (always point TMP/TEMP to /tmp inside namespace)
-    bwrap_env = {**env, "TMP": "/tmp", "TEMP": "/tmp"}
+    # Clean env inside bwrap (always point TMP/TEMP/TMPDIR to /tmp inside namespace)
+    bwrap_env = {**env, "TMP": "/tmp", "TEMP": "/tmp", "TMPDIR": "/tmp", "MALLOC_ARENA_MAX": "1"}
     for k, v in bwrap_env.items():
         args.extend(["--setenv", k, v])
 
-    cpu_s = max(1, int(cfg.cpu_timeout_s))
+    cpu_soft = max(1, int(math.ceil(cfg.cpu_timeout_s)))
+    cpu_hard = cpu_soft + 1
     nofile = 64 if cfg.writable_work_dir else 32
     fsize = cfg.max_file_write_bytes
-    # RLIMIT_NPROC applies per real UID on Linux; enforce a tight ceiling above current active UID threads
-    uid_procs = 0
+    # RLIMIT_NPROC applies per real UID across ALL threads (tasks) on Linux!
+    # Count actual threads under /proc/<pid>/task so multi-threaded CI runners do not trigger false EAGAIN.
+    uid_threads = 0
     if os.name != "nt":
         try:
             my_uid = os.getuid()
@@ -594,15 +631,18 @@ def _build_bwrap_command(
                 if entry.name.isdigit():
                     try:
                         if os.stat(entry.path).st_uid == my_uid:
-                            uid_procs += 1
+                            try:
+                                uid_threads += len(os.listdir(f"{entry.path}/task"))
+                            except OSError:
+                                uid_threads += 1
                     except OSError:
                         pass
         except OSError:
-            uid_procs = 32
-    nproc_limit = max(16, uid_procs + max(4, cfg.max_processes))
+            uid_threads = 64
+    nproc_limit = max(32, uid_threads + max(8, cfg.max_processes))
     prlimit_args = [
         prlimit,
-        f"--cpu={cpu_s}",
+        f"--cpu={cpu_soft}:{cpu_hard}",
         f"--as={cfg.memory_limit_bytes}",
         f"--fsize={fsize}",
         f"--nofile={nofile}",
@@ -717,8 +757,8 @@ def run_isolated_command(
             final_cmd = list(cmd)
 
             def _apply_rlimits() -> None:
-                cpu = max(1, int(cfg.cpu_timeout_s))
-                resource.setrlimit(resource.RLIMIT_CPU, (cpu, cpu))
+                cpu_soft = max(1, int(math.ceil(cfg.cpu_timeout_s)))
+                resource.setrlimit(resource.RLIMIT_CPU, (cpu_soft, cpu_soft + 1))
                 resource.setrlimit(resource.RLIMIT_AS, (cfg.memory_limit_bytes, cfg.memory_limit_bytes))
                 resource.setrlimit(resource.RLIMIT_FSIZE, (cfg.max_file_write_bytes, cfg.max_file_write_bytes))
                 resource.setrlimit(resource.RLIMIT_NOFILE, (64 if cfg.writable_work_dir else 32, 64 if cfg.writable_work_dir else 32))
@@ -792,25 +832,47 @@ def run_isolated_command(
         t_in.join(timeout=0.5)
         t_out.join(timeout=0.5)
         t_err.join(timeout=0.5)
+        for _stream in (proc.stdout, proc.stderr):
+            if _stream is not None:
+                try:
+                    _stream.close()
+                except OSError:
+                    pass
         elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
         exit_code = proc.returncode
         stderr_str = err_box[0].decode("utf-8", errors="replace")
         stdout_str = out_box[0].decode("utf-8", errors="replace")
+        cpu_soft = max(1, int(math.ceil(cfg.cpu_timeout_s)))
+        cpu_timed_out = (
+            exit_code in {-24, 152}
+            or (
+                not timed_out
+                and not killed_for_output[0]
+                and exit_code in {-9, 137}
+                and elapsed_ms >= cpu_soft * 950.0
+                and "MemoryError" not in stderr_str
+            )
+        )
+        effective_timed_out = timed_out or cpu_timed_out
         mem_or_res = (
             "MemoryError" in stderr_str
-            or exit_code in {-9, -24, 137, 152}
-            or (not timed_out and not killed_for_output[0] and exit_code not in (0, 1))
+            or (
+                not effective_timed_out
+                and not killed_for_output[0]
+                and exit_code in {-9, -6, -11, 134, 137, 139}
+            )
         )
         return SandboxResult(
             exit_code=exit_code,
             stdout=stdout_str,
             stderr=stderr_str,
-            timed_out=timed_out,
+            timed_out=effective_timed_out,
             output_limit_exceeded=killed_for_output[0],
             memory_or_resource_killed=mem_or_res,
             elapsed_ms=elapsed_ms,
             sandbox_backend=backend,
             approved_for_untrusted_live=use_approved,
+            cpu_limit_exceeded=cpu_timed_out,
         )
 
 
@@ -822,7 +884,6 @@ def run_isolated_command(
 
 _PY_OBSERVE_HARNESS = r'''
 import builtins as _orig_builtins
-import io
 import json
 import sys
 from contextlib import redirect_stdout
@@ -832,6 +893,32 @@ _payload = json.loads(sys.stdin.read())
 _source = _payload["source"]
 _entry_fn = _payload["entry_fn"]
 _args_list = _payload["args_list"]
+_max_output_bytes = int(_payload.get("max_output_bytes", 65536))
+
+class _OutputLimitExceeded(BaseException):
+    pass
+
+class _BoundedStringIO:
+    def __init__(self, max_bytes):
+        self._max_bytes = max_bytes
+        self._used = 0
+        self._chunks = []
+
+    def write(self, s):
+        if not isinstance(s, str):
+            raise TypeError("write() argument must be str")
+        b_len = len(s.encode("utf-8"))
+        if self._used + b_len > self._max_bytes:
+            raise _OutputLimitExceeded(f"output exceeded {self._max_bytes} bytes")
+        self._used += b_len
+        self._chunks.append(s)
+        return len(s)
+
+    def flush(self):
+        pass
+
+    def getvalue(self):
+        return "".join(self._chunks)
 
 BLOCKED_PREFIXES = (
     "socket.", "urllib.", "http.", "ftplib.", "smtplib.", "telnetlib.",
@@ -893,12 +980,20 @@ def _classify_value(v):
     return f"other:{type(v).__name__}", None
 
 _ns = {"__builtins__": _safe_builtins}
-_load_buf = io.StringIO()
+_load_buf = _BoundedStringIO(_max_output_bytes)
 _sandbox_active = True
 try:
     with redirect_stdout(_load_buf):
         _code_obj = compile(_source, "<candidate>", "exec")
         exec(_code_obj, _ns, _ns)
+except _OutputLimitExceeded as _exc:
+    _sandbox_active = False
+    _proto_out.write(json.dumps({"load_error": None, "load_status": "output_limit_exceeded", "observations": []}) + "\n")
+    sys.exit(0)
+except MemoryError:
+    _sandbox_active = False
+    _proto_out.write(json.dumps({"load_error": None, "load_status": "memory_limit_exceeded", "observations": []}) + "\n")
+    sys.exit(0)
 except BaseException as _exc:
     _sandbox_active = False
     _proto_out.write(json.dumps({"load_error": f"{type(_exc).__name__}:{_exc}", "observations": []}) + "\n")
@@ -912,7 +1007,7 @@ if _fn is None or not callable(_fn):
 
 _observations = []
 for _args in _args_list:
-    _buf = io.StringIO()
+    _buf = _BoundedStringIO(_max_output_bytes)
     try:
         with redirect_stdout(_buf):
             _val = _fn(*_args)
@@ -925,6 +1020,12 @@ for _args in _args_list:
             "trap": None,
             "trap_msg": None,
         })
+    except _OutputLimitExceeded as _e:
+        _observations.append({"status": "output_limit_exceeded", "type_tag": None, "value": None, "stdout": "", "trap": "R_OUTPUT", "trap_msg": str(_e)})
+        break
+    except MemoryError:
+        _observations.append({"status": "memory_limit_exceeded", "type_tag": None, "value": None, "stdout": "", "trap": "R_MEMORY", "trap_msg": "MemoryError"})
+        break
     except ZeroDivisionError as _e:
         _observations.append({"status": "trap", "type_tag": None, "value": None, "stdout": _buf.getvalue(), "trap": "R_ZERO", "trap_msg": str(_e)})
     except OverflowError as _e:
@@ -938,7 +1039,7 @@ for _args in _args_list:
         _observations.append({"status": "error", "type_tag": None, "value": None, "stdout": _buf.getvalue(), "trap": f"R_EXCEPTION_OTHER:{type(_e).__name__}", "trap_msg": str(_e)})
 
 _sandbox_active = False
-_proto_out.write(json.dumps({"load_error": None, "load_stdout": _load_buf.getvalue(), "observations": _observations}, ensure_ascii=False) + "\n")
+_proto_out.write(json.dumps({"load_error": None, "load_status": "ok", "load_stdout": _load_buf.getvalue(), "observations": _observations}, ensure_ascii=False) + "\n")
 '''
 
 
@@ -948,6 +1049,21 @@ def _python_type_compatible(observed_tag: str | None, expected_type: str, expect
     if expected_type.startswith("list<") and expected_val == [] and observed_tag == "list<empty>":
         return True
     return observed_tag == expected_type
+
+
+def _isolated_python_executable() -> str:
+    """
+    Return the direct Python interpreter executable for isolated `-I -S` child execution.
+    On Windows inside a venv, `sys.executable` is a `venvlauncher.exe` stub that spawns
+    a child Python process (which on AppX/Store installs can break away from the Win32 Job
+    Object); launching `sys._base_executable` directly ensures the real interpreter runs
+    inside the suspended Job Object with zero extra hops.
+    """
+    if os.name == "nt":
+        base = getattr(sys, "_base_executable", None)
+        if base and os.path.isfile(base):
+            return base
+    return sys.executable
 
 
 def run_isolated_python_vectors(
@@ -969,11 +1085,16 @@ def run_isolated_python_vectors(
         harness_path.write_text(_PY_OBSERVE_HARNESS, encoding="utf-8", newline="\n")
         # CRITICAL (Item #6): Send ONLY input args to child process — NEVER expected outputs!
         payload = json.dumps(
-            {"source": source, "entry_fn": entry_fn, "args_list": [v["args"] for v in vectors]},
+            {
+                "source": source,
+                "entry_fn": entry_fn,
+                "args_list": [v["args"] for v in vectors],
+                "max_output_bytes": cfg.max_output_bytes,
+            },
             ensure_ascii=False,
         ).encode("utf-8")
         res = run_isolated_command(
-            [sys.executable, "-I", "-S", "-X", "utf8", str(harness_path)],
+            [_isolated_python_executable(), "-I", "-S", "-X", "utf8", str(harness_path)],
             cwd=tmp_dir,
             cfg=cfg,
             stdin_bytes=payload,
@@ -985,6 +1106,8 @@ def run_isolated_python_vectors(
     if res.output_limit_exceeded:
         return False, "output_limit_exceeded", res
     if res.exit_code != 0:
+        if res.memory_or_resource_killed:
+            return False, f"memory_limit_exceeded_rc={res.exit_code}:{res.stderr[:200]}", res
         return False, f"sandbox_killed_rc={res.exit_code}:{res.stderr[:200]}", res
 
     # Strict single-line JSON protocol: rejects any stray stdout injection from candidate!
@@ -996,14 +1119,34 @@ def run_isolated_python_vectors(
     except Exception as exc:
         return False, f"invalid_harness_output:{exc}", res
 
+    if data.get("load_status") == "output_limit_exceeded":
+        res.output_limit_exceeded = True
+        return False, "output_limit_exceeded", res
+    if data.get("load_status") == "memory_limit_exceeded":
+        res.memory_or_resource_killed = True
+        return False, "memory_limit_exceeded", res
     if data.get("load_error"):
         return False, f"load_error:{data['load_error']}", res
     if data.get("load_stdout"):
         return False, "unexpected_stdout_during_module_load", res
 
     obs_list = data.get("observations")
-    if not isinstance(obs_list, list) or len(obs_list) != len(vectors):
-        return False, f"observation_count_mismatch:got={len(obs_list) if isinstance(obs_list, list) else None}:expected={len(vectors)}", res
+    if not isinstance(obs_list, list):
+        return False, "observation_count_mismatch:got=None", res
+
+    # Check early-terminating resource/security outcomes BEFORE enforcing vector count
+    for obs in obs_list:
+        if obs.get("status") == "output_limit_exceeded":
+            res.output_limit_exceeded = True
+            return False, "output_limit_exceeded", res
+        if obs.get("status") == "memory_limit_exceeded":
+            res.memory_or_resource_killed = True
+            return False, "memory_limit_exceeded", res
+        if obs.get("status") == "sandbox_violation":
+            return False, f"sandbox_violation:{obs.get('trap_msg')}", res
+
+    if len(obs_list) != len(vectors):
+        return False, f"observation_count_mismatch:got={len(obs_list)}:expected={len(vectors)}", res
 
     # Trusted parent-side oracle comparison (exact types, exact stdout, exact trap codes)
     for idx, (obs, vec) in enumerate(zip(obs_list, vectors)):

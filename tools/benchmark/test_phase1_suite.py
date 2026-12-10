@@ -213,7 +213,7 @@ def test_python_sandbox_blocks_fs_network_credentials_and_output_flood(tmp_path:
     )
     assert raw_res.exit_code == 0 and raw_res.stdout.strip() == "None"
 
-    # 5. Output flood killed safely
+    # 5a. Buffered Python output flood triggers output limit cleanly (NOT MemoryError!)
     ok_out, err_out, sbx_out = run_isolated_python_vectors(
         "def f(x):\n while True:\n  print('A'*1000)\n",
         entry_fn="f",
@@ -222,12 +222,58 @@ def test_python_sandbox_blocks_fs_network_credentials_and_output_flood(tmp_path:
         cfg=cfg,
     )
     assert ok_out is False
-    assert sbx_out.timed_out or sbx_out.output_limit_exceeded or "timeout" in err_out
+    assert sbx_out.output_limit_exceeded is True
+    assert sbx_out.memory_or_resource_killed is False
+    assert err_out == "output_limit_exceeded"
+
+    # 5b. Raw OS stdout pipe flood is also killed by streaming output cap
+    raw_flood = run_isolated_command(
+        [sys.executable, "-I", "-S", "-c", "import sys\nwhile True:\n sys.stdout.write('B'*4096)\n sys.stdout.flush()\n"],
+        cwd=tmp_path,
+        cfg=cfg,
+    )
+    assert raw_flood.output_limit_exceeded is True
+
+    # 6. Independent memory-bomb check hits memory/resource cap (NOT output limit)
+    ok_mem, err_mem, sbx_mem = run_isolated_python_vectors(
+        "def f(x):\n buf = bytearray(512 * 1024 * 1024)\n return len(buf)\n",
+        entry_fn="f",
+        ret_type="int",
+        vectors=[{"args": [1], "expected": 1}],
+        cfg=cfg,
+    )
+    assert ok_mem is False
+    assert sbx_mem.memory_or_resource_killed is True
+    assert sbx_mem.output_limit_exceeded is False
+    assert "memory_limit_exceeded" in err_mem
 
 
 # ---------------------------------------------------------------------------
 # P0 #3 & #5: AXL never fabricates functional pass; strict dataset separation
 # ---------------------------------------------------------------------------
+
+def _write_self_contained_mock_cli(path: Path, py_body: str) -> Path:
+    """
+    Write a self-contained single-file mock CLI executable.
+    On POSIX uses single-quoted `python -I -S -c` (zero extra files, zero /tmp writes)
+    so Bubblewrap mounts ONLY `/tool/<basename>` read-only.
+    """
+    assert "'" not in py_body, "Use double quotes in mock CLI Python body for POSIX single-quoting"
+    if os.name == "nt":
+        py_file = path.with_suffix(".py")
+        py_file.write_text(py_body, encoding="utf-8", newline="\n")
+        cmd_file = path.with_suffix(".cmd")
+        cmd_file.write_text(f'@"{sys.executable}" -I -S "{py_file}" %*\n', encoding="utf-8", newline="\r\n")
+        return cmd_file
+    sh_file = path.with_suffix(".sh")
+    sh_file.write_text(
+        f'#!/bin/sh\nexec "{sys.executable}" -I -S -c \'{py_body}\' "$@"\n',
+        encoding="utf-8",
+        newline="\n",
+    )
+    sh_file.chmod(0o755)
+    return sh_file
+
 
 def test_axl_verifier_never_fabricates_functional_pass(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     task = _load_task("rec_factorial")
@@ -238,23 +284,28 @@ def test_axl_verifier_never_fabricates_functional_pass(tmp_path: Path, monkeypat
     assert res_none.semantic_valid is None
     assert res_none.public_tests_passed is None
     assert res_none.hidden_tests_passed is None
+    assert res_none.outcome_category == "unmeasured"
 
-    # Case B: Even with a mock `axl check` exiting 0 (without `invoke`), functional flags MUST remain None!
-    mock_script = tmp_path / ("mock_axl.cmd" if os.name == "nt" else "mock_axl.sh")
-    mock_script.write_text(
-        "@if \"%1\"==\"--help\" (echo axl check ir run & exit /b 0)\n@exit /b 0\n"
-        if os.name == "nt"
-        else "#!/bin/sh\nif [ \"$1\" = \"--help\" ]; then echo 'axl check ir run'; fi\nexit 0\n",
-        encoding="utf-8",
+    # Case B: Check-only binary (`axl 0.1.0 infija@1 core@0.1 check-only`) passes check,
+    # NEVER populates functional pass flags!
+    mock_body = (
+        "import json, sys\n"
+        "if len(sys.argv) == 2 and sys.argv[1] == \"--version\":\n"
+        "    print(\"axl 0.1.0 infija@1 core@0.1 check-only\")\n"
+        "    sys.exit(0)\n"
+        "if len(sys.argv) >= 2 and sys.argv[1] == \"check\":\n"
+        "    sys.exit(0)\n"
+        "sys.stderr.write(json.dumps({\"schema\": 1, \"phase\": \"cli\", \"code\": \"C_USAGE\"}) + \"\\n\")\n"
+        "sys.exit(4)\n"
     )
-    if os.name != "nt":
-        mock_script.chmod(0o755)
+    mock_script = _write_self_contained_mock_cli(tmp_path / "mock_axl_chk", mock_body)
     monkeypatch.setenv("AXL_BIN", str(mock_script))
-    res_chk = verify_axl(task["fn_only"]["infija"], "infija", task)
+    res_chk = verify_axl(task["fn_only"]["infija"], "infija", task, sandbox_cfg=SandboxConfig(wall_timeout_s=3.0, cpu_timeout_s=3.0, max_processes=4))
     assert res_chk.syntax_valid is True
     assert res_chk.semantic_valid is True
     assert res_chk.public_tests_passed is None
     assert res_chk.hidden_tests_passed is None
+    assert res_chk.outcome_category == "unmeasured"
 
 
 # ---------------------------------------------------------------------------
@@ -382,11 +433,32 @@ def test_bwrap_command_mount_ordering_and_prlimit_flags(tmp_path: Path) -> None:
     work_idx = argv.index("/work")
     assert tmpfs_idx < work_idx
     assert "--ro-bind" == argv[work_idx - 2]
-    assert "--cpu=2" in argv
+    assert "--cpu=2:3" in argv
     assert f"--as={128 * 1024 * 1024}" in argv
     assert "--fsize=0" in argv
     assert any(a.startswith("--nproc=") for a in argv)
     assert "/work/prog.py" in argv
+    assert "TMPDIR" in argv and "MALLOC_ARENA_MAX" in argv
+    if os.path.exists("/etc/alternatives"):
+        assert "/etc/alternatives" in argv
+
+    # External executable outside cwd and RO prefixes is mounted read-only at `/tool/<basename>`
+    ext_dir = tmp_path / "ext_bin"
+    work_dir = tmp_path / "work_dir"
+    ext_dir.mkdir()
+    work_dir.mkdir()
+    ext_exe = ext_dir / "axl_tool"
+    ext_exe.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+    argv_tool = _build_bwrap_command(
+        "/usr/bin/bwrap",
+        "/usr/bin/prlimit",
+        [str(ext_exe), "--version"],
+        cwd=work_dir,
+        cfg=cfg,
+        env={"PATH": "/usr/bin:/bin"},
+    )
+    assert "/tool/axl_tool" in argv_tool
+    assert argv_tool[-2:] == ["/tool/axl_tool", "--version"]
 
 
 @pytest.mark.skipif(os.name != "nt", reason="Win32 Job Object assignment check is Windows-specific")
@@ -410,40 +482,117 @@ def test_windows_job_assignment_failure_aborts_before_execution(tmp_path: Path, 
 
 
 def test_coordinated_axl_invoke_adapter_against_mock_contract(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Verify the pre-wired `axl invoke` adapter parses Codex's JSON contract cleanly (never fabricating results)."""
-    task = _load_task("rec_factorial")
-    # Build a tiny local mock CLI implementing the exact `axl-invoke-contract.md` JSON protocol
-    py_mock = tmp_path / "mock_axl_invoke.py"
-    py_mock.write_text(
+    """
+    Verify `verify_axl` implements Codex's authoritative production CLI contract
+    (`docs/benchmark-invocation.md`, `infija@1`, wire schema 1):
+    - `--version` capability detection (rejects `--help` with exit 4 `C_USAGE`)
+    - `--surface infija@1` pinning
+    - tagged values (`value.type`, `value.value` decimal string for exact i64), `output`, `code`, `fuel_used`
+    - exits 0 (ok), 2 (source rejection), 3 (runtime trap), 4 (host/config infrastructure error)
+    - distinct classification of passed, incorrect_program, syntax_or_semantic_error,
+      unsupported_surface, and infrastructure_error.
+    """
+    task_fact = _load_task("rec_factorial")
+    task_trap = _load_task("err_partial_output_before_trap")
+    mock_body = (
         "import json, sys\n"
-        "if '--help' in sys.argv:\n"
-        "    print('axl check ir run invoke')\n"
+        "def _err(exit_code, phase, code, msg):\n"
+        "    sys.stderr.write(json.dumps({\"schema\": 1, \"phase\": phase, \"code\": code, \"message\": msg}) + \"\\n\")\n"
+        "    sys.exit(exit_code)\n"
+        "if len(sys.argv) == 2 and sys.argv[1] == \"--version\":\n"
+        "    print(\"axl 0.1.0 infija@1 core@0.1\")\n"
         "    sys.exit(0)\n"
-        "if sys.argv[1] == 'check':\n"
+        "cmd = sys.argv[1] if len(sys.argv) > 1 else \"\"\n"
+        "if cmd not in (\"check\", \"invoke\"):\n"
+        "    _err(4, \"cli\", \"C_USAGE\", \"Unsupported subcommand\")\n"
+        "sidx = sys.argv.index(\"--surface\") + 1 if \"--surface\" in sys.argv else -1\n"
+        "surf = sys.argv[sidx] if sidx > 0 else \"infija\"\n"
+        "if surf not in (\"infija\", \"infija@1\"):\n"
+        "    _err(4, \"surface\", \"S_UNKNOWN\", \"Unknown surface\")\n"
+        "src_text = open(sys.argv[-1], \"r\", encoding=\"utf-8\").read()\n"
+        "if \"PARSE_ERR\" in src_text:\n"
+        "    _err(2, \"parse\", \"P_EXPECTED\", \"Syntax error\")\n"
+        "if \"TYPE_ERR\" in src_text:\n"
+        "    _err(2, \"type\", \"T_MISMATCH\", \"Type error\")\n"
+        "if \"INFRA_ERR\" in src_text and cmd == \"invoke\":\n"
+        "    _err(4, \"host\", \"H_CONFIG\", \"Simulated host config failure\")\n"
+        "if cmd == \"check\":\n"
         "    sys.exit(0)\n"
-        "if sys.argv[1] == 'invoke':\n"
-        "    aidx = sys.argv.index('--args-json') + 1\n"
-        "    n = json.loads(sys.argv[aidx])[0]\n"
-        "    r = 1\n"
-        "    for k in range(2, n + 1): r *= k\n"
-        "    print(json.dumps({'schema': 1, 'status': 'ok', 'return_type': 'int', 'value': r, 'stdout': '', 'trap': None, 'fuel_used': 10}))\n"
-        "    sys.exit(0)\n",
-        encoding="utf-8",
+        "fn_name = sys.argv[sys.argv.index(\"--function\") + 1]\n"
+        "raw_args = json.loads(sys.argv[sys.argv.index(\"--args-json\") + 1])\n"
+        "args = [int(a[\"int\"], 10) if isinstance(a, dict) and \"int\" in a else a for a in raw_args]\n"
+        "if fn_name == \"fact\":\n"
+        "    if \"WRONG_VAL\" in src_text:\n"
+        "        r = 720\n"
+        "    else:\n"
+        "        r = 1\n"
+        "        for k in range(2, args[0] + 1): r *= k\n"
+        "    print(json.dumps({\"schema\": 1, \"status\": \"ok\", \"value\": {\"type\": \"int\", \"value\": str(r)}, \"output\": \"\", \"fuel_used\": \"12\", \"code\": None}))\n"
+        "    sys.exit(0)\n"
+        "if fn_name == \"div_trace\":\n"
+        "    a, b = args[0], args[1]\n"
+        "    if b == 0:\n"
+        "        print(json.dumps({\"schema\": 1, \"status\": \"error\", \"value\": None, \"output\": f\"{a}\\n\", \"fuel_used\": \"7\", \"code\": \"R_ZERO\"}))\n"
+        "        _err(3, \"runtime\", \"R_ZERO\", \"Division by zero\")\n"
+        "    if a == -(1 << 63) and b == -1:\n"
+        "        print(json.dumps({\"schema\": 1, \"status\": \"error\", \"value\": None, \"output\": f\"{a}\\n\", \"fuel_used\": \"7\", \"code\": \"R_OVERFLOW\"}))\n"
+        "        _err(3, \"runtime\", \"R_OVERFLOW\", \"Integer overflow\")\n"
+        "    q = (abs(a) // abs(b)) * (-1 if (a < 0) ^ (b < 0) else 1)\n"
+        "    print(json.dumps({\"schema\": 1, \"status\": \"ok\", \"value\": {\"type\": \"unit\", \"value\": None}, \"output\": f\"{a}\\n{q}\\n\", \"fuel_used\": \"9\", \"code\": None}))\n"
+        "    sys.exit(0)\n"
+        "_err(4, \"cli\", \"C_FN_NOT_FOUND\", \"Unknown function\")\n"
     )
-    wrapper = tmp_path / ("mock_axl.cmd" if os.name == "nt" else "mock_axl.sh")
-    if os.name == "nt":
-        wrapper.write_text(f'@"{sys.executable}" -I -S "{py_mock}" %*\n', encoding="utf-8")
-    else:
-        wrapper.write_text(f'#!/bin/sh\nexec "{sys.executable}" -I -S "{py_mock}" "$@"\n', encoding="utf-8")
-        wrapper.chmod(0o755)
-
+    wrapper = _write_self_contained_mock_cli(tmp_path / "mock_axl_prod", mock_body)
     monkeypatch.setenv("AXL_BIN", str(wrapper))
     cfg = SandboxConfig(wall_timeout_s=3.0, cpu_timeout_s=3.0, max_processes=4)
-    res = verify_axl(task["fn_only"]["infija"], "infija", task, sandbox_cfg=cfg)
-    assert res.syntax_valid is True
-    assert res.semantic_valid is True
-    assert res.public_tests_passed is True
-    assert res.hidden_tests_passed is True
+
+    # 1. Exact i64 value pass on pinned infija@1
+    res_ok = verify_axl(task_fact["fn_only"]["infija"], "infija", task_fact, sandbox_cfg=cfg)
+    assert res_ok.syntax_valid is True
+    assert res_ok.semantic_valid is True
+    assert res_ok.public_tests_passed is True
+    assert res_ok.hidden_tests_passed is True
+    assert res_ok.outcome_category == "passed"
+    assert res_ok.fuel_used_total == 60  # 5 vectors * 12 fuel
+
+    # 2. Partial output + exit 3 traps (R_ZERO and i64::MIN / -1 R_OVERFLOW)
+    res_trap = verify_axl(task_trap["fn_only"]["infija"], "infija@1", task_trap, sandbox_cfg=cfg)
+    assert res_trap.outcome_category == "passed"
+    assert res_trap.public_tests_passed is True
+    assert res_trap.hidden_tests_passed is True
+
+    # 3. Incorrect program (passes public [6]->720, fails hidden)
+    res_wrong = verify_axl("WRONG_VAL", "infija", task_fact, sandbox_cfg=cfg)
+    assert res_wrong.syntax_valid is True
+    assert res_wrong.semantic_valid is True
+    assert res_wrong.public_tests_passed is True
+    assert res_wrong.hidden_tests_passed is False
+    assert res_wrong.outcome_category == "incorrect_program"
+
+    # 4. Source rejection (exit 2): parse vs type phase preserved
+    res_parse = verify_axl("PARSE_ERR", "infija", task_fact, sandbox_cfg=cfg)
+    assert res_parse.syntax_valid is False and res_parse.semantic_valid is False
+    assert res_parse.outcome_category == "syntax_or_semantic_error"
+    assert res_parse.diagnostic_code == "P_EXPECTED"
+
+    res_type = verify_axl("TYPE_ERR", "infija", task_fact, sandbox_cfg=cfg)
+    assert res_type.syntax_valid is True and res_type.semantic_valid is False
+    assert res_type.outcome_category == "syntax_or_semantic_error"
+    assert res_type.diagnostic_code == "T_MISMATCH"
+
+    # 5. Unsupported surface -> unmeasured (None flags, NOT incorrect program!)
+    res_unsup = verify_axl(task_fact["fn_only"]["exp05_tokenizer_aware_ops"], "exp05_tokenizer_aware_ops", task_fact, sandbox_cfg=cfg)
+    assert res_unsup.outcome_category == "unsupported_surface"
+    assert res_unsup.syntax_valid is None
+    assert res_unsup.public_tests_passed is None
+    assert res_unsup.hidden_tests_passed is None
+
+    # 6. Exit 4 host/config error -> infrastructure_error (None functional flags, NOT incorrect program!)
+    res_infra = verify_axl("INFRA_ERR", "infija", task_fact, sandbox_cfg=cfg)
+    assert res_infra.outcome_category == "infrastructure_error"
+    assert res_infra.public_tests_passed is None
+    assert res_infra.hidden_tests_passed is None
+    assert res_infra.diagnostic_code == "H_CONFIG"
 
 
 def test_metrics_forbids_mixing_execution_statuses() -> None:
@@ -565,3 +714,28 @@ def test_tokenization_lab_matched_edits_separated_costs_and_archive() -> None:
     assert "search_replace_hunk" in mc["python"]["strategies"]
     assert "unified_diff_hunk" in mc["python"]["strategies"]
     assert "exp10_structural_patch" in mc["infija"]["strategies"]
+
+
+def test_real_axl_cli_verification_artifact_and_optional_live_smoke() -> None:
+    """Validate recorded real-CLI 214-vector verification artifact, and run live smoke check when AXL_BIN is set."""
+    art = json.loads((P1_DIR / "axl_cli_verification.json").read_text(encoding="utf-8"))
+    assert art["surface_pinned"] == "infija@1"
+    assert art["wire_schema"] == 1
+    assert art["paid_api_calls_executed"] is False
+    s = art["summary"]
+    assert s["executable_v0_1_tasks_total"] == 43
+    assert s["executable_v0_1_tasks_passed"] == 43
+    assert s["public_regression_vectors_total"] == 214
+    assert s["public_regression_vectors_passed"] == 214
+    assert s["all_negative_contract_probes_passed"] is True
+    assert art["failures"] == []
+
+    # Optional live smoke check whenever caller supplies a real AXL_BIN
+    live_bin = os.environ.get("AXL_BIN")
+    if live_bin and Path(live_bin).is_file():
+        cfg = SandboxConfig(wall_timeout_s=5.0, cpu_timeout_s=5.0, max_processes=4)
+        t_trap = _load_task("err_partial_output_before_trap")
+        res = verify_axl(t_trap["source"]["infija"], "infija", t_trap, sandbox_cfg=cfg)
+        assert res.outcome_category == "passed"
+        assert res.public_tests_passed is True
+        assert res.hidden_tests_passed is True
