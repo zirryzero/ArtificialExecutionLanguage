@@ -1,10 +1,11 @@
 //! Experimental compact, single-session agent protocol (exp15 alpha).
+mod structural;
 use crate::wire;
 use axl::edit::{EditError, EditNodeId, EditSession, NodeChange, NodeKind, Patch};
 use axl::{Binary, FunctionId, Profile, Unary, Value};
 use serde_json::{Value as Json, json};
 
-pub const VERSION: &str = "exp15@1-alpha";
+pub const VERSION: &str = "exp15@2-alpha";
 pub const MAX_COMMAND_BYTES: usize = 65_536;
 
 fn error(session: &EditSession, code: &str) -> Json {
@@ -184,6 +185,7 @@ pub fn command(session: &mut EditSession, request: &str, profile: Profile) -> Js
                 Err(e) => edit_error(session, e),
             }
         }
+        "rep" | "ins" | "del" | "dep" => structural::command(session, request),
         "u" => {
             let Some(rev) = words.next().and_then(|x| x.parse::<u64>().ok()) else {
                 return error(session, "A_COMMAND");

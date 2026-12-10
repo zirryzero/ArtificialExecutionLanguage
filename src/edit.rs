@@ -1,7 +1,8 @@
 //! Experimental in-memory semantic editing. This layer never bypasses verification.
 //!
 //! IDs are scoped to one session, distinct from arena indices, and stable across
-//! the topology-preserving edits supported here. They are not persisted to disk.
+//! edits, including explicit subtree reuse. They are not persisted to disk.
+mod structural;
 use crate::{
     Binary, Diagnostic, FunctionId, NodeId, Op, Program, Type, Unary, Value, VerifiedModule, verify,
 };
@@ -9,6 +10,7 @@ use std::{
     collections::{BTreeMap, BTreeSet},
     fmt,
 };
+pub use structural::{Dependencies, Fragment, FragmentNode};
 
 /// An opaque, session-local occurrence identity. Zero is never allocated.
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
@@ -71,6 +73,9 @@ pub enum EditError {
     },
     RevisionExhausted,
     NoUndo,
+    InvalidFragment,
+    InvalidReuse(EditNodeId),
+    NodeLimit,
     Verification {
         node: Option<EditNodeId>,
         diagnostic: Box<Diagnostic>,
@@ -88,6 +93,9 @@ impl EditError {
             Self::TypeChange { .. } => "E_TYPE_CHANGE",
             Self::RevisionExhausted => "E_REVISION",
             Self::NoUndo => "E_NO_UNDO",
+            Self::InvalidFragment => "E_FRAGMENT",
+            Self::InvalidReuse(_) => "E_REUSE",
+            Self::NodeLimit => "E_NODE_LIMIT",
             Self::Verification { .. } => "E_VERIFY",
         }
     }
@@ -118,15 +126,23 @@ impl std::error::Error for EditError {
 #[derive(Debug)]
 pub struct EditSession {
     current: VerifiedModule,
-    previous: Option<VerifiedModule>,
+    previous: Option<Snapshot>,
     revision: Revision,
-    locations: Vec<(FunctionId, NodeId)>,
+    locations: BTreeMap<EditNodeId, (FunctionId, NodeId)>,
+    next_id: usize,
+    ids: BTreeMap<FunctionId, Vec<EditNodeId>>,
+}
+
+#[derive(Debug)]
+struct Snapshot {
+    module: VerifiedModule,
+    locations: BTreeMap<EditNodeId, (FunctionId, NodeId)>,
     ids: BTreeMap<FunctionId, Vec<EditNodeId>>,
 }
 
 impl EditSession {
     pub fn new(module: VerifiedModule) -> Self {
-        let mut locations = Vec::new();
+        let mut locations = BTreeMap::new();
         let mut ids = BTreeMap::new();
         // Allocate in canonical function/preorder order, independent of arena order.
         for f in module.functions().values() {
@@ -134,13 +150,14 @@ impl EditSession {
             let mut pending = vec![f.root];
             while let Some(index) = pending.pop() {
                 let id = EditNodeId(locations.len() + 1);
-                locations.push((f.id.clone(), index));
+                locations.insert(id, (f.id.clone(), index));
                 reverse[index] = id;
                 pending.extend(f.nodes[index].op.children().rev());
             }
             ids.insert(f.id.clone(), reverse);
         }
         Self {
+            next_id: locations.len() + 1,
             current: module,
             previous: None,
             revision: 0,
@@ -168,7 +185,7 @@ impl EditSession {
     }
 
     fn location(&self, id: EditNodeId) -> Option<&(FunctionId, NodeId)> {
-        self.locations.get(id.0.checked_sub(1)?)
+        self.locations.get(&id)
     }
 
     pub fn inspect(&self, id: EditNodeId) -> Option<NodeView> {
@@ -268,7 +285,11 @@ impl EditSession {
             node: self.diagnostic_node(&diagnostic),
             diagnostic,
         })?;
-        self.previous = Some(std::mem::replace(&mut self.current, verified));
+        self.previous = Some(Snapshot {
+            module: std::mem::replace(&mut self.current, verified),
+            locations: self.locations.clone(),
+            ids: self.ids.clone(),
+        });
         self.revision = revision;
         Ok(revision)
     }
@@ -278,7 +299,9 @@ impl EditSession {
     pub fn rollback(&mut self, base: Revision) -> Result<Revision, EditError> {
         let revision = self.next_revision(base)?;
         let previous = self.previous.take().ok_or(EditError::NoUndo)?;
-        self.current = previous;
+        self.current = previous.module;
+        self.locations = previous.locations;
+        self.ids = previous.ids;
         self.revision = revision;
         Ok(revision)
     }
