@@ -22,6 +22,7 @@
 //! ```
 mod canonical;
 mod diagnostic;
+pub mod edit;
 mod ir;
 mod runtime;
 mod verify;
