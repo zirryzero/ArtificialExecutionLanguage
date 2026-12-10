@@ -1,0 +1,236 @@
+{
+  "schema": 1,
+  "scope": "research_python_parser_roundtrip_only",
+  "production_gate_note": "Proves unambiguous surface parsing and canonical AST structural equivalence across 8 surfaces (5 Phase 0 + 3 promoted Phase 1 candidates exp04, exp05, exp07) in Python research tooling. Production compiler round-trip equivalence (parse -> lower -> type-check -> verify -> canonical IR) remains gated on Codex's Rust frontends in src/.",
+  "surfaces_validated": [
+    "infija",
+    "arbol",
+    "prefija",
+    "posfija",
+    "filas",
+    "exp04_type_inferred",
+    "exp05_tokenizer_aware_ops",
+    "exp07_fixed_arity_prefix"
+  ],
+  "tasks_validated": 43,
+  "total_roundtrips_checked": 344,
+  "mismatches_count": 0,
+  "mismatches": [],
+  "tasks": [
+    {
+      "task_id": "arith_precedence_linear",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "arith_quadratic_eval",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "arith_manhattan_dist",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "arith_midpoint_trunc",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "arith_celsius_to_f",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "arith_weighted_let",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "bool_xor",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "bool_majority3",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "bool_in_closed_range",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "bool_leap_year",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "bool_strict_monotonic",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "cond_clamp",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "cond_signum",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "cond_median3",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "cond_grade_band",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "cond_triangle_kind",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "fn_abs_diff",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "fn_max3_composed",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "fn_compose_affine",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "fn_multi_print_trace",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "fn_rect_metrics",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "rec_factorial",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "rec_fibonacci",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "rec_sum_range",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "rec_digit_sum",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "rec_count_digits",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "rec_mutual_even_odd",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "str_exact_match_utf8",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "str_http_status_label",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "algo_gcd_euclid",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "algo_lcm_via_gcd",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "algo_fast_pow",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "algo_collatz_steps",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "algo_is_prime",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "algo_int_sqrt",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "err_short_circuit_div0",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "err_safe_div_sentinel",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "err_partial_output_before_trap",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "mod_precedence_subexpr",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "mod_add_guard_branch",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "mod_recursion_sum_squares",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "mod_signature_add_param",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    },
+    {
+      "task_id": "mod_swap_helper_body_only",
+      "surfaces_checked": 8,
+      "all_ast_identical": true
+    }
+  ]
+}

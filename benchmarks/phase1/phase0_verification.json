@@ -1,0 +1,1033 @@
+{
+  "schema": 1,
+  "mode": "phase0_independent_verification",
+  "verifier": {
+    "python_version": "3.13.14",
+    "tiktoken_version": "0.14.0",
+    "node_verify_exit_code": 0
+  },
+  "observations_expected": 126,
+  "observations_checked": 126,
+  "totals_match_recorded": true,
+  "discrepancies_count": 0,
+  "discrepancies": [],
+  "recorded_totals": {
+    "p50k_base": {
+      "infija": 153,
+      "arbol": 148,
+      "prefija": 128,
+      "posfija": 127,
+      "filas": 308,
+      "rust": 195,
+      "python": 114
+    },
+    "cl100k_base": {
+      "infija": 125,
+      "arbol": 151,
+      "prefija": 133,
+      "posfija": 125,
+      "filas": 300,
+      "rust": 145,
+      "python": 101
+    },
+    "o200k_base": {
+      "infija": 124,
+      "arbol": 150,
+      "prefija": 132,
+      "posfija": 124,
+      "filas": 299,
+      "rust": 146,
+      "python": 100
+    }
+  },
+  "recomputed_tiktoken_totals": {
+    "p50k_base": {
+      "infija": 153,
+      "arbol": 148,
+      "prefija": 128,
+      "posfija": 127,
+      "filas": 308,
+      "rust": 195,
+      "python": 114
+    },
+    "cl100k_base": {
+      "infija": 125,
+      "arbol": 151,
+      "prefija": 133,
+      "posfija": 125,
+      "filas": 300,
+      "rust": 145,
+      "python": 101
+    },
+    "o200k_base": {
+      "infija": 124,
+      "arbol": 150,
+      "prefija": 132,
+      "posfija": 124,
+      "filas": 299,
+      "rust": 146,
+      "python": 100
+    }
+  },
+  "implicit_entry_point_experiment": {
+    "p50k_base": {
+      "infija": {
+        "explicit_total": 153,
+        "implicit_total": 129,
+        "delta": -24,
+        "pct_change": -15.69,
+        "cases": [
+          {
+            "case": "literal",
+            "explicit_tokens": 10,
+            "implicit_tokens": 6,
+            "delta": -4,
+            "explicit_bytes": 28,
+            "implicit_bytes": 16
+          },
+          {
+            "case": "precedencia",
+            "explicit_tokens": 12,
+            "implicit_tokens": 8,
+            "delta": -4,
+            "explicit_bytes": 24,
+            "implicit_bytes": 12
+          },
+          {
+            "case": "eleccion",
+            "explicit_tokens": 35,
+            "implicit_tokens": 31,
+            "delta": -4,
+            "explicit_bytes": 60,
+            "implicit_bytes": 48
+          },
+          {
+            "case": "recursion",
+            "explicit_tokens": 36,
+            "implicit_tokens": 32,
+            "delta": -4,
+            "explicit_bytes": 65,
+            "implicit_bytes": 53
+          },
+          {
+            "case": "alcance",
+            "explicit_tokens": 24,
+            "implicit_tokens": 20,
+            "delta": -4,
+            "explicit_bytes": 47,
+            "implicit_bytes": 35
+          },
+          {
+            "case": "cortocircuito",
+            "explicit_tokens": 36,
+            "implicit_tokens": 32,
+            "delta": -4,
+            "explicit_bytes": 72,
+            "implicit_bytes": 60
+          }
+        ]
+      },
+      "arbol": {
+        "explicit_total": 148,
+        "implicit_total": 130,
+        "delta": -18,
+        "pct_change": -12.16,
+        "cases": [
+          {
+            "case": "literal",
+            "explicit_tokens": 10,
+            "implicit_tokens": 7,
+            "delta": -3,
+            "explicit_bytes": 29,
+            "implicit_bytes": 17
+          },
+          {
+            "case": "precedencia",
+            "explicit_tokens": 11,
+            "implicit_tokens": 8,
+            "delta": -3,
+            "explicit_bytes": 33,
+            "implicit_bytes": 21
+          },
+          {
+            "case": "eleccion",
+            "explicit_tokens": 31,
+            "implicit_tokens": 28,
+            "delta": -3,
+            "explicit_bytes": 68,
+            "implicit_bytes": 56
+          },
+          {
+            "case": "recursion",
+            "explicit_tokens": 33,
+            "implicit_tokens": 30,
+            "delta": -3,
+            "explicit_bytes": 83,
+            "implicit_bytes": 71
+          },
+          {
+            "case": "alcance",
+            "explicit_tokens": 23,
+            "implicit_tokens": 20,
+            "delta": -3,
+            "explicit_bytes": 59,
+            "implicit_bytes": 47
+          },
+          {
+            "case": "cortocircuito",
+            "explicit_tokens": 40,
+            "implicit_tokens": 37,
+            "delta": -3,
+            "explicit_bytes": 92,
+            "implicit_bytes": 80
+          }
+        ]
+      },
+      "prefija": {
+        "explicit_total": 128,
+        "implicit_total": 104,
+        "delta": -24,
+        "pct_change": -18.75,
+        "cases": [
+          {
+            "case": "literal",
+            "explicit_tokens": 10,
+            "implicit_tokens": 6,
+            "delta": -4,
+            "explicit_bytes": 27,
+            "implicit_bytes": 15
+          },
+          {
+            "case": "precedencia",
+            "explicit_tokens": 10,
+            "implicit_tokens": 6,
+            "delta": -4,
+            "explicit_bytes": 27,
+            "implicit_bytes": 15
+          },
+          {
+            "case": "eleccion",
+            "explicit_tokens": 28,
+            "implicit_tokens": 24,
+            "delta": -4,
+            "explicit_bytes": 60,
+            "implicit_bytes": 48
+          },
+          {
+            "case": "recursion",
+            "explicit_tokens": 29,
+            "implicit_tokens": 25,
+            "delta": -4,
+            "explicit_bytes": 69,
+            "implicit_bytes": 57
+          },
+          {
+            "case": "alcance",
+            "explicit_tokens": 17,
+            "implicit_tokens": 13,
+            "delta": -4,
+            "explicit_bytes": 47,
+            "implicit_bytes": 35
+          },
+          {
+            "case": "cortocircuito",
+            "explicit_tokens": 34,
+            "implicit_tokens": 30,
+            "delta": -4,
+            "explicit_bytes": 78,
+            "implicit_bytes": 66
+          }
+        ]
+      },
+      "posfija": {
+        "explicit_total": 127,
+        "implicit_total": 104,
+        "delta": -23,
+        "pct_change": -18.11,
+        "cases": [
+          {
+            "case": "literal",
+            "explicit_tokens": 9,
+            "implicit_tokens": 6,
+            "delta": -3,
+            "explicit_bytes": 27,
+            "implicit_bytes": 15
+          },
+          {
+            "case": "precedencia",
+            "explicit_tokens": 10,
+            "implicit_tokens": 6,
+            "delta": -4,
+            "explicit_bytes": 27,
+            "implicit_bytes": 15
+          },
+          {
+            "case": "eleccion",
+            "explicit_tokens": 28,
+            "implicit_tokens": 24,
+            "delta": -4,
+            "explicit_bytes": 60,
+            "implicit_bytes": 48
+          },
+          {
+            "case": "recursion",
+            "explicit_tokens": 29,
+            "implicit_tokens": 25,
+            "delta": -4,
+            "explicit_bytes": 69,
+            "implicit_bytes": 57
+          },
+          {
+            "case": "alcance",
+            "explicit_tokens": 17,
+            "implicit_tokens": 13,
+            "delta": -4,
+            "explicit_bytes": 47,
+            "implicit_bytes": 35
+          },
+          {
+            "case": "cortocircuito",
+            "explicit_tokens": 34,
+            "implicit_tokens": 30,
+            "delta": -4,
+            "explicit_bytes": 78,
+            "implicit_bytes": 66
+          }
+        ]
+      },
+      "filas": {
+        "explicit_total": 308,
+        "implicit_total": 284,
+        "delta": -24,
+        "pct_change": -7.79,
+        "cases": [
+          {
+            "case": "literal",
+            "explicit_tokens": 16,
+            "implicit_tokens": 12,
+            "delta": -4,
+            "explicit_bytes": 49,
+            "implicit_bytes": 37
+          },
+          {
+            "case": "precedencia",
+            "explicit_tokens": 28,
+            "implicit_tokens": 24,
+            "delta": -4,
+            "explicit_bytes": 79,
+            "implicit_bytes": 67
+          },
+          {
+            "case": "eleccion",
+            "explicit_tokens": 58,
+            "implicit_tokens": 54,
+            "delta": -4,
+            "explicit_bytes": 156,
+            "implicit_bytes": 144
+          },
+          {
+            "case": "recursion",
+            "explicit_tokens": 73,
+            "implicit_tokens": 69,
+            "delta": -4,
+            "explicit_bytes": 217,
+            "implicit_bytes": 205
+          },
+          {
+            "case": "alcance",
+            "explicit_tokens": 50,
+            "implicit_tokens": 46,
+            "delta": -4,
+            "explicit_bytes": 143,
+            "implicit_bytes": 131
+          },
+          {
+            "case": "cortocircuito",
+            "explicit_tokens": 83,
+            "implicit_tokens": 79,
+            "delta": -4,
+            "explicit_bytes": 228,
+            "implicit_bytes": 216
+          }
+        ]
+      }
+    },
+    "cl100k_base": {
+      "infija": {
+        "explicit_total": 125,
+        "implicit_total": 101,
+        "delta": -24,
+        "pct_change": -19.2,
+        "cases": [
+          {
+            "case": "literal",
+            "explicit_tokens": 9,
+            "implicit_tokens": 5,
+            "delta": -4,
+            "explicit_bytes": 28,
+            "implicit_bytes": 16
+          },
+          {
+            "case": "precedencia",
+            "explicit_tokens": 12,
+            "implicit_tokens": 8,
+            "delta": -4,
+            "explicit_bytes": 24,
+            "implicit_bytes": 12
+          },
+          {
+            "case": "eleccion",
+            "explicit_tokens": 25,
+            "implicit_tokens": 21,
+            "delta": -4,
+            "explicit_bytes": 60,
+            "implicit_bytes": 48
+          },
+          {
+            "case": "recursion",
+            "explicit_tokens": 29,
+            "implicit_tokens": 25,
+            "delta": -4,
+            "explicit_bytes": 65,
+            "implicit_bytes": 53
+          },
+          {
+            "case": "alcance",
+            "explicit_tokens": 20,
+            "implicit_tokens": 16,
+            "delta": -4,
+            "explicit_bytes": 47,
+            "implicit_bytes": 35
+          },
+          {
+            "case": "cortocircuito",
+            "explicit_tokens": 30,
+            "implicit_tokens": 26,
+            "delta": -4,
+            "explicit_bytes": 72,
+            "implicit_bytes": 60
+          }
+        ]
+      },
+      "arbol": {
+        "explicit_total": 151,
+        "implicit_total": 127,
+        "delta": -24,
+        "pct_change": -15.89,
+        "cases": [
+          {
+            "case": "literal",
+            "explicit_tokens": 9,
+            "implicit_tokens": 5,
+            "delta": -4,
+            "explicit_bytes": 29,
+            "implicit_bytes": 17
+          },
+          {
+            "case": "precedencia",
+            "explicit_tokens": 14,
+            "implicit_tokens": 10,
+            "delta": -4,
+            "explicit_bytes": 33,
+            "implicit_bytes": 21
+          },
+          {
+            "case": "eleccion",
+            "explicit_tokens": 28,
+            "implicit_tokens": 24,
+            "delta": -4,
+            "explicit_bytes": 68,
+            "implicit_bytes": 56
+          },
+          {
+            "case": "recursion",
+            "explicit_tokens": 34,
+            "implicit_tokens": 30,
+            "delta": -4,
+            "explicit_bytes": 83,
+            "implicit_bytes": 71
+          },
+          {
+            "case": "alcance",
+            "explicit_tokens": 25,
+            "implicit_tokens": 21,
+            "delta": -4,
+            "explicit_bytes": 59,
+            "implicit_bytes": 47
+          },
+          {
+            "case": "cortocircuito",
+            "explicit_tokens": 41,
+            "implicit_tokens": 37,
+            "delta": -4,
+            "explicit_bytes": 92,
+            "implicit_bytes": 80
+          }
+        ]
+      },
+      "prefija": {
+        "explicit_total": 133,
+        "implicit_total": 109,
+        "delta": -24,
+        "pct_change": -18.05,
+        "cases": [
+          {
+            "case": "literal",
+            "explicit_tokens": 9,
+            "implicit_tokens": 5,
+            "delta": -4,
+            "explicit_bytes": 27,
+            "implicit_bytes": 15
+          },
+          {
+            "case": "precedencia",
+            "explicit_tokens": 13,
+            "implicit_tokens": 9,
+            "delta": -4,
+            "explicit_bytes": 27,
+            "implicit_bytes": 15
+          },
+          {
+            "case": "eleccion",
+            "explicit_tokens": 26,
+            "implicit_tokens": 22,
+            "delta": -4,
+            "explicit_bytes": 60,
+            "implicit_bytes": 48
+          },
+          {
+            "case": "recursion",
+            "explicit_tokens": 31,
+            "implicit_tokens": 27,
+            "delta": -4,
+            "explicit_bytes": 69,
+            "implicit_bytes": 57
+          },
+          {
+            "case": "alcance",
+            "explicit_tokens": 19,
+            "implicit_tokens": 15,
+            "delta": -4,
+            "explicit_bytes": 47,
+            "implicit_bytes": 35
+          },
+          {
+            "case": "cortocircuito",
+            "explicit_tokens": 35,
+            "implicit_tokens": 31,
+            "delta": -4,
+            "explicit_bytes": 78,
+            "implicit_bytes": 66
+          }
+        ]
+      },
+      "posfija": {
+        "explicit_total": 125,
+        "implicit_total": 102,
+        "delta": -23,
+        "pct_change": -18.4,
+        "cases": [
+          {
+            "case": "literal",
+            "explicit_tokens": 8,
+            "implicit_tokens": 5,
+            "delta": -3,
+            "explicit_bytes": 27,
+            "implicit_bytes": 15
+          },
+          {
+            "case": "precedencia",
+            "explicit_tokens": 12,
+            "implicit_tokens": 8,
+            "delta": -4,
+            "explicit_bytes": 27,
+            "implicit_bytes": 15
+          },
+          {
+            "case": "eleccion",
+            "explicit_tokens": 24,
+            "implicit_tokens": 20,
+            "delta": -4,
+            "explicit_bytes": 60,
+            "implicit_bytes": 48
+          },
+          {
+            "case": "recursion",
+            "explicit_tokens": 29,
+            "implicit_tokens": 25,
+            "delta": -4,
+            "explicit_bytes": 69,
+            "implicit_bytes": 57
+          },
+          {
+            "case": "alcance",
+            "explicit_tokens": 18,
+            "implicit_tokens": 14,
+            "delta": -4,
+            "explicit_bytes": 47,
+            "implicit_bytes": 35
+          },
+          {
+            "case": "cortocircuito",
+            "explicit_tokens": 34,
+            "implicit_tokens": 30,
+            "delta": -4,
+            "explicit_bytes": 78,
+            "implicit_bytes": 66
+          }
+        ]
+      },
+      "filas": {
+        "explicit_total": 300,
+        "implicit_total": 282,
+        "delta": -18,
+        "pct_change": -6.0,
+        "cases": [
+          {
+            "case": "literal",
+            "explicit_tokens": 14,
+            "implicit_tokens": 11,
+            "delta": -3,
+            "explicit_bytes": 49,
+            "implicit_bytes": 37
+          },
+          {
+            "case": "precedencia",
+            "explicit_tokens": 30,
+            "implicit_tokens": 27,
+            "delta": -3,
+            "explicit_bytes": 79,
+            "implicit_bytes": 67
+          },
+          {
+            "case": "eleccion",
+            "explicit_tokens": 54,
+            "implicit_tokens": 51,
+            "delta": -3,
+            "explicit_bytes": 156,
+            "implicit_bytes": 144
+          },
+          {
+            "case": "recursion",
+            "explicit_tokens": 71,
+            "implicit_tokens": 68,
+            "delta": -3,
+            "explicit_bytes": 217,
+            "implicit_bytes": 205
+          },
+          {
+            "case": "alcance",
+            "explicit_tokens": 51,
+            "implicit_tokens": 48,
+            "delta": -3,
+            "explicit_bytes": 143,
+            "implicit_bytes": 131
+          },
+          {
+            "case": "cortocircuito",
+            "explicit_tokens": 80,
+            "implicit_tokens": 77,
+            "delta": -3,
+            "explicit_bytes": 228,
+            "implicit_bytes": 216
+          }
+        ]
+      }
+    },
+    "o200k_base": {
+      "infija": {
+        "explicit_total": 124,
+        "implicit_total": 100,
+        "delta": -24,
+        "pct_change": -19.35,
+        "cases": [
+          {
+            "case": "literal",
+            "explicit_tokens": 9,
+            "implicit_tokens": 5,
+            "delta": -4,
+            "explicit_bytes": 28,
+            "implicit_bytes": 16
+          },
+          {
+            "case": "precedencia",
+            "explicit_tokens": 12,
+            "implicit_tokens": 8,
+            "delta": -4,
+            "explicit_bytes": 24,
+            "implicit_bytes": 12
+          },
+          {
+            "case": "eleccion",
+            "explicit_tokens": 25,
+            "implicit_tokens": 21,
+            "delta": -4,
+            "explicit_bytes": 60,
+            "implicit_bytes": 48
+          },
+          {
+            "case": "recursion",
+            "explicit_tokens": 29,
+            "implicit_tokens": 25,
+            "delta": -4,
+            "explicit_bytes": 65,
+            "implicit_bytes": 53
+          },
+          {
+            "case": "alcance",
+            "explicit_tokens": 20,
+            "implicit_tokens": 16,
+            "delta": -4,
+            "explicit_bytes": 47,
+            "implicit_bytes": 35
+          },
+          {
+            "case": "cortocircuito",
+            "explicit_tokens": 29,
+            "implicit_tokens": 25,
+            "delta": -4,
+            "explicit_bytes": 72,
+            "implicit_bytes": 60
+          }
+        ]
+      },
+      "arbol": {
+        "explicit_total": 150,
+        "implicit_total": 126,
+        "delta": -24,
+        "pct_change": -16.0,
+        "cases": [
+          {
+            "case": "literal",
+            "explicit_tokens": 9,
+            "implicit_tokens": 5,
+            "delta": -4,
+            "explicit_bytes": 29,
+            "implicit_bytes": 17
+          },
+          {
+            "case": "precedencia",
+            "explicit_tokens": 14,
+            "implicit_tokens": 10,
+            "delta": -4,
+            "explicit_bytes": 33,
+            "implicit_bytes": 21
+          },
+          {
+            "case": "eleccion",
+            "explicit_tokens": 28,
+            "implicit_tokens": 24,
+            "delta": -4,
+            "explicit_bytes": 68,
+            "implicit_bytes": 56
+          },
+          {
+            "case": "recursion",
+            "explicit_tokens": 34,
+            "implicit_tokens": 30,
+            "delta": -4,
+            "explicit_bytes": 83,
+            "implicit_bytes": 71
+          },
+          {
+            "case": "alcance",
+            "explicit_tokens": 25,
+            "implicit_tokens": 21,
+            "delta": -4,
+            "explicit_bytes": 59,
+            "implicit_bytes": 47
+          },
+          {
+            "case": "cortocircuito",
+            "explicit_tokens": 40,
+            "implicit_tokens": 36,
+            "delta": -4,
+            "explicit_bytes": 92,
+            "implicit_bytes": 80
+          }
+        ]
+      },
+      "prefija": {
+        "explicit_total": 132,
+        "implicit_total": 108,
+        "delta": -24,
+        "pct_change": -18.18,
+        "cases": [
+          {
+            "case": "literal",
+            "explicit_tokens": 9,
+            "implicit_tokens": 5,
+            "delta": -4,
+            "explicit_bytes": 27,
+            "implicit_bytes": 15
+          },
+          {
+            "case": "precedencia",
+            "explicit_tokens": 13,
+            "implicit_tokens": 9,
+            "delta": -4,
+            "explicit_bytes": 27,
+            "implicit_bytes": 15
+          },
+          {
+            "case": "eleccion",
+            "explicit_tokens": 26,
+            "implicit_tokens": 22,
+            "delta": -4,
+            "explicit_bytes": 60,
+            "implicit_bytes": 48
+          },
+          {
+            "case": "recursion",
+            "explicit_tokens": 31,
+            "implicit_tokens": 27,
+            "delta": -4,
+            "explicit_bytes": 69,
+            "implicit_bytes": 57
+          },
+          {
+            "case": "alcance",
+            "explicit_tokens": 19,
+            "implicit_tokens": 15,
+            "delta": -4,
+            "explicit_bytes": 47,
+            "implicit_bytes": 35
+          },
+          {
+            "case": "cortocircuito",
+            "explicit_tokens": 34,
+            "implicit_tokens": 30,
+            "delta": -4,
+            "explicit_bytes": 78,
+            "implicit_bytes": 66
+          }
+        ]
+      },
+      "posfija": {
+        "explicit_total": 124,
+        "implicit_total": 101,
+        "delta": -23,
+        "pct_change": -18.55,
+        "cases": [
+          {
+            "case": "literal",
+            "explicit_tokens": 8,
+            "implicit_tokens": 5,
+            "delta": -3,
+            "explicit_bytes": 27,
+            "implicit_bytes": 15
+          },
+          {
+            "case": "precedencia",
+            "explicit_tokens": 12,
+            "implicit_tokens": 8,
+            "delta": -4,
+            "explicit_bytes": 27,
+            "implicit_bytes": 15
+          },
+          {
+            "case": "eleccion",
+            "explicit_tokens": 24,
+            "implicit_tokens": 20,
+            "delta": -4,
+            "explicit_bytes": 60,
+            "implicit_bytes": 48
+          },
+          {
+            "case": "recursion",
+            "explicit_tokens": 29,
+            "implicit_tokens": 25,
+            "delta": -4,
+            "explicit_bytes": 69,
+            "implicit_bytes": 57
+          },
+          {
+            "case": "alcance",
+            "explicit_tokens": 18,
+            "implicit_tokens": 14,
+            "delta": -4,
+            "explicit_bytes": 47,
+            "implicit_bytes": 35
+          },
+          {
+            "case": "cortocircuito",
+            "explicit_tokens": 33,
+            "implicit_tokens": 29,
+            "delta": -4,
+            "explicit_bytes": 78,
+            "implicit_bytes": 66
+          }
+        ]
+      },
+      "filas": {
+        "explicit_total": 299,
+        "implicit_total": 281,
+        "delta": -18,
+        "pct_change": -6.02,
+        "cases": [
+          {
+            "case": "literal",
+            "explicit_tokens": 14,
+            "implicit_tokens": 11,
+            "delta": -3,
+            "explicit_bytes": 49,
+            "implicit_bytes": 37
+          },
+          {
+            "case": "precedencia",
+            "explicit_tokens": 30,
+            "implicit_tokens": 27,
+            "delta": -3,
+            "explicit_bytes": 79,
+            "implicit_bytes": 67
+          },
+          {
+            "case": "eleccion",
+            "explicit_tokens": 54,
+            "implicit_tokens": 51,
+            "delta": -3,
+            "explicit_bytes": 156,
+            "implicit_bytes": 144
+          },
+          {
+            "case": "recursion",
+            "explicit_tokens": 71,
+            "implicit_tokens": 68,
+            "delta": -3,
+            "explicit_bytes": 217,
+            "implicit_bytes": 205
+          },
+          {
+            "case": "alcance",
+            "explicit_tokens": 51,
+            "implicit_tokens": 48,
+            "delta": -3,
+            "explicit_bytes": 143,
+            "implicit_bytes": 131
+          },
+          {
+            "case": "cortocircuito",
+            "explicit_tokens": 79,
+            "implicit_tokens": 76,
+            "delta": -3,
+            "explicit_bytes": 228,
+            "implicit_bytes": 216
+          }
+        ]
+      }
+    }
+  },
+  "implicit_entry_point_claim_check": {
+    "claimed_explicit_o200k_infija": 124,
+    "measured_explicit_o200k_infija": 124,
+    "claimed_implicit_o200k_infija": 100,
+    "measured_implicit_o200k_infija": 100,
+    "explicit_matches_claim": true,
+    "implicit_matches_claim": true,
+    "discrepancy_implicit": 0
+  },
+  "baseline_execution_checks": [
+    {
+      "case": "literal",
+      "expected_stdout": "mañana\n",
+      "python": {
+        "exit_code": 0,
+        "stdout": "mañana\n",
+        "stderr": "",
+        "matches_expected": true
+      },
+      "rust": {
+        "compile_exit_code": 0,
+        "run_exit_code": 0,
+        "stdout": "mañana\n",
+        "stderr": "",
+        "matches_expected": true
+      }
+    },
+    {
+      "case": "precedencia",
+      "expected_stdout": "14\n",
+      "python": {
+        "exit_code": 0,
+        "stdout": "14\n",
+        "stderr": "",
+        "matches_expected": true
+      },
+      "rust": {
+        "compile_exit_code": 0,
+        "run_exit_code": 0,
+        "stdout": "14\n",
+        "stderr": "",
+        "matches_expected": true
+      }
+    },
+    {
+      "case": "eleccion",
+      "expected_stdout": "9\n",
+      "python": {
+        "exit_code": 0,
+        "stdout": "9\n",
+        "stderr": "",
+        "matches_expected": true
+      },
+      "rust": {
+        "compile_exit_code": 0,
+        "run_exit_code": 0,
+        "stdout": "9\n",
+        "stderr": "",
+        "matches_expected": true
+      }
+    },
+    {
+      "case": "recursion",
+      "expected_stdout": "120\n",
+      "python": {
+        "exit_code": 0,
+        "stdout": "120\n",
+        "stderr": "",
+        "matches_expected": true
+      },
+      "rust": {
+        "compile_exit_code": 0,
+        "run_exit_code": 0,
+        "stdout": "120\n",
+        "stderr": "",
+        "matches_expected": true
+      }
+    },
+    {
+      "case": "alcance",
+      "expected_stdout": "5\n10\n",
+      "python": {
+        "exit_code": 0,
+        "stdout": "5\n10\n",
+        "stderr": "",
+        "matches_expected": true
+      },
+      "rust": {
+        "compile_exit_code": 0,
+        "run_exit_code": 0,
+        "stdout": "5\n10\n",
+        "stderr": "",
+        "matches_expected": true
+      }
+    },
+    {
+      "case": "cortocircuito",
+      "expected_stdout": "sí\n",
+      "python": {
+        "exit_code": 0,
+        "stdout": "sí\n",
+        "stderr": "",
+        "matches_expected": true
+      },
+      "rust": {
+        "compile_exit_code": 0,
+        "run_exit_code": 0,
+        "stdout": "sí\n",
+        "stderr": "",
+        "matches_expected": true
+      }
+    }
+  ]
+}

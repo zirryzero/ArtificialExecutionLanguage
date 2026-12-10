@@ -1,0 +1,2677 @@
+{
+  "schema_version": "axl-multifn-edit-scaling-1.0",
+  "execution_status": "implemented_fixed_corpus",
+  "paid_api_calls_executed": false,
+  "scales_tested": [
+    10,
+    25,
+    50,
+    100
+  ],
+  "archetypes_tested": [
+    "localized_body_fix",
+    "guard_branch_insert",
+    "helper_let_refactor",
+    "signature_and_callsite_update"
+  ],
+  "variants_tested": [
+    "infija",
+    "exp04_type_inferred",
+    "exp05_tokenizer_aware_ops",
+    "exp07_fixed_arity_prefix",
+    "arbol",
+    "python",
+    "rust"
+  ],
+  "tokenizers_measured": [
+    "openai_cl100k_base",
+    "openai_o200k_base"
+  ],
+  "semantic_parity_verification": {
+    "scenarios_total": 16,
+    "axl_v0_1_passed": 16,
+    "python_isolated_passed": 16,
+    "rust_isolated_tested": 8,
+    "rust_isolated_passed": 8,
+    "details": [
+      {
+        "scenario_id": "scale10_localized_body_fix",
+        "function_count": 10,
+        "axl_v0_1_eval_passed": true,
+        "python_isolated_passed": true,
+        "rust_isolated_passed": true
+      },
+      {
+        "scenario_id": "scale10_guard_branch_insert",
+        "function_count": 10,
+        "axl_v0_1_eval_passed": true,
+        "python_isolated_passed": true,
+        "rust_isolated_passed": null
+      },
+      {
+        "scenario_id": "scale10_helper_let_refactor",
+        "function_count": 10,
+        "axl_v0_1_eval_passed": true,
+        "python_isolated_passed": true,
+        "rust_isolated_passed": null
+      },
+      {
+        "scenario_id": "scale10_signature_and_callsite_update",
+        "function_count": 10,
+        "axl_v0_1_eval_passed": true,
+        "python_isolated_passed": true,
+        "rust_isolated_passed": true
+      },
+      {
+        "scenario_id": "scale25_localized_body_fix",
+        "function_count": 25,
+        "axl_v0_1_eval_passed": true,
+        "python_isolated_passed": true,
+        "rust_isolated_passed": true
+      },
+      {
+        "scenario_id": "scale25_guard_branch_insert",
+        "function_count": 25,
+        "axl_v0_1_eval_passed": true,
+        "python_isolated_passed": true,
+        "rust_isolated_passed": null
+      },
+      {
+        "scenario_id": "scale25_helper_let_refactor",
+        "function_count": 25,
+        "axl_v0_1_eval_passed": true,
+        "python_isolated_passed": true,
+        "rust_isolated_passed": null
+      },
+      {
+        "scenario_id": "scale25_signature_and_callsite_update",
+        "function_count": 25,
+        "axl_v0_1_eval_passed": true,
+        "python_isolated_passed": true,
+        "rust_isolated_passed": true
+      },
+      {
+        "scenario_id": "scale50_localized_body_fix",
+        "function_count": 50,
+        "axl_v0_1_eval_passed": true,
+        "python_isolated_passed": true,
+        "rust_isolated_passed": true
+      },
+      {
+        "scenario_id": "scale50_guard_branch_insert",
+        "function_count": 50,
+        "axl_v0_1_eval_passed": true,
+        "python_isolated_passed": true,
+        "rust_isolated_passed": null
+      },
+      {
+        "scenario_id": "scale50_helper_let_refactor",
+        "function_count": 50,
+        "axl_v0_1_eval_passed": true,
+        "python_isolated_passed": true,
+        "rust_isolated_passed": null
+      },
+      {
+        "scenario_id": "scale50_signature_and_callsite_update",
+        "function_count": 50,
+        "axl_v0_1_eval_passed": true,
+        "python_isolated_passed": true,
+        "rust_isolated_passed": true
+      },
+      {
+        "scenario_id": "scale100_localized_body_fix",
+        "function_count": 100,
+        "axl_v0_1_eval_passed": true,
+        "python_isolated_passed": true,
+        "rust_isolated_passed": true
+      },
+      {
+        "scenario_id": "scale100_guard_branch_insert",
+        "function_count": 100,
+        "axl_v0_1_eval_passed": true,
+        "python_isolated_passed": true,
+        "rust_isolated_passed": null
+      },
+      {
+        "scenario_id": "scale100_helper_let_refactor",
+        "function_count": 100,
+        "axl_v0_1_eval_passed": true,
+        "python_isolated_passed": true,
+        "rust_isolated_passed": null
+      },
+      {
+        "scenario_id": "scale100_signature_and_callsite_update",
+        "function_count": 100,
+        "axl_v0_1_eval_passed": true,
+        "python_isolated_passed": true,
+        "rust_isolated_passed": true
+      }
+    ]
+  },
+  "measurements_by_tokenizer_and_scale": {
+    "openai_o200k_base": {
+      "10": {
+        "infija": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 159.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 164.8,
+            "total_output_tokens_4_edits": 659,
+            "mean_cold_context_total_tokens": 381.0,
+            "mean_repeated_cached_uncached_tokens": 215.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 159.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 21.2,
+            "total_output_tokens_4_edits": 85,
+            "mean_cold_context_total_tokens": 244.5,
+            "mean_repeated_cached_uncached_tokens": 71.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "exp10_structural_patch": {
+            "mean_base_module_tokens": 159.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 37,
+            "mean_output_tokens": 14.0,
+            "total_output_tokens_4_edits": 56,
+            "mean_cold_context_total_tokens": 260.2,
+            "mean_repeated_cached_uncached_tokens": 64.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "exp04_type_inferred": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 128.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 133.0,
+            "total_output_tokens_4_edits": 532,
+            "mean_cold_context_total_tokens": 318.2,
+            "mean_repeated_cached_uncached_tokens": 183.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 128.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 16.5,
+            "total_output_tokens_4_edits": 66,
+            "mean_cold_context_total_tokens": 208.8,
+            "mean_repeated_cached_uncached_tokens": 66.8,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "exp10_structural_patch": {
+            "mean_base_module_tokens": 128.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 37,
+            "mean_output_tokens": 14.0,
+            "total_output_tokens_4_edits": 56,
+            "mean_cold_context_total_tokens": 229.2,
+            "mean_repeated_cached_uncached_tokens": 64.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "exp05_tokenizer_aware_ops": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 125.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 129.8,
+            "total_output_tokens_4_edits": 519,
+            "mean_cold_context_total_tokens": 312.0,
+            "mean_repeated_cached_uncached_tokens": 180.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 125.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 15.8,
+            "total_output_tokens_4_edits": 63,
+            "mean_cold_context_total_tokens": 205.0,
+            "mean_repeated_cached_uncached_tokens": 66.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "exp10_structural_patch": {
+            "mean_base_module_tokens": 125.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 37,
+            "mean_output_tokens": 14.0,
+            "total_output_tokens_4_edits": 56,
+            "mean_cold_context_total_tokens": 226.2,
+            "mean_repeated_cached_uncached_tokens": 64.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "exp07_fixed_arity_prefix": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 142.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 147.5,
+            "total_output_tokens_4_edits": 590,
+            "mean_cold_context_total_tokens": 346.8,
+            "mean_repeated_cached_uncached_tokens": 197.8,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 142.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 17.2,
+            "total_output_tokens_4_edits": 69,
+            "mean_cold_context_total_tokens": 223.5,
+            "mean_repeated_cached_uncached_tokens": 67.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "exp10_structural_patch": {
+            "mean_base_module_tokens": 142.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 37,
+            "mean_output_tokens": 14.0,
+            "total_output_tokens_4_edits": 56,
+            "mean_cold_context_total_tokens": 243.2,
+            "mean_repeated_cached_uncached_tokens": 64.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "arbol": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 194.8,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 202.2,
+            "total_output_tokens_4_edits": 809,
+            "mean_cold_context_total_tokens": 454.2,
+            "mean_repeated_cached_uncached_tokens": 252.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 194.8,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 25.8,
+            "total_output_tokens_4_edits": 103,
+            "mean_cold_context_total_tokens": 284.8,
+            "mean_repeated_cached_uncached_tokens": 76.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "exp10_structural_patch": {
+            "mean_base_module_tokens": 194.8,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 37,
+            "mean_output_tokens": 14.0,
+            "total_output_tokens_4_edits": 56,
+            "mean_cold_context_total_tokens": 296.0,
+            "mean_repeated_cached_uncached_tokens": 64.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "python": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 154.2,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 159.5,
+            "total_output_tokens_4_edits": 638,
+            "mean_cold_context_total_tokens": 371.0,
+            "mean_repeated_cached_uncached_tokens": 209.8,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 154.2,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 24.2,
+            "total_output_tokens_4_edits": 97,
+            "mean_cold_context_total_tokens": 242.8,
+            "mean_repeated_cached_uncached_tokens": 74.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "search_replace_hunk": {
+            "mean_base_module_tokens": 154.2,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 23,
+            "mean_output_tokens": 50.8,
+            "total_output_tokens_4_edits": 203,
+            "mean_cold_context_total_tokens": 278.2,
+            "mean_repeated_cached_uncached_tokens": 101.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "unified_diff_hunk": {
+            "mean_base_module_tokens": 154.2,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 20,
+            "mean_output_tokens": 100.5,
+            "total_output_tokens_4_edits": 402,
+            "mean_cold_context_total_tokens": 325.0,
+            "mean_repeated_cached_uncached_tokens": 150.8,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "rust": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 199.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 205.2,
+            "total_output_tokens_4_edits": 821,
+            "mean_cold_context_total_tokens": 461.5,
+            "mean_repeated_cached_uncached_tokens": 255.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 199.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 28.0,
+            "total_output_tokens_4_edits": 112,
+            "mean_cold_context_total_tokens": 291.2,
+            "mean_repeated_cached_uncached_tokens": 78.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "search_replace_hunk": {
+            "mean_base_module_tokens": 199.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 23,
+            "mean_output_tokens": 56.2,
+            "total_output_tokens_4_edits": 225,
+            "mean_cold_context_total_tokens": 328.5,
+            "mean_repeated_cached_uncached_tokens": 106.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "unified_diff_hunk": {
+            "mean_base_module_tokens": 199.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 20,
+            "mean_output_tokens": 134.8,
+            "total_output_tokens_4_edits": 539,
+            "mean_cold_context_total_tokens": 404.0,
+            "mean_repeated_cached_uncached_tokens": 185.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        }
+      },
+      "25": {
+        "infija": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 414.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 419.8,
+            "total_output_tokens_4_edits": 1679,
+            "mean_cold_context_total_tokens": 891.0,
+            "mean_repeated_cached_uncached_tokens": 470.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 414.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 21.2,
+            "total_output_tokens_4_edits": 85,
+            "mean_cold_context_total_tokens": 499.5,
+            "mean_repeated_cached_uncached_tokens": 71.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "exp10_structural_patch": {
+            "mean_base_module_tokens": 414.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 37,
+            "mean_output_tokens": 14.0,
+            "total_output_tokens_4_edits": 56,
+            "mean_cold_context_total_tokens": 515.2,
+            "mean_repeated_cached_uncached_tokens": 64.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "exp04_type_inferred": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 338.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 343.0,
+            "total_output_tokens_4_edits": 1372,
+            "mean_cold_context_total_tokens": 738.2,
+            "mean_repeated_cached_uncached_tokens": 393.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 338.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 16.5,
+            "total_output_tokens_4_edits": 66,
+            "mean_cold_context_total_tokens": 418.8,
+            "mean_repeated_cached_uncached_tokens": 66.8,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "exp10_structural_patch": {
+            "mean_base_module_tokens": 338.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 37,
+            "mean_output_tokens": 14.0,
+            "total_output_tokens_4_edits": 56,
+            "mean_cold_context_total_tokens": 439.2,
+            "mean_repeated_cached_uncached_tokens": 64.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "exp05_tokenizer_aware_ops": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 329.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 333.8,
+            "total_output_tokens_4_edits": 1335,
+            "mean_cold_context_total_tokens": 720.0,
+            "mean_repeated_cached_uncached_tokens": 384.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 329.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 15.8,
+            "total_output_tokens_4_edits": 63,
+            "mean_cold_context_total_tokens": 409.0,
+            "mean_repeated_cached_uncached_tokens": 66.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "exp10_structural_patch": {
+            "mean_base_module_tokens": 329.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 37,
+            "mean_output_tokens": 14.0,
+            "total_output_tokens_4_edits": 56,
+            "mean_cold_context_total_tokens": 430.2,
+            "mean_repeated_cached_uncached_tokens": 64.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "exp07_fixed_arity_prefix": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 385.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 390.5,
+            "total_output_tokens_4_edits": 1562,
+            "mean_cold_context_total_tokens": 832.8,
+            "mean_repeated_cached_uncached_tokens": 440.8,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 385.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 17.2,
+            "total_output_tokens_4_edits": 69,
+            "mean_cold_context_total_tokens": 466.5,
+            "mean_repeated_cached_uncached_tokens": 67.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "exp10_structural_patch": {
+            "mean_base_module_tokens": 385.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 37,
+            "mean_output_tokens": 14.0,
+            "total_output_tokens_4_edits": 56,
+            "mean_cold_context_total_tokens": 486.2,
+            "mean_repeated_cached_uncached_tokens": 64.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "arbol": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 515.8,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 523.2,
+            "total_output_tokens_4_edits": 2093,
+            "mean_cold_context_total_tokens": 1096.2,
+            "mean_repeated_cached_uncached_tokens": 573.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 515.8,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 25.8,
+            "total_output_tokens_4_edits": 103,
+            "mean_cold_context_total_tokens": 605.8,
+            "mean_repeated_cached_uncached_tokens": 76.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "exp10_structural_patch": {
+            "mean_base_module_tokens": 515.8,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 37,
+            "mean_output_tokens": 14.0,
+            "total_output_tokens_4_edits": 56,
+            "mean_cold_context_total_tokens": 617.0,
+            "mean_repeated_cached_uncached_tokens": 64.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "python": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 400.2,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 405.5,
+            "total_output_tokens_4_edits": 1622,
+            "mean_cold_context_total_tokens": 863.0,
+            "mean_repeated_cached_uncached_tokens": 455.8,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 400.2,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 24.2,
+            "total_output_tokens_4_edits": 97,
+            "mean_cold_context_total_tokens": 488.8,
+            "mean_repeated_cached_uncached_tokens": 74.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "search_replace_hunk": {
+            "mean_base_module_tokens": 400.2,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 23,
+            "mean_output_tokens": 50.8,
+            "total_output_tokens_4_edits": 203,
+            "mean_cold_context_total_tokens": 524.2,
+            "mean_repeated_cached_uncached_tokens": 101.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "unified_diff_hunk": {
+            "mean_base_module_tokens": 400.2,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 20,
+            "mean_output_tokens": 106.8,
+            "total_output_tokens_4_edits": 427,
+            "mean_cold_context_total_tokens": 577.2,
+            "mean_repeated_cached_uncached_tokens": 157.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "rust": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 514.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 520.2,
+            "total_output_tokens_4_edits": 2081,
+            "mean_cold_context_total_tokens": 1091.5,
+            "mean_repeated_cached_uncached_tokens": 570.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 514.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 28.0,
+            "total_output_tokens_4_edits": 112,
+            "mean_cold_context_total_tokens": 606.2,
+            "mean_repeated_cached_uncached_tokens": 78.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "search_replace_hunk": {
+            "mean_base_module_tokens": 514.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 23,
+            "mean_output_tokens": 56.2,
+            "total_output_tokens_4_edits": 225,
+            "mean_cold_context_total_tokens": 643.5,
+            "mean_repeated_cached_uncached_tokens": 106.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "unified_diff_hunk": {
+            "mean_base_module_tokens": 514.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 20,
+            "mean_output_tokens": 125.8,
+            "total_output_tokens_4_edits": 503,
+            "mean_cold_context_total_tokens": 710.0,
+            "mean_repeated_cached_uncached_tokens": 176.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        }
+      },
+      "50": {
+        "infija": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 839.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 844.8,
+            "total_output_tokens_4_edits": 3379,
+            "mean_cold_context_total_tokens": 1741.0,
+            "mean_repeated_cached_uncached_tokens": 895.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 839.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 21.2,
+            "total_output_tokens_4_edits": 85,
+            "mean_cold_context_total_tokens": 924.5,
+            "mean_repeated_cached_uncached_tokens": 71.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "exp10_structural_patch": {
+            "mean_base_module_tokens": 839.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 37,
+            "mean_output_tokens": 14.0,
+            "total_output_tokens_4_edits": 56,
+            "mean_cold_context_total_tokens": 940.2,
+            "mean_repeated_cached_uncached_tokens": 64.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "exp04_type_inferred": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 688.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 693.0,
+            "total_output_tokens_4_edits": 2772,
+            "mean_cold_context_total_tokens": 1438.2,
+            "mean_repeated_cached_uncached_tokens": 743.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 688.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 16.5,
+            "total_output_tokens_4_edits": 66,
+            "mean_cold_context_total_tokens": 768.8,
+            "mean_repeated_cached_uncached_tokens": 66.8,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "exp10_structural_patch": {
+            "mean_base_module_tokens": 688.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 37,
+            "mean_output_tokens": 14.0,
+            "total_output_tokens_4_edits": 56,
+            "mean_cold_context_total_tokens": 789.2,
+            "mean_repeated_cached_uncached_tokens": 64.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "exp05_tokenizer_aware_ops": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 669.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 673.8,
+            "total_output_tokens_4_edits": 2695,
+            "mean_cold_context_total_tokens": 1400.0,
+            "mean_repeated_cached_uncached_tokens": 724.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 669.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 15.8,
+            "total_output_tokens_4_edits": 63,
+            "mean_cold_context_total_tokens": 749.0,
+            "mean_repeated_cached_uncached_tokens": 66.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "exp10_structural_patch": {
+            "mean_base_module_tokens": 669.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 37,
+            "mean_output_tokens": 14.0,
+            "total_output_tokens_4_edits": 56,
+            "mean_cold_context_total_tokens": 770.2,
+            "mean_repeated_cached_uncached_tokens": 64.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "exp07_fixed_arity_prefix": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 790.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 795.5,
+            "total_output_tokens_4_edits": 3182,
+            "mean_cold_context_total_tokens": 1642.8,
+            "mean_repeated_cached_uncached_tokens": 845.8,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 790.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 17.2,
+            "total_output_tokens_4_edits": 69,
+            "mean_cold_context_total_tokens": 871.5,
+            "mean_repeated_cached_uncached_tokens": 67.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "exp10_structural_patch": {
+            "mean_base_module_tokens": 790.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 37,
+            "mean_output_tokens": 14.0,
+            "total_output_tokens_4_edits": 56,
+            "mean_cold_context_total_tokens": 891.2,
+            "mean_repeated_cached_uncached_tokens": 64.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "arbol": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 1050.8,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 1058.2,
+            "total_output_tokens_4_edits": 4233,
+            "mean_cold_context_total_tokens": 2166.2,
+            "mean_repeated_cached_uncached_tokens": 1108.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 1050.8,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 25.8,
+            "total_output_tokens_4_edits": 103,
+            "mean_cold_context_total_tokens": 1140.8,
+            "mean_repeated_cached_uncached_tokens": 76.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "exp10_structural_patch": {
+            "mean_base_module_tokens": 1050.8,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 37,
+            "mean_output_tokens": 14.0,
+            "total_output_tokens_4_edits": 56,
+            "mean_cold_context_total_tokens": 1152.0,
+            "mean_repeated_cached_uncached_tokens": 64.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "python": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 810.2,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 815.5,
+            "total_output_tokens_4_edits": 3262,
+            "mean_cold_context_total_tokens": 1683.0,
+            "mean_repeated_cached_uncached_tokens": 865.8,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 810.2,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 24.2,
+            "total_output_tokens_4_edits": 97,
+            "mean_cold_context_total_tokens": 898.8,
+            "mean_repeated_cached_uncached_tokens": 74.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "search_replace_hunk": {
+            "mean_base_module_tokens": 810.2,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 23,
+            "mean_output_tokens": 50.8,
+            "total_output_tokens_4_edits": 203,
+            "mean_cold_context_total_tokens": 934.2,
+            "mean_repeated_cached_uncached_tokens": 101.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "unified_diff_hunk": {
+            "mean_base_module_tokens": 810.2,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 20,
+            "mean_output_tokens": 100.5,
+            "total_output_tokens_4_edits": 402,
+            "mean_cold_context_total_tokens": 981.0,
+            "mean_repeated_cached_uncached_tokens": 150.8,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "rust": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 1039.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 1045.2,
+            "total_output_tokens_4_edits": 4181,
+            "mean_cold_context_total_tokens": 2141.5,
+            "mean_repeated_cached_uncached_tokens": 1095.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 1039.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 28.0,
+            "total_output_tokens_4_edits": 112,
+            "mean_cold_context_total_tokens": 1131.2,
+            "mean_repeated_cached_uncached_tokens": 78.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "search_replace_hunk": {
+            "mean_base_module_tokens": 1039.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 23,
+            "mean_output_tokens": 56.2,
+            "total_output_tokens_4_edits": 225,
+            "mean_cold_context_total_tokens": 1168.5,
+            "mean_repeated_cached_uncached_tokens": 106.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "unified_diff_hunk": {
+            "mean_base_module_tokens": 1039.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 20,
+            "mean_output_tokens": 134.8,
+            "total_output_tokens_4_edits": 539,
+            "mean_cold_context_total_tokens": 1244.0,
+            "mean_repeated_cached_uncached_tokens": 185.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        }
+      },
+      "100": {
+        "infija": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 1689.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 1694.8,
+            "total_output_tokens_4_edits": 6779,
+            "mean_cold_context_total_tokens": 3441.0,
+            "mean_repeated_cached_uncached_tokens": 1745.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 1689.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 21.2,
+            "total_output_tokens_4_edits": 85,
+            "mean_cold_context_total_tokens": 1774.5,
+            "mean_repeated_cached_uncached_tokens": 71.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "exp10_structural_patch": {
+            "mean_base_module_tokens": 1689.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 37,
+            "mean_output_tokens": 14.0,
+            "total_output_tokens_4_edits": 56,
+            "mean_cold_context_total_tokens": 1790.2,
+            "mean_repeated_cached_uncached_tokens": 64.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "exp04_type_inferred": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 1388.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 1393.0,
+            "total_output_tokens_4_edits": 5572,
+            "mean_cold_context_total_tokens": 2838.2,
+            "mean_repeated_cached_uncached_tokens": 1443.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 1388.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 16.5,
+            "total_output_tokens_4_edits": 66,
+            "mean_cold_context_total_tokens": 1468.8,
+            "mean_repeated_cached_uncached_tokens": 66.8,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "exp10_structural_patch": {
+            "mean_base_module_tokens": 1388.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 37,
+            "mean_output_tokens": 14.0,
+            "total_output_tokens_4_edits": 56,
+            "mean_cold_context_total_tokens": 1489.2,
+            "mean_repeated_cached_uncached_tokens": 64.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "exp05_tokenizer_aware_ops": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 1349.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 1353.8,
+            "total_output_tokens_4_edits": 5415,
+            "mean_cold_context_total_tokens": 2760.0,
+            "mean_repeated_cached_uncached_tokens": 1404.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 1349.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 15.8,
+            "total_output_tokens_4_edits": 63,
+            "mean_cold_context_total_tokens": 1429.0,
+            "mean_repeated_cached_uncached_tokens": 66.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "exp10_structural_patch": {
+            "mean_base_module_tokens": 1349.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 37,
+            "mean_output_tokens": 14.0,
+            "total_output_tokens_4_edits": 56,
+            "mean_cold_context_total_tokens": 1450.2,
+            "mean_repeated_cached_uncached_tokens": 64.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "exp07_fixed_arity_prefix": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 1600.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 1605.5,
+            "total_output_tokens_4_edits": 6422,
+            "mean_cold_context_total_tokens": 3262.8,
+            "mean_repeated_cached_uncached_tokens": 1655.8,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 1600.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 17.2,
+            "total_output_tokens_4_edits": 69,
+            "mean_cold_context_total_tokens": 1681.5,
+            "mean_repeated_cached_uncached_tokens": 67.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "exp10_structural_patch": {
+            "mean_base_module_tokens": 1600.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 37,
+            "mean_output_tokens": 14.0,
+            "total_output_tokens_4_edits": 56,
+            "mean_cold_context_total_tokens": 1701.2,
+            "mean_repeated_cached_uncached_tokens": 64.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "arbol": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 2120.8,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 2128.2,
+            "total_output_tokens_4_edits": 8513,
+            "mean_cold_context_total_tokens": 4306.2,
+            "mean_repeated_cached_uncached_tokens": 2178.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 2120.8,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 25.8,
+            "total_output_tokens_4_edits": 103,
+            "mean_cold_context_total_tokens": 2210.8,
+            "mean_repeated_cached_uncached_tokens": 76.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "exp10_structural_patch": {
+            "mean_base_module_tokens": 2120.8,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 37,
+            "mean_output_tokens": 14.0,
+            "total_output_tokens_4_edits": 56,
+            "mean_cold_context_total_tokens": 2222.0,
+            "mean_repeated_cached_uncached_tokens": 64.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "python": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 1630.2,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 1635.5,
+            "total_output_tokens_4_edits": 6542,
+            "mean_cold_context_total_tokens": 3323.0,
+            "mean_repeated_cached_uncached_tokens": 1685.8,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 1630.2,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 24.2,
+            "total_output_tokens_4_edits": 97,
+            "mean_cold_context_total_tokens": 1718.8,
+            "mean_repeated_cached_uncached_tokens": 74.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "search_replace_hunk": {
+            "mean_base_module_tokens": 1630.2,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 23,
+            "mean_output_tokens": 50.8,
+            "total_output_tokens_4_edits": 203,
+            "mean_cold_context_total_tokens": 1754.2,
+            "mean_repeated_cached_uncached_tokens": 101.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "unified_diff_hunk": {
+            "mean_base_module_tokens": 1630.2,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 20,
+            "mean_output_tokens": 100.5,
+            "total_output_tokens_4_edits": 402,
+            "mean_cold_context_total_tokens": 1801.0,
+            "mean_repeated_cached_uncached_tokens": 150.8,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "rust": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 2089.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 2095.2,
+            "total_output_tokens_4_edits": 8381,
+            "mean_cold_context_total_tokens": 4241.5,
+            "mean_repeated_cached_uncached_tokens": 2145.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 2089.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 28.0,
+            "total_output_tokens_4_edits": 112,
+            "mean_cold_context_total_tokens": 2181.2,
+            "mean_repeated_cached_uncached_tokens": 78.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "search_replace_hunk": {
+            "mean_base_module_tokens": 2089.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 23,
+            "mean_output_tokens": 56.2,
+            "total_output_tokens_4_edits": 225,
+            "mean_cold_context_total_tokens": 2218.5,
+            "mean_repeated_cached_uncached_tokens": 106.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "unified_diff_hunk": {
+            "mean_base_module_tokens": 2089.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 20,
+            "mean_output_tokens": 134.8,
+            "total_output_tokens_4_edits": 539,
+            "mean_cold_context_total_tokens": 2294.0,
+            "mean_repeated_cached_uncached_tokens": 185.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        }
+      }
+    },
+    "openai_cl100k_base": {
+      "10": {
+        "infija": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 158.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 163.8,
+            "total_output_tokens_4_edits": 655,
+            "mean_cold_context_total_tokens": 379.0,
+            "mean_repeated_cached_uncached_tokens": 214.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 158.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 21.0,
+            "total_output_tokens_4_edits": 84,
+            "mean_cold_context_total_tokens": 243.2,
+            "mean_repeated_cached_uncached_tokens": 71.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "exp10_structural_patch": {
+            "mean_base_module_tokens": 158.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 37,
+            "mean_output_tokens": 14.0,
+            "total_output_tokens_4_edits": 56,
+            "mean_cold_context_total_tokens": 259.2,
+            "mean_repeated_cached_uncached_tokens": 64.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "exp04_type_inferred": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 128.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 132.5,
+            "total_output_tokens_4_edits": 530,
+            "mean_cold_context_total_tokens": 317.8,
+            "mean_repeated_cached_uncached_tokens": 182.8,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 128.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 16.0,
+            "total_output_tokens_4_edits": 64,
+            "mean_cold_context_total_tokens": 208.2,
+            "mean_repeated_cached_uncached_tokens": 66.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "exp10_structural_patch": {
+            "mean_base_module_tokens": 128.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 37,
+            "mean_output_tokens": 14.0,
+            "total_output_tokens_4_edits": 56,
+            "mean_cold_context_total_tokens": 229.2,
+            "mean_repeated_cached_uncached_tokens": 64.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "exp05_tokenizer_aware_ops": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 125.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 129.0,
+            "total_output_tokens_4_edits": 516,
+            "mean_cold_context_total_tokens": 311.2,
+            "mean_repeated_cached_uncached_tokens": 179.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 125.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 15.0,
+            "total_output_tokens_4_edits": 60,
+            "mean_cold_context_total_tokens": 204.2,
+            "mean_repeated_cached_uncached_tokens": 65.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "exp10_structural_patch": {
+            "mean_base_module_tokens": 125.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 37,
+            "mean_output_tokens": 14.0,
+            "total_output_tokens_4_edits": 56,
+            "mean_cold_context_total_tokens": 226.2,
+            "mean_repeated_cached_uncached_tokens": 64.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "exp07_fixed_arity_prefix": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 142.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 147.5,
+            "total_output_tokens_4_edits": 590,
+            "mean_cold_context_total_tokens": 346.8,
+            "mean_repeated_cached_uncached_tokens": 197.8,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 142.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 17.2,
+            "total_output_tokens_4_edits": 69,
+            "mean_cold_context_total_tokens": 223.5,
+            "mean_repeated_cached_uncached_tokens": 67.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "exp10_structural_patch": {
+            "mean_base_module_tokens": 142.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 37,
+            "mean_output_tokens": 14.0,
+            "total_output_tokens_4_edits": 56,
+            "mean_cold_context_total_tokens": 243.2,
+            "mean_repeated_cached_uncached_tokens": 64.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "arbol": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 194.8,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 202.2,
+            "total_output_tokens_4_edits": 809,
+            "mean_cold_context_total_tokens": 454.2,
+            "mean_repeated_cached_uncached_tokens": 252.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 194.8,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 25.8,
+            "total_output_tokens_4_edits": 103,
+            "mean_cold_context_total_tokens": 284.8,
+            "mean_repeated_cached_uncached_tokens": 76.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "exp10_structural_patch": {
+            "mean_base_module_tokens": 194.8,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 37,
+            "mean_output_tokens": 14.0,
+            "total_output_tokens_4_edits": 56,
+            "mean_cold_context_total_tokens": 296.0,
+            "mean_repeated_cached_uncached_tokens": 64.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "python": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 154.2,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 159.5,
+            "total_output_tokens_4_edits": 638,
+            "mean_cold_context_total_tokens": 371.0,
+            "mean_repeated_cached_uncached_tokens": 209.8,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 154.2,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 24.2,
+            "total_output_tokens_4_edits": 97,
+            "mean_cold_context_total_tokens": 242.8,
+            "mean_repeated_cached_uncached_tokens": 74.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "search_replace_hunk": {
+            "mean_base_module_tokens": 154.2,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 23,
+            "mean_output_tokens": 50.8,
+            "total_output_tokens_4_edits": 203,
+            "mean_cold_context_total_tokens": 278.2,
+            "mean_repeated_cached_uncached_tokens": 101.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "unified_diff_hunk": {
+            "mean_base_module_tokens": 154.2,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 20,
+            "mean_output_tokens": 99.2,
+            "total_output_tokens_4_edits": 397,
+            "mean_cold_context_total_tokens": 323.8,
+            "mean_repeated_cached_uncached_tokens": 149.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "rust": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 199.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 204.5,
+            "total_output_tokens_4_edits": 818,
+            "mean_cold_context_total_tokens": 460.8,
+            "mean_repeated_cached_uncached_tokens": 254.8,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 199.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 27.2,
+            "total_output_tokens_4_edits": 109,
+            "mean_cold_context_total_tokens": 290.5,
+            "mean_repeated_cached_uncached_tokens": 77.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "search_replace_hunk": {
+            "mean_base_module_tokens": 199.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 23,
+            "mean_output_tokens": 55.5,
+            "total_output_tokens_4_edits": 222,
+            "mean_cold_context_total_tokens": 327.8,
+            "mean_repeated_cached_uncached_tokens": 105.8,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "unified_diff_hunk": {
+            "mean_base_module_tokens": 199.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 20,
+            "mean_output_tokens": 132.8,
+            "total_output_tokens_4_edits": 531,
+            "mean_cold_context_total_tokens": 402.0,
+            "mean_repeated_cached_uncached_tokens": 183.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        }
+      },
+      "25": {
+        "infija": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 413.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 418.8,
+            "total_output_tokens_4_edits": 1675,
+            "mean_cold_context_total_tokens": 889.0,
+            "mean_repeated_cached_uncached_tokens": 469.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 413.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 21.0,
+            "total_output_tokens_4_edits": 84,
+            "mean_cold_context_total_tokens": 498.2,
+            "mean_repeated_cached_uncached_tokens": 71.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "exp10_structural_patch": {
+            "mean_base_module_tokens": 413.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 37,
+            "mean_output_tokens": 14.0,
+            "total_output_tokens_4_edits": 56,
+            "mean_cold_context_total_tokens": 514.2,
+            "mean_repeated_cached_uncached_tokens": 64.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "exp04_type_inferred": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 338.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 342.5,
+            "total_output_tokens_4_edits": 1370,
+            "mean_cold_context_total_tokens": 737.8,
+            "mean_repeated_cached_uncached_tokens": 392.8,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 338.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 16.0,
+            "total_output_tokens_4_edits": 64,
+            "mean_cold_context_total_tokens": 418.2,
+            "mean_repeated_cached_uncached_tokens": 66.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "exp10_structural_patch": {
+            "mean_base_module_tokens": 338.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 37,
+            "mean_output_tokens": 14.0,
+            "total_output_tokens_4_edits": 56,
+            "mean_cold_context_total_tokens": 439.2,
+            "mean_repeated_cached_uncached_tokens": 64.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "exp05_tokenizer_aware_ops": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 329.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 333.0,
+            "total_output_tokens_4_edits": 1332,
+            "mean_cold_context_total_tokens": 719.2,
+            "mean_repeated_cached_uncached_tokens": 383.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 329.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 15.0,
+            "total_output_tokens_4_edits": 60,
+            "mean_cold_context_total_tokens": 408.2,
+            "mean_repeated_cached_uncached_tokens": 65.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "exp10_structural_patch": {
+            "mean_base_module_tokens": 329.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 37,
+            "mean_output_tokens": 14.0,
+            "total_output_tokens_4_edits": 56,
+            "mean_cold_context_total_tokens": 430.2,
+            "mean_repeated_cached_uncached_tokens": 64.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "exp07_fixed_arity_prefix": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 385.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 390.5,
+            "total_output_tokens_4_edits": 1562,
+            "mean_cold_context_total_tokens": 832.8,
+            "mean_repeated_cached_uncached_tokens": 440.8,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 385.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 17.2,
+            "total_output_tokens_4_edits": 69,
+            "mean_cold_context_total_tokens": 466.5,
+            "mean_repeated_cached_uncached_tokens": 67.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "exp10_structural_patch": {
+            "mean_base_module_tokens": 385.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 37,
+            "mean_output_tokens": 14.0,
+            "total_output_tokens_4_edits": 56,
+            "mean_cold_context_total_tokens": 486.2,
+            "mean_repeated_cached_uncached_tokens": 64.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "arbol": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 515.8,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 523.2,
+            "total_output_tokens_4_edits": 2093,
+            "mean_cold_context_total_tokens": 1096.2,
+            "mean_repeated_cached_uncached_tokens": 573.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 515.8,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 25.8,
+            "total_output_tokens_4_edits": 103,
+            "mean_cold_context_total_tokens": 605.8,
+            "mean_repeated_cached_uncached_tokens": 76.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "exp10_structural_patch": {
+            "mean_base_module_tokens": 515.8,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 37,
+            "mean_output_tokens": 14.0,
+            "total_output_tokens_4_edits": 56,
+            "mean_cold_context_total_tokens": 617.0,
+            "mean_repeated_cached_uncached_tokens": 64.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "python": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 400.2,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 405.5,
+            "total_output_tokens_4_edits": 1622,
+            "mean_cold_context_total_tokens": 863.0,
+            "mean_repeated_cached_uncached_tokens": 455.8,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 400.2,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 24.2,
+            "total_output_tokens_4_edits": 97,
+            "mean_cold_context_total_tokens": 488.8,
+            "mean_repeated_cached_uncached_tokens": 74.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "search_replace_hunk": {
+            "mean_base_module_tokens": 400.2,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 23,
+            "mean_output_tokens": 50.8,
+            "total_output_tokens_4_edits": 203,
+            "mean_cold_context_total_tokens": 524.2,
+            "mean_repeated_cached_uncached_tokens": 101.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "unified_diff_hunk": {
+            "mean_base_module_tokens": 400.2,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 20,
+            "mean_output_tokens": 105.5,
+            "total_output_tokens_4_edits": 422,
+            "mean_cold_context_total_tokens": 576.0,
+            "mean_repeated_cached_uncached_tokens": 155.8,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "rust": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 514.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 519.5,
+            "total_output_tokens_4_edits": 2078,
+            "mean_cold_context_total_tokens": 1090.8,
+            "mean_repeated_cached_uncached_tokens": 569.8,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 514.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 27.2,
+            "total_output_tokens_4_edits": 109,
+            "mean_cold_context_total_tokens": 605.5,
+            "mean_repeated_cached_uncached_tokens": 77.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "search_replace_hunk": {
+            "mean_base_module_tokens": 514.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 23,
+            "mean_output_tokens": 55.5,
+            "total_output_tokens_4_edits": 222,
+            "mean_cold_context_total_tokens": 642.8,
+            "mean_repeated_cached_uncached_tokens": 105.8,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "unified_diff_hunk": {
+            "mean_base_module_tokens": 514.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 20,
+            "mean_output_tokens": 123.8,
+            "total_output_tokens_4_edits": 495,
+            "mean_cold_context_total_tokens": 708.0,
+            "mean_repeated_cached_uncached_tokens": 174.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        }
+      },
+      "50": {
+        "infija": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 838.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 843.8,
+            "total_output_tokens_4_edits": 3375,
+            "mean_cold_context_total_tokens": 1739.0,
+            "mean_repeated_cached_uncached_tokens": 894.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 838.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 21.0,
+            "total_output_tokens_4_edits": 84,
+            "mean_cold_context_total_tokens": 923.2,
+            "mean_repeated_cached_uncached_tokens": 71.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "exp10_structural_patch": {
+            "mean_base_module_tokens": 838.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 37,
+            "mean_output_tokens": 14.0,
+            "total_output_tokens_4_edits": 56,
+            "mean_cold_context_total_tokens": 939.2,
+            "mean_repeated_cached_uncached_tokens": 64.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "exp04_type_inferred": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 688.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 692.5,
+            "total_output_tokens_4_edits": 2770,
+            "mean_cold_context_total_tokens": 1437.8,
+            "mean_repeated_cached_uncached_tokens": 742.8,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 688.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 16.0,
+            "total_output_tokens_4_edits": 64,
+            "mean_cold_context_total_tokens": 768.2,
+            "mean_repeated_cached_uncached_tokens": 66.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "exp10_structural_patch": {
+            "mean_base_module_tokens": 688.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 37,
+            "mean_output_tokens": 14.0,
+            "total_output_tokens_4_edits": 56,
+            "mean_cold_context_total_tokens": 789.2,
+            "mean_repeated_cached_uncached_tokens": 64.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "exp05_tokenizer_aware_ops": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 669.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 673.0,
+            "total_output_tokens_4_edits": 2692,
+            "mean_cold_context_total_tokens": 1399.2,
+            "mean_repeated_cached_uncached_tokens": 723.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 669.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 15.0,
+            "total_output_tokens_4_edits": 60,
+            "mean_cold_context_total_tokens": 748.2,
+            "mean_repeated_cached_uncached_tokens": 65.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "exp10_structural_patch": {
+            "mean_base_module_tokens": 669.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 37,
+            "mean_output_tokens": 14.0,
+            "total_output_tokens_4_edits": 56,
+            "mean_cold_context_total_tokens": 770.2,
+            "mean_repeated_cached_uncached_tokens": 64.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "exp07_fixed_arity_prefix": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 790.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 795.5,
+            "total_output_tokens_4_edits": 3182,
+            "mean_cold_context_total_tokens": 1642.8,
+            "mean_repeated_cached_uncached_tokens": 845.8,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 790.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 17.2,
+            "total_output_tokens_4_edits": 69,
+            "mean_cold_context_total_tokens": 871.5,
+            "mean_repeated_cached_uncached_tokens": 67.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "exp10_structural_patch": {
+            "mean_base_module_tokens": 790.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 37,
+            "mean_output_tokens": 14.0,
+            "total_output_tokens_4_edits": 56,
+            "mean_cold_context_total_tokens": 891.2,
+            "mean_repeated_cached_uncached_tokens": 64.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "arbol": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 1050.8,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 1058.2,
+            "total_output_tokens_4_edits": 4233,
+            "mean_cold_context_total_tokens": 2166.2,
+            "mean_repeated_cached_uncached_tokens": 1108.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 1050.8,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 25.8,
+            "total_output_tokens_4_edits": 103,
+            "mean_cold_context_total_tokens": 1140.8,
+            "mean_repeated_cached_uncached_tokens": 76.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "exp10_structural_patch": {
+            "mean_base_module_tokens": 1050.8,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 37,
+            "mean_output_tokens": 14.0,
+            "total_output_tokens_4_edits": 56,
+            "mean_cold_context_total_tokens": 1152.0,
+            "mean_repeated_cached_uncached_tokens": 64.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "python": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 810.2,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 815.5,
+            "total_output_tokens_4_edits": 3262,
+            "mean_cold_context_total_tokens": 1683.0,
+            "mean_repeated_cached_uncached_tokens": 865.8,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 810.2,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 24.2,
+            "total_output_tokens_4_edits": 97,
+            "mean_cold_context_total_tokens": 898.8,
+            "mean_repeated_cached_uncached_tokens": 74.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "search_replace_hunk": {
+            "mean_base_module_tokens": 810.2,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 23,
+            "mean_output_tokens": 50.8,
+            "total_output_tokens_4_edits": 203,
+            "mean_cold_context_total_tokens": 934.2,
+            "mean_repeated_cached_uncached_tokens": 101.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "unified_diff_hunk": {
+            "mean_base_module_tokens": 810.2,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 20,
+            "mean_output_tokens": 99.2,
+            "total_output_tokens_4_edits": 397,
+            "mean_cold_context_total_tokens": 979.8,
+            "mean_repeated_cached_uncached_tokens": 149.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "rust": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 1039.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 1044.5,
+            "total_output_tokens_4_edits": 4178,
+            "mean_cold_context_total_tokens": 2140.8,
+            "mean_repeated_cached_uncached_tokens": 1094.8,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 1039.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 27.2,
+            "total_output_tokens_4_edits": 109,
+            "mean_cold_context_total_tokens": 1130.5,
+            "mean_repeated_cached_uncached_tokens": 77.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "search_replace_hunk": {
+            "mean_base_module_tokens": 1039.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 23,
+            "mean_output_tokens": 55.5,
+            "total_output_tokens_4_edits": 222,
+            "mean_cold_context_total_tokens": 1167.8,
+            "mean_repeated_cached_uncached_tokens": 105.8,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "unified_diff_hunk": {
+            "mean_base_module_tokens": 1039.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 20,
+            "mean_output_tokens": 132.8,
+            "total_output_tokens_4_edits": 531,
+            "mean_cold_context_total_tokens": 1242.0,
+            "mean_repeated_cached_uncached_tokens": 183.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        }
+      },
+      "100": {
+        "infija": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 1688.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 1693.8,
+            "total_output_tokens_4_edits": 6775,
+            "mean_cold_context_total_tokens": 3439.0,
+            "mean_repeated_cached_uncached_tokens": 1744.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 1688.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 21.0,
+            "total_output_tokens_4_edits": 84,
+            "mean_cold_context_total_tokens": 1773.2,
+            "mean_repeated_cached_uncached_tokens": 71.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "exp10_structural_patch": {
+            "mean_base_module_tokens": 1688.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 37,
+            "mean_output_tokens": 14.0,
+            "total_output_tokens_4_edits": 56,
+            "mean_cold_context_total_tokens": 1789.2,
+            "mean_repeated_cached_uncached_tokens": 64.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "exp04_type_inferred": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 1388.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 1392.5,
+            "total_output_tokens_4_edits": 5570,
+            "mean_cold_context_total_tokens": 2837.8,
+            "mean_repeated_cached_uncached_tokens": 1442.8,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 1388.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 16.0,
+            "total_output_tokens_4_edits": 64,
+            "mean_cold_context_total_tokens": 1468.2,
+            "mean_repeated_cached_uncached_tokens": 66.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "exp10_structural_patch": {
+            "mean_base_module_tokens": 1388.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 37,
+            "mean_output_tokens": 14.0,
+            "total_output_tokens_4_edits": 56,
+            "mean_cold_context_total_tokens": 1489.2,
+            "mean_repeated_cached_uncached_tokens": 64.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "exp05_tokenizer_aware_ops": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 1349.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 1353.0,
+            "total_output_tokens_4_edits": 5412,
+            "mean_cold_context_total_tokens": 2759.2,
+            "mean_repeated_cached_uncached_tokens": 1403.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 1349.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 15.0,
+            "total_output_tokens_4_edits": 60,
+            "mean_cold_context_total_tokens": 1428.2,
+            "mean_repeated_cached_uncached_tokens": 65.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "exp10_structural_patch": {
+            "mean_base_module_tokens": 1349.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 37,
+            "mean_output_tokens": 14.0,
+            "total_output_tokens_4_edits": 56,
+            "mean_cold_context_total_tokens": 1450.2,
+            "mean_repeated_cached_uncached_tokens": 64.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "exp07_fixed_arity_prefix": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 1600.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 1605.5,
+            "total_output_tokens_4_edits": 6422,
+            "mean_cold_context_total_tokens": 3262.8,
+            "mean_repeated_cached_uncached_tokens": 1655.8,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 1600.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 17.2,
+            "total_output_tokens_4_edits": 69,
+            "mean_cold_context_total_tokens": 1681.5,
+            "mean_repeated_cached_uncached_tokens": 67.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "exp10_structural_patch": {
+            "mean_base_module_tokens": 1600.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 37,
+            "mean_output_tokens": 14.0,
+            "total_output_tokens_4_edits": 56,
+            "mean_cold_context_total_tokens": 1701.2,
+            "mean_repeated_cached_uncached_tokens": 64.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "arbol": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 2120.8,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 2128.2,
+            "total_output_tokens_4_edits": 8513,
+            "mean_cold_context_total_tokens": 4306.2,
+            "mean_repeated_cached_uncached_tokens": 2178.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 2120.8,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 25.8,
+            "total_output_tokens_4_edits": 103,
+            "mean_cold_context_total_tokens": 2210.8,
+            "mean_repeated_cached_uncached_tokens": 76.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "exp10_structural_patch": {
+            "mean_base_module_tokens": 2120.8,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 37,
+            "mean_output_tokens": 14.0,
+            "total_output_tokens_4_edits": 56,
+            "mean_cold_context_total_tokens": 2222.0,
+            "mean_repeated_cached_uncached_tokens": 64.2,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "python": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 1630.2,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 1635.5,
+            "total_output_tokens_4_edits": 6542,
+            "mean_cold_context_total_tokens": 3323.0,
+            "mean_repeated_cached_uncached_tokens": 1685.8,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 1630.2,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 24.2,
+            "total_output_tokens_4_edits": 97,
+            "mean_cold_context_total_tokens": 1718.8,
+            "mean_repeated_cached_uncached_tokens": 74.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "search_replace_hunk": {
+            "mean_base_module_tokens": 1630.2,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 23,
+            "mean_output_tokens": 50.8,
+            "total_output_tokens_4_edits": 203,
+            "mean_cold_context_total_tokens": 1754.2,
+            "mean_repeated_cached_uncached_tokens": 101.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "unified_diff_hunk": {
+            "mean_base_module_tokens": 1630.2,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 20,
+            "mean_output_tokens": 99.2,
+            "total_output_tokens_4_edits": 397,
+            "mean_cold_context_total_tokens": 1799.8,
+            "mean_repeated_cached_uncached_tokens": 149.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        },
+        "rust": {
+          "full_rewrite": {
+            "mean_base_module_tokens": 2089.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 7,
+            "mean_output_tokens": 2094.5,
+            "total_output_tokens_4_edits": 8378,
+            "mean_cold_context_total_tokens": 4240.8,
+            "mean_repeated_cached_uncached_tokens": 2144.8,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "localized_fn_replace": {
+            "mean_base_module_tokens": 2089.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 14,
+            "mean_output_tokens": 27.2,
+            "total_output_tokens_4_edits": 109,
+            "mean_cold_context_total_tokens": 2180.5,
+            "mean_repeated_cached_uncached_tokens": 77.5,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "search_replace_hunk": {
+            "mean_base_module_tokens": 2089.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 23,
+            "mean_output_tokens": 55.5,
+            "total_output_tokens_4_edits": 222,
+            "mean_cold_context_total_tokens": 2217.8,
+            "mean_repeated_cached_uncached_tokens": 105.8,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          },
+          "unified_diff_hunk": {
+            "mean_base_module_tokens": 2089.0,
+            "mean_instruction_tokens": 50.2,
+            "format_header_tokens": 20,
+            "mean_output_tokens": 132.8,
+            "total_output_tokens_4_edits": 531,
+            "mean_cold_context_total_tokens": 2292.0,
+            "mean_repeated_cached_uncached_tokens": 183.0,
+            "live_edit_success_rate": null,
+            "latency_ms": null,
+            "reasoning_tokens": null,
+            "retry_tokens": null
+          }
+        }
+      }
+    }
+  }
+}

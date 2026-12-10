@@ -1,0 +1,65 @@
+{
+  "experiment_id": "axl-phase2-generation-plan-v2",
+  "schema": 2,
+  "execution_status": "unexecuted_pending_approval",
+  "created_utc": "2026-12-10T02:56:26Z",
+  "corpus_path": "benchmarks/phase1/corpus_phase1.json",
+  "corpus_sha256": "1adaec1f3fe3193c6e0b30a0a6f47e22f58460b570768e084f42070318102da9",
+  "holdout_source": "external_private_holdout_required (AXL_HOLDOUT_PATH + seeded procedural generator)",
+  "holdout_sha256": null,
+  "partition": "eval_private_holdout",
+  "variants": [
+    "infija",
+    "arbol",
+    "exp04_type_inferred",
+    "exp05_tokenizer_aware_ops",
+    "exp07_fixed_arity_prefix",
+    "rust",
+    "python"
+  ],
+  "models": [
+    {
+      "registry_key": "openai:gpt-4o",
+      "provider": "openai",
+      "model_id": "gpt-4o",
+      "requires_paid_approval": true,
+      "sdk_integration_status": "unfinished_sdk_stub_phase2"
+    },
+    {
+      "registry_key": "google:gemini-2.5-pro",
+      "provider": "google",
+      "model_id": "gemini-2.5-pro",
+      "requires_paid_approval": true,
+      "sdk_integration_status": "unfinished_sdk_stub_phase2"
+    },
+    {
+      "registry_key": "anthropic:claude-sonnet",
+      "provider": "anthropic",
+      "model_id": "claude-sonnet",
+      "requires_paid_approval": true,
+      "sdk_integration_status": "unfinished_sdk_stub_phase2"
+    },
+    {
+      "registry_key": "local:qwen2.5-coder",
+      "provider": "local_openai_compat",
+      "model_id": "qwen2.5-coder:7b",
+      "requires_paid_approval": false,
+      "sdk_integration_status": "implemented_local_http"
+    }
+  ],
+  "context_modes": [
+    "cold_context",
+    "repeated_context"
+  ],
+  "familiarity_condition": "C1_fewshot_calibrated",
+  "replicas": 5,
+  "max_attempts": 3,
+  "temperature": 0.0,
+  "top_p": 1.0,
+  "max_output_tokens": 1024,
+  "random_seed": 20260101,
+  "timeout_seconds": 60,
+  "require_os_container_sandbox": true,
+  "paid_api_calls_executed": false,
+  "notes": "UNEXECUTED Phase 2 experiment plan. Requires: (1) Codex verified `axl check`/`axl run` runtime for all target surfaces, (2) external private holdout bundle outside this public repo, (3) Linux container/bwrap sandbox for untrusted live LLM code, and (4) explicit human approval and SDK binding for remote GPT/Gemini/Claude adapters."
+}

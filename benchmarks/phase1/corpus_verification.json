@@ -1,0 +1,401 @@
+{
+  "schema": 1,
+  "mode": "cross_language_reference_parity",
+  "task_count": 54,
+  "python": {
+    "passed": 260,
+    "total": 260
+  },
+  "rust": {
+    "compiled": true,
+    "exit_code": 0,
+    "passed": 260,
+    "total": 260,
+    "stderr": "\nthread 'main' (45948) panicked at C:\\Users\\harol\\AppData\\Local\\Temp\\axl_p1_rust_fhn7960n\\verify_all.rs:175:62:\nattempt to divide by zero\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\nthread 'main' (45948) panicked at C:\\Users\\harol\\AppData\\Local\\Temp\\axl_p1_rust_fhn7960n\\verify_all.rs:175:62:\nattempt to divide with overflow\n\nthread 'main' (45948) panicked at C:\\Users\\harol\\AppData\\Local\\Temp\\axl_p1_rust_fhn7960n\\verify_all.rs:183:34:\nb_pos\n\nthread 'main' (45948) panicked at C:\\Users\\harol\\AppData\\Local\\Temp\\axl_p1_rust_fhn7960n\\verify_all.rs:183:34:\nb_pos\n"
+  },
+  "axl_v0_1_evaluator": {
+    "passed": 214,
+    "total": 214
+  },
+  "corpus_sha256": "1adaec1f3fe3193c6e0b30a0a6f47e22f58460b570768e084f42070318102da9",
+  "tasks": [
+    {
+      "id": "arith_precedence_linear",
+      "category": "arithmetic",
+      "status": "executable_v0_1",
+      "python_vectors": "6/6",
+      "axl_eval_vectors": "6/6"
+    },
+    {
+      "id": "arith_quadratic_eval",
+      "category": "arithmetic",
+      "status": "executable_v0_1",
+      "python_vectors": "5/5",
+      "axl_eval_vectors": "5/5"
+    },
+    {
+      "id": "arith_manhattan_dist",
+      "category": "arithmetic",
+      "status": "executable_v0_1",
+      "python_vectors": "5/5",
+      "axl_eval_vectors": "5/5"
+    },
+    {
+      "id": "arith_midpoint_trunc",
+      "category": "arithmetic",
+      "status": "executable_v0_1",
+      "python_vectors": "7/7",
+      "axl_eval_vectors": "7/7"
+    },
+    {
+      "id": "arith_celsius_to_f",
+      "category": "arithmetic",
+      "status": "executable_v0_1",
+      "python_vectors": "6/6",
+      "axl_eval_vectors": "6/6"
+    },
+    {
+      "id": "arith_weighted_let",
+      "category": "arithmetic",
+      "status": "executable_v0_1",
+      "python_vectors": "5/5",
+      "axl_eval_vectors": "5/5"
+    },
+    {
+      "id": "bool_xor",
+      "category": "boolean_logic",
+      "status": "executable_v0_1",
+      "python_vectors": "4/4",
+      "axl_eval_vectors": "4/4"
+    },
+    {
+      "id": "bool_majority3",
+      "category": "boolean_logic",
+      "status": "executable_v0_1",
+      "python_vectors": "5/5",
+      "axl_eval_vectors": "5/5"
+    },
+    {
+      "id": "bool_in_closed_range",
+      "category": "boolean_logic",
+      "status": "executable_v0_1",
+      "python_vectors": "5/5",
+      "axl_eval_vectors": "5/5"
+    },
+    {
+      "id": "bool_leap_year",
+      "category": "boolean_logic",
+      "status": "executable_v0_1",
+      "python_vectors": "5/5",
+      "axl_eval_vectors": "5/5"
+    },
+    {
+      "id": "bool_strict_monotonic",
+      "category": "boolean_logic",
+      "status": "executable_v0_1",
+      "python_vectors": "5/5",
+      "axl_eval_vectors": "5/5"
+    },
+    {
+      "id": "cond_clamp",
+      "category": "conditionals",
+      "status": "executable_v0_1",
+      "python_vectors": "5/5",
+      "axl_eval_vectors": "5/5"
+    },
+    {
+      "id": "cond_signum",
+      "category": "conditionals",
+      "status": "executable_v0_1",
+      "python_vectors": "5/5",
+      "axl_eval_vectors": "5/5"
+    },
+    {
+      "id": "cond_median3",
+      "category": "conditionals",
+      "status": "executable_v0_1",
+      "python_vectors": "5/5",
+      "axl_eval_vectors": "5/5"
+    },
+    {
+      "id": "cond_grade_band",
+      "category": "conditionals",
+      "status": "executable_v0_1",
+      "python_vectors": "6/6",
+      "axl_eval_vectors": "6/6"
+    },
+    {
+      "id": "cond_triangle_kind",
+      "category": "conditionals",
+      "status": "executable_v0_1",
+      "python_vectors": "5/5",
+      "axl_eval_vectors": "5/5"
+    },
+    {
+      "id": "fn_abs_diff",
+      "category": "functions",
+      "status": "executable_v0_1",
+      "python_vectors": "4/4",
+      "axl_eval_vectors": "4/4"
+    },
+    {
+      "id": "fn_max3_composed",
+      "category": "functions",
+      "status": "executable_v0_1",
+      "python_vectors": "4/4",
+      "axl_eval_vectors": "4/4"
+    },
+    {
+      "id": "fn_compose_affine",
+      "category": "functions",
+      "status": "executable_v0_1",
+      "python_vectors": "4/4",
+      "axl_eval_vectors": "4/4"
+    },
+    {
+      "id": "fn_multi_print_trace",
+      "category": "functions",
+      "status": "executable_v0_1",
+      "python_vectors": "4/4",
+      "axl_eval_vectors": "4/4"
+    },
+    {
+      "id": "fn_rect_metrics",
+      "category": "functions",
+      "status": "executable_v0_1",
+      "python_vectors": "4/4",
+      "axl_eval_vectors": "4/4"
+    },
+    {
+      "id": "rec_factorial",
+      "category": "recursion",
+      "status": "executable_v0_1",
+      "python_vectors": "5/5",
+      "axl_eval_vectors": "5/5"
+    },
+    {
+      "id": "rec_fibonacci",
+      "category": "recursion",
+      "status": "executable_v0_1",
+      "python_vectors": "5/5",
+      "axl_eval_vectors": "5/5"
+    },
+    {
+      "id": "rec_sum_range",
+      "category": "recursion",
+      "status": "executable_v0_1",
+      "python_vectors": "5/5",
+      "axl_eval_vectors": "5/5"
+    },
+    {
+      "id": "rec_digit_sum",
+      "category": "recursion",
+      "status": "executable_v0_1",
+      "python_vectors": "5/5",
+      "axl_eval_vectors": "5/5"
+    },
+    {
+      "id": "rec_count_digits",
+      "category": "recursion",
+      "status": "executable_v0_1",
+      "python_vectors": "5/5",
+      "axl_eval_vectors": "5/5"
+    },
+    {
+      "id": "rec_mutual_even_odd",
+      "category": "recursion",
+      "status": "executable_v0_1",
+      "python_vectors": "5/5",
+      "axl_eval_vectors": "5/5"
+    },
+    {
+      "id": "str_exact_match_utf8",
+      "category": "string_processing",
+      "status": "executable_v0_1",
+      "python_vectors": "5/5",
+      "axl_eval_vectors": "5/5"
+    },
+    {
+      "id": "str_http_status_label",
+      "category": "string_processing",
+      "status": "executable_v0_1",
+      "python_vectors": "5/5",
+      "axl_eval_vectors": "5/5"
+    },
+    {
+      "id": "str_concat_join",
+      "category": "string_processing",
+      "status": "exploratory_future",
+      "python_vectors": "4/4",
+      "axl_eval_vectors": "exploratory_not_in_v0_1"
+    },
+    {
+      "id": "str_length_classify",
+      "category": "string_processing",
+      "status": "exploratory_future",
+      "python_vectors": "5/5",
+      "axl_eval_vectors": "exploratory_not_in_v0_1"
+    },
+    {
+      "id": "str_normalize_trim_lower",
+      "category": "string_processing",
+      "status": "exploratory_future",
+      "python_vectors": "4/4",
+      "axl_eval_vectors": "exploratory_not_in_v0_1"
+    },
+    {
+      "id": "algo_gcd_euclid",
+      "category": "algorithmic_composition",
+      "status": "executable_v0_1",
+      "python_vectors": "5/5",
+      "axl_eval_vectors": "5/5"
+    },
+    {
+      "id": "algo_lcm_via_gcd",
+      "category": "algorithmic_composition",
+      "status": "executable_v0_1",
+      "python_vectors": "5/5",
+      "axl_eval_vectors": "5/5"
+    },
+    {
+      "id": "algo_fast_pow",
+      "category": "algorithmic_composition",
+      "status": "executable_v0_1",
+      "python_vectors": "5/5",
+      "axl_eval_vectors": "5/5"
+    },
+    {
+      "id": "algo_collatz_steps",
+      "category": "algorithmic_composition",
+      "status": "executable_v0_1",
+      "python_vectors": "5/5",
+      "axl_eval_vectors": "5/5"
+    },
+    {
+      "id": "algo_is_prime",
+      "category": "algorithmic_composition",
+      "status": "executable_v0_1",
+      "python_vectors": "6/6",
+      "axl_eval_vectors": "6/6"
+    },
+    {
+      "id": "algo_int_sqrt",
+      "category": "algorithmic_composition",
+      "status": "executable_v0_1",
+      "python_vectors": "6/6",
+      "axl_eval_vectors": "6/6"
+    },
+    {
+      "id": "err_short_circuit_div0",
+      "category": "error_handling",
+      "status": "executable_v0_1",
+      "python_vectors": "6/6",
+      "axl_eval_vectors": "6/6"
+    },
+    {
+      "id": "err_safe_div_sentinel",
+      "category": "error_handling",
+      "status": "executable_v0_1",
+      "python_vectors": "6/6",
+      "axl_eval_vectors": "6/6"
+    },
+    {
+      "id": "err_partial_output_before_trap",
+      "category": "error_handling",
+      "status": "executable_v0_1",
+      "python_vectors": "5/5",
+      "axl_eval_vectors": "5/5"
+    },
+    {
+      "id": "err_result_chain",
+      "category": "error_handling",
+      "status": "exploratory_future",
+      "python_vectors": "5/5",
+      "axl_eval_vectors": "exploratory_not_in_v0_1"
+    },
+    {
+      "id": "err_assert_precondition",
+      "category": "error_handling",
+      "status": "exploratory_future",
+      "python_vectors": "5/5",
+      "axl_eval_vectors": "exploratory_not_in_v0_1"
+    },
+    {
+      "id": "coll_map_filter_squares",
+      "category": "collections_and_transformations",
+      "status": "exploratory_future",
+      "python_vectors": "4/4",
+      "axl_eval_vectors": "exploratory_not_in_v0_1"
+    },
+    {
+      "id": "coll_filter_reduce_sum",
+      "category": "collections_and_transformations",
+      "status": "exploratory_future",
+      "python_vectors": "4/4",
+      "axl_eval_vectors": "exploratory_not_in_v0_1"
+    },
+    {
+      "id": "coll_sort_topk",
+      "category": "collections_and_transformations",
+      "status": "exploratory_future",
+      "python_vectors": "4/4",
+      "axl_eval_vectors": "exploratory_not_in_v0_1"
+    },
+    {
+      "id": "coll_group_aggregate",
+      "category": "collections_and_transformations",
+      "status": "exploratory_future",
+      "python_vectors": "3/3",
+      "axl_eval_vectors": "exploratory_not_in_v0_1"
+    },
+    {
+      "id": "coll_zip_dot_product",
+      "category": "collections_and_transformations",
+      "status": "exploratory_future",
+      "python_vectors": "4/4",
+      "axl_eval_vectors": "exploratory_not_in_v0_1"
+    },
+    {
+      "id": "coll_find_match_tier",
+      "category": "collections_and_transformations",
+      "status": "exploratory_future",
+      "python_vectors": "4/4",
+      "axl_eval_vectors": "exploratory_not_in_v0_1"
+    },
+    {
+      "id": "mod_precedence_subexpr",
+      "category": "semantic_modifications",
+      "status": "executable_v0_1",
+      "python_vectors": "4/4",
+      "axl_eval_vectors": "4/4"
+    },
+    {
+      "id": "mod_add_guard_branch",
+      "category": "semantic_modifications",
+      "status": "executable_v0_1",
+      "python_vectors": "5/5",
+      "axl_eval_vectors": "5/5"
+    },
+    {
+      "id": "mod_recursion_sum_squares",
+      "category": "semantic_modifications",
+      "status": "executable_v0_1",
+      "python_vectors": "4/4",
+      "axl_eval_vectors": "4/4"
+    },
+    {
+      "id": "mod_signature_add_param",
+      "category": "semantic_modifications",
+      "status": "executable_v0_1",
+      "python_vectors": "4/4",
+      "axl_eval_vectors": "4/4"
+    },
+    {
+      "id": "mod_swap_helper_body_only",
+      "category": "semantic_modifications",
+      "status": "executable_v0_1",
+      "python_vectors": "4/4",
+      "axl_eval_vectors": "4/4"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "axl-phase-1-benchmark-tools",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "dependencies": {
+    "js-tiktoken": "1.0.21",
+    "@anthropic-ai/tokenizer": "0.0.4"
+  }
+}
