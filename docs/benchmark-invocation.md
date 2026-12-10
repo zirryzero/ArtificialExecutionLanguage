@@ -1,10 +1,10 @@
-# Benchmark contract · infija@1, exp04@1, exp05@1 · wire schema 1
+# Benchmark contract · infija@1, exp04@1, exp05@1, exp07@1, arbol@1 · wire schema 1
 
-Build with `cargo build --locked --release --bin axl`. Set `AXL_BIN` to the absolute executable path. Programs are UTF-8 bytes, with LF or CRLF. Discover supported surfaces from `axl --version` (currently `axl 0.1.0 infija@1 exp04@1 exp05@1 core@1`). Select `--surface infija@1`, `--surface exp04@1`, or `--surface exp05@1` to pin a revision. The aliases `infija`, `exp04`, and `exp05` currently select revision 1. Unimplemented surfaces (e.g. `exp07@1`, `arbol@1`) return exit `4` with `F_SURFACE`.
+Build with `cargo build --locked --release --bin axl`. Set `AXL_BIN` to the absolute executable path. Programs are UTF-8 bytes, with LF or CRLF. Discover supported surfaces from `axl --version` (currently `axl 0.1.0 infija@1 exp04@1 exp05@1 exp07@1 arbol@1 core@1`). Select `--surface infija@1`, `--surface exp04@1`, `--surface exp05@1`, `--surface exp07@1`, or `--surface arbol@1` to pin a revision. The aliases `infija`, `exp04`, `exp05`, `exp07`, and `arbol` currently select revision 1. Unimplemented surfaces (e.g. `prefija@1`, `posfija@1`, `filas@1`) return exit `4` with `F_SURFACE`.
 
 | Command | Successful stdout | Failure |
 |---|---|---|
-| `axl check [--surface infija@1\|exp04@1\|exp05@1] file.axl` | Empty | One JSON diagnostic on stderr |
+| `axl check [--surface infija@1\|exp04@1\|exp05@1\|exp07@1\|arbol@1] file.axl` | Empty | One JSON diagnostic on stderr |
 | `axl ir [--surface ...] file.axl` | Canonical semantic IR JSON and LF | One JSON diagnostic on stderr |
 | `axl run [--surface ...] file.axl` | Exact AXL output bytes | Prior output on stdout, diagnostic on stderr |
 | `axl invoke [--surface ...] --function NAME --args-json JSON file.axl` | One JSON observation and LF | Once invoked, observation on stdout and diagnostic on stderr. Argument decoding, file or compilation failures produce only stderr. |

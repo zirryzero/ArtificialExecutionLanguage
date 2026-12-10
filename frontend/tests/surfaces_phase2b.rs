@@ -19,8 +19,18 @@ fn surface_registry_exposes_only_approved_revisions() {
     assert_eq!(surface("exp04@1").unwrap().version(), "exp04@1");
     assert_eq!(surface("exp05").unwrap().version(), "exp05@1");
     assert_eq!(surface("exp05@1").unwrap().version(), "exp05@1");
+    assert_eq!(surface("exp07").unwrap().version(), "exp07@1");
+    assert_eq!(surface("exp07@1").unwrap().version(), "exp07@1");
+    assert_eq!(surface("arbol").unwrap().version(), "arbol@1");
+    assert_eq!(surface("arbol@1").unwrap().version(), "arbol@1");
     for unsup in [
-        "exp07", "exp07@1", "arbol", "arbol@1", "infija@2", "exp04@2",
+        "prefija",
+        "prefija@1",
+        "posfija",
+        "filas",
+        "exp08@1",
+        "infija@2",
+        "exp04@2",
     ] {
         let e = surface(unsup).err().expect("should fail");
         assert_eq!((e.phase, e.code), ("config", "F_SURFACE"), "{unsup}");

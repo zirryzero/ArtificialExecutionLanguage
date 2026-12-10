@@ -10,10 +10,14 @@ use serde_json::{Value, json};
 pub const SURFACE_VERSION: &str = "infija@1";
 pub const EXP04_SURFACE_VERSION: &str = "exp04@1";
 pub const EXP05_SURFACE_VERSION: &str = "exp05@1";
+pub const EXP07_SURFACE_VERSION: &str = "exp07@1";
+pub const ARBOL_SURFACE_VERSION: &str = "arbol@1";
 pub const SUPPORTED_SURFACES: &[&str] = &[
     SURFACE_VERSION,
     EXP04_SURFACE_VERSION,
     EXP05_SURFACE_VERSION,
+    EXP07_SURFACE_VERSION,
+    ARBOL_SURFACE_VERSION,
 ];
 pub const MAX_DEPTH: usize = 48;
 
@@ -22,6 +26,8 @@ pub(crate) enum Syntax {
     Infix,
     Exp04,
     Exp05,
+    Exp07,
+    Arbol,
 }
 #[derive(Clone, Copy, Debug)]
 pub struct Limits {
@@ -184,11 +190,33 @@ impl Frontend for Exp05 {
     }
 }
 
+pub struct Exp07;
+impl Frontend for Exp07 {
+    fn version(&self) -> &'static str {
+        EXP07_SURFACE_VERSION
+    }
+    fn compile(&self, source: &[u8], label: &str, limits: Limits) -> Result<VerifiedModule> {
+        compile_with_syntax(source, label, limits, Syntax::Exp07)
+    }
+}
+
+pub struct Arbol;
+impl Frontend for Arbol {
+    fn version(&self) -> &'static str {
+        ARBOL_SURFACE_VERSION
+    }
+    fn compile(&self, source: &[u8], label: &str, limits: Limits) -> Result<VerifiedModule> {
+        compile_with_syntax(source, label, limits, Syntax::Arbol)
+    }
+}
+
 pub fn surface(name: &str) -> Result<&'static dyn Frontend> {
     match name {
         "infija" | SURFACE_VERSION => Ok(&Infix),
         "exp04" | EXP04_SURFACE_VERSION => Ok(&Exp04),
         "exp05" | EXP05_SURFACE_VERSION => Ok(&Exp05),
+        "exp07" | EXP07_SURFACE_VERSION => Ok(&Exp07),
+        "arbol" | ARBOL_SURFACE_VERSION => Ok(&Arbol),
         _ => Err(Error::new(
             "config",
             "F_SURFACE",

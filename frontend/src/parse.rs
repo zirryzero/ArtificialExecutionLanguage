@@ -1,6 +1,7 @@
 use super::lex::{Kind, Token};
 use super::{Error, Limits, Result, Span, Syntax};
 use axl::{Binary, Type, Unary, Value};
+use std::collections::{BTreeMap, BTreeSet};
 
 pub(super) struct Decl<'a> {
     pub name: &'a str,
@@ -90,6 +91,9 @@ pub(super) fn parse<'a>(
     limits: Limits,
     mode: Syntax,
 ) -> Result<Vec<Item<'a>>> {
+    if mode == Syntax::Exp07 {
+        return parse_exp07(text, tokens, limits);
+    }
     let mut items = vec![];
     let mut nodes = 0;
     let mut implicit = false;
@@ -118,7 +122,8 @@ pub(super) fn parse<'a>(
         };
         let has_header = match mode {
             Syntax::Infix => line.iter().any(|t| matches!(t.text(text), ":" | "=")),
-            Syntax::Exp04 | Syntax::Exp05 => is_fn_header(line, text),
+            Syntax::Exp04 | Syntax::Exp05 | Syntax::Arbol => is_fn_header(line, text),
+            Syntax::Exp07 => unreachable!(),
         };
         let header = if has_header {
             Some(p.signature()?)
@@ -128,6 +133,92 @@ pub(super) fn parse<'a>(
         };
         let body = p.body_expr(1)?;
         if p.index != line.len() {
+            return Err(syntax(
+                "P_TRAILING",
+                p.span(),
+                "Unexpected token after body",
+            ));
+        }
+        items.push(Item { header, body });
+    }
+    Ok(items)
+}
+
+/// Two-pass parser for `exp07@1` (fixed-arity prefix):
+/// Pass 1 collects all function declarations and parameter arities (supporting forward references
+/// and mutual recursion). Pass 2 segments each body deterministically using the discovered arities.
+fn parse_exp07<'a>(text: &'a str, tokens: &[Token], limits: Limits) -> Result<Vec<Item<'a>>> {
+    let mut nodes = 0usize;
+    let mut implicit = false;
+    let mut arities: BTreeMap<&'a str, usize> = BTreeMap::new();
+    let mut staged: Vec<(Option<Decl<'a>>, &[Token])> = Vec::new();
+
+    for line in tokens
+        .split(|t| t.kind == Kind::Line)
+        .filter(|l| !l.is_empty())
+    {
+        let at = line[0].span;
+        if implicit {
+            return Err(syntax(
+                "P_ENTRY_ORDER",
+                at,
+                "Implicit entry must be the final expression",
+            ));
+        }
+        if staged.len() >= limits.functions {
+            return Err(syntax("F_FUNCTIONS", at, "Function limit exceeded"));
+        }
+        if is_fn_header(line, text) {
+            let mut p = Parser {
+                text,
+                tokens: line,
+                index: 0,
+                nodes: &mut nodes,
+                limits,
+                syntax: Syntax::Exp07,
+            };
+            let decl = p.signature()?;
+            if arities.insert(decl.name, decl.params.len()).is_some() {
+                return Err(Error::new(
+                    "resolve",
+                    "N_DUP_FUNCTION",
+                    Some(decl.span),
+                    "Function defined twice (including implicit entry)",
+                ));
+            }
+            staged.push((Some(decl), &line[p.index..]));
+        } else {
+            implicit = true;
+            staged.push((None, line));
+        }
+    }
+
+    let mut items = Vec::with_capacity(staged.len());
+    for (header, body_tokens) in staged {
+        if body_tokens.is_empty() {
+            let end = header.as_ref().map_or(0, |d| d.span.end);
+            return Err(syntax(
+                "P_EOF",
+                Span { start: end, end },
+                "Expression or delimiter required",
+            ));
+        }
+        let mut locals: BTreeSet<&'a str> = BTreeSet::new();
+        if let Some(d) = &header {
+            for &(pname, _, _) in &d.params {
+                locals.insert(pname);
+            }
+        }
+        let mut p = Parser {
+            text,
+            tokens: body_tokens,
+            index: 0,
+            nodes: &mut nodes,
+            limits,
+            syntax: Syntax::Exp07,
+        };
+        let body = p.prefix_expr(1, &arities, &mut locals)?;
+        if p.index != body_tokens.len() {
             return Err(syntax(
                 "P_TRAILING",
                 p.span(),
@@ -268,7 +359,222 @@ impl<'a> Parser<'a, '_> {
         match self.syntax {
             Syntax::Infix | Syntax::Exp04 => self.expr(0, depth),
             Syntax::Exp05 => self.exp05_expr(depth),
+            Syntax::Arbol => self.tree_expr(depth),
+            Syntax::Exp07 => unreachable!(),
         }
+    }
+    fn parse_negative_int(&mut self, mut span: Span) -> Result<(Value, Span)> {
+        let n = self.bump()?;
+        span.end = n.span.end;
+        let magnitude = n
+            .text(self.text)
+            .parse::<u64>()
+            .ok()
+            .filter(|v| *v <= 1 << 63)
+            .ok_or_else(|| range_error(span))?;
+        let val = Value::Int(if magnitude == 1 << 63 {
+            i64::MIN
+        } else {
+            -(magnitude as i64)
+        });
+        Ok((val, span))
+    }
+    fn has_contiguous_number(&self, minus_span: Span) -> bool {
+        self.tokens
+            .get(self.index)
+            .is_some_and(|t| t.kind == Kind::Number && minus_span.end == t.span.start)
+    }
+    fn prefix_expr(
+        &mut self,
+        depth: usize,
+        arities: &BTreeMap<&'a str, usize>,
+        locals: &mut BTreeSet<&'a str>,
+    ) -> Result<Expr<'a>> {
+        if depth > self.limits.depth {
+            return Err(syntax(
+                "F_DEPTH",
+                self.span(),
+                "Parser nesting limit exceeded",
+            ));
+        }
+        let token = self.bump()?;
+        let word = token.text(self.text);
+        let mut span = token.span;
+
+        // Signed negative integer literal written contiguously (`-42`, `-9223372036854775808`).
+        // Separated `- a b` is binary subtraction.
+        if word == "-" && self.has_contiguous_number(span) {
+            let (val, lit_span) = self.parse_negative_int(span)?;
+            return self.node(Form::Value(val), vec![], lit_span);
+        }
+
+        if let Some((_, bin_op)) = operator(word) {
+            let lhs = self.prefix_expr(depth + 1, arities, locals)?;
+            let rhs = self.prefix_expr(depth + 1, arities, locals)?;
+            span.end = rhs.span.end;
+            return self.node(Form::Binary(bin_op), vec![lhs, rhs], span);
+        }
+
+        match word {
+            "true" | "false" => self.node(Form::Value(Value::Bool(word == "true")), vec![], span),
+            "unit" => self.node(Form::Value(Value::Unit), vec![], span),
+            _ if token.kind == Kind::Number => {
+                let v = Value::Int(word.parse().map_err(|_| range_error(span))?);
+                self.node(Form::Value(v), vec![], span)
+            }
+            _ if token.kind == Kind::String => {
+                let s = serde_json::from_str::<String>(word)
+                    .map_err(|_| syntax("L_STRING", span, "Invalid literal"))?;
+                self.node(Form::Value(Value::Str(s.into())), vec![], span)
+            }
+            "neg" => {
+                let x = self.prefix_expr(depth + 1, arities, locals)?;
+                span.end = x.span.end;
+                self.node(Form::Unary(Unary::Neg), vec![x], span)
+            }
+            "not" => {
+                let x = self.prefix_expr(depth + 1, arities, locals)?;
+                span.end = x.span.end;
+                self.node(Form::Unary(Unary::Not), vec![x], span)
+            }
+            "print" => {
+                let x = self.prefix_expr(depth + 1, arities, locals)?;
+                span.end = x.span.end;
+                self.node(Form::Print, vec![x], span)
+            }
+            "seq" => {
+                let a = self.prefix_expr(depth + 1, arities, locals)?;
+                let b = self.prefix_expr(depth + 1, arities, locals)?;
+                span.end = b.span.end;
+                self.node(Form::Seq, vec![a, b], span)
+            }
+            "if" => {
+                let c = self.prefix_expr(depth + 1, arities, locals)?;
+                let a = self.prefix_expr(depth + 1, arities, locals)?;
+                let b = self.prefix_expr(depth + 1, arities, locals)?;
+                span.end = b.span.end;
+                self.node(Form::If, vec![c, a, b], span)
+            }
+            "let" => {
+                self.need(":")?;
+                let (bname, bspan) = self.name()?;
+                let init = self.prefix_expr(depth + 1, arities, locals)?;
+                let inserted = locals.insert(bname);
+                let body = self.prefix_expr(depth + 1, arities, locals)?;
+                if inserted {
+                    locals.remove(bname);
+                }
+                span.end = body.span.end;
+                self.node(Form::Let(bname, bspan), vec![init, body], span)
+            }
+            _ if token.kind == Kind::Word => {
+                if reserved(word) {
+                    return Err(syntax("P_EXPR", span, "Reserved word in expression"));
+                }
+                if !locals.contains(word)
+                    && let Some(&arity) = arities.get(word)
+                {
+                    let mut args = Vec::with_capacity(arity);
+                    for _ in 0..arity {
+                        args.push(self.prefix_expr(depth + 1, arities, locals)?);
+                    }
+                    if let Some(last) = args.last() {
+                        span.end = last.span.end;
+                    }
+                    return self.node(Form::Call(word), args, span);
+                }
+                self.node(Form::Ref(word), vec![], span)
+            }
+            _ => Err(syntax("P_EXPR", span, "Expression required")),
+        }
+    }
+    fn tree_expr(&mut self, depth: usize) -> Result<Expr<'a>> {
+        if depth > self.limits.depth {
+            return Err(syntax(
+                "F_DEPTH",
+                self.span(),
+                "Parser nesting limit exceeded",
+            ));
+        }
+        let token = self.bump()?;
+        let word = token.text(self.text);
+        let mut span = token.span;
+
+        if word == "(" {
+            let op_tok = self.bump()?;
+            let op_word = op_tok.text(self.text);
+            let (form, arity) = if let Some((_, bin_op)) = operator(op_word) {
+                (Form::Binary(bin_op), Some(2))
+            } else {
+                match op_word {
+                    "neg" => (Form::Unary(Unary::Neg), Some(1)),
+                    "not" => (Form::Unary(Unary::Not), Some(1)),
+                    "print" => (Form::Print, Some(1)),
+                    "seq" => (Form::Seq, Some(2)),
+                    "if" => (Form::If, Some(3)),
+                    "let" => {
+                        self.need(":")?;
+                        let (bname, bspan) = self.name()?;
+                        (Form::Let(bname, bspan), Some(2))
+                    }
+                    "@" => {
+                        let (fname, _) = self.name()?;
+                        (Form::Call(fname), None)
+                    }
+                    _ => return Err(syntax("P_EXPR", op_tok.span, "Tree operator required")),
+                }
+            };
+            let mut args = Vec::new();
+            while let Some(next) = self.peek() {
+                if next == ")" {
+                    break;
+                }
+                if args.len() >= arity.unwrap_or(self.limits.parameters) {
+                    return Err(syntax(
+                        if arity.is_some() {
+                            "P_ARITY"
+                        } else {
+                            "F_PARAMETERS"
+                        },
+                        self.span(),
+                        "Too many operands",
+                    ));
+                }
+                args.push(self.tree_expr(depth + 1)?);
+            }
+            self.need(")")?;
+            span.end = self.tokens[self.index - 1].span.end;
+            if arity.is_some_and(|n| n != args.len()) {
+                return Err(syntax("P_ARITY", span, "Wrong builtin arity"));
+            }
+            return self.node(form, args, span);
+        }
+
+        if word == "-" && self.has_contiguous_number(span) {
+            let (val, lit_span) = self.parse_negative_int(span)?;
+            return self.node(Form::Value(val), vec![], lit_span);
+        }
+
+        let value = match word {
+            "true" | "false" => Value::Bool(word == "true"),
+            "unit" => Value::Unit,
+            _ if token.kind == Kind::Number => {
+                Value::Int(word.parse().map_err(|_| range_error(span))?)
+            }
+            _ if token.kind == Kind::String => Value::Str(
+                serde_json::from_str::<String>(word)
+                    .map_err(|_| syntax("L_STRING", span, "Invalid literal"))?
+                    .into(),
+            ),
+            _ if token.kind == Kind::Word => {
+                if reserved(word) {
+                    return Err(syntax("P_EXPR", span, "Reserved word in expression"));
+                }
+                return self.node(Form::Ref(word), vec![], span);
+            }
+            _ => return Err(syntax("P_EXPR", span, "Expression required")),
+        };
+        self.node(Form::Value(value), vec![], span)
     }
     fn exp05_expr(&mut self, depth: usize) -> Result<Expr<'a>> {
         if depth > self.limits.depth {
@@ -363,19 +669,9 @@ impl<'a> Parser<'a, '_> {
                 .get(self.index)
                 .is_some_and(|t| t.kind == Kind::Number) =>
             {
-                let n = self.bump()?;
-                span.end = n.span.end;
-                let magnitude = n
-                    .text(self.text)
-                    .parse::<u64>()
-                    .ok()
-                    .filter(|v| *v <= 1 << 63)
-                    .ok_or_else(|| range_error(span))?;
-                Value::Int(if magnitude == 1 << 63 {
-                    i64::MIN
-                } else {
-                    -(magnitude as i64)
-                })
+                let (val, lit_span) = self.parse_negative_int(span)?;
+                span = lit_span;
+                val
             }
             "-" | "!" => {
                 let x = self.expr(7, depth + 1)?;

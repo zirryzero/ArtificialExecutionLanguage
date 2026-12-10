@@ -102,6 +102,7 @@ pub(super) fn lex(s: &str, limits: Limits, syntax: Syntax) -> Result<Vec<Token>>
             }
             b'(' | b')' | b':' | b',' | b'+' | b'-' | b'*' | b'/' | b'%' => Kind::Symbol,
             b'?' | b';' if syntax == Syntax::Exp05 => Kind::Symbol,
+            b'@' if syntax == Syntax::Arbol => Kind::Symbol,
             _ => {
                 return Err(err(
                     "L_TOKEN",

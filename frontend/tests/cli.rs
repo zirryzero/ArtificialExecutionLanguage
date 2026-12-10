@@ -39,6 +39,8 @@ fn gemini_reference_programs_check_and_invoke() {
         ("infija@1", "source"),
         ("exp04@1", "exp04"),
         ("exp05@1", "exp05"),
+        ("exp07@1", "exp07"),
+        ("arbol@1", "arbol"),
     ];
     for line in include_str!("gemini.jsonl").lines() {
         let row = json(line.as_bytes());
@@ -111,14 +113,18 @@ fn gemini_reference_programs_check_and_invoke() {
 fn all_phase_zero_examples_execute_byte_exactly() {
     let corpus = json(include_bytes!("../../benchmarks/corpus.json"));
     for item in corpus["cases"].as_array().unwrap() {
-        let f = Source::new(item["source"]["infija"].as_str().unwrap().as_bytes());
-        let out = f.cmd(&["run"]);
-        assert!(out.status.success());
-        assert!(out.stderr.is_empty());
-        assert_eq!(
-            out.stdout,
-            item["expected_stdout"].as_str().unwrap().as_bytes()
-        );
+        let f_inf = Source::new(item["source"]["infija"].as_str().unwrap().as_bytes());
+        let f_arb = Source::new(item["source"]["arbol"].as_str().unwrap().as_bytes());
+        let expected = item["expected_stdout"].as_str().unwrap().as_bytes();
+        let out_inf = f_inf.cmd(&["run", "--surface", "infija@1"]);
+        assert!(out_inf.status.success() && out_inf.stderr.is_empty());
+        assert_eq!(out_inf.stdout, expected);
+        let out_arb = f_arb.cmd(&["run", "--surface", "arbol@1"]);
+        assert!(out_arb.status.success() && out_arb.stderr.is_empty());
+        assert_eq!(out_arb.stdout, expected);
+        let ir_inf = f_inf.cmd(&["ir", "--surface", "infija@1"]);
+        let ir_arb = f_arb.cmd(&["ir", "--surface", "arbol@1"]);
+        assert_eq!(ir_inf.stdout, ir_arb.stdout);
     }
 }
 #[test]
@@ -150,11 +156,12 @@ fn command_contract_and_bounded_diagnostics() {
     let missing = f.cmd(&["invoke", "--function", "unknown", "--args-json", "[]"]);
     assert_eq!(missing.status.code(), Some(4));
     assert_eq!(json(&missing.stderr)["code"], "H_FUNCTION");
-    let unsupported = f.cmd(&["check", "--surface", "arbol"]);
+    let unsupported = f.cmd(&["check", "--surface", "filas"]);
+    assert_eq!(unsupported.status.code(), Some(4));
     assert_eq!(json(&unsupported.stderr)["code"], "F_SURFACE");
-    let unsupported_exp07 = f.cmd(&["check", "--surface", "exp07@1"]);
-    assert_eq!(unsupported_exp07.status.code(), Some(4));
-    assert_eq!(json(&unsupported_exp07.stderr)["code"], "F_SURFACE");
+    let unsupported_pref = f.cmd(&["check", "--surface", "prefija@1"]);
+    assert_eq!(unsupported_pref.status.code(), Some(4));
+    assert_eq!(json(&unsupported_pref.stderr)["code"], "F_SURFACE");
     let bad = f.cmd(&[
         "check",
         "--max-source-bytes",
@@ -171,9 +178,10 @@ fn command_contract_and_bounded_diagnostics() {
         .output()
         .unwrap();
     let ver_str = String::from_utf8(version.stdout).unwrap();
-    assert!(ver_str.contains("infija@1"));
-    assert!(ver_str.contains("exp04@1"));
-    assert!(ver_str.contains("exp05@1"));
-    assert!(ver_str.contains("core@1"));
+    for tok in [
+        "infija@1", "exp04@1", "exp05@1", "exp07@1", "arbol@1", "core@1",
+    ] {
+        assert!(ver_str.contains(tok), "missing {tok} in `{ver_str}`");
+    }
     assert!(Path::new(env!("CARGO_BIN_EXE_axl")).exists());
 }
