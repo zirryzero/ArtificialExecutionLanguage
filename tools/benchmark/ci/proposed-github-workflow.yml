@@ -1,0 +1,53 @@
+# Proposed GitHub Actions workflow for AXL benchmark tooling (P1 #12).
+# Placed under tools/benchmark/ci/ to respect Phase 1 ownership boundaries;
+# promote to .github/workflows/benchmark-tooling.yml upon Lead Architect approval.
+
+name: AXL Benchmark Tooling CI
+
+on:
+  pull_request:
+    paths:
+      - "benchmarks/**"
+      - "research/**"
+      - "tools/benchmark/**"
+      - "docs/research/**"
+  push:
+    branches: ["main", "gemini/**"]
+
+jobs:
+  benchmark-tooling:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.20.0"
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Install bubblewrap for Linux kernel sandbox isolation
+        run: sudo apt-get update && sudo apt-get install -y bubblewrap
+
+      - name: Install Phase 0 Node dependencies
+        working-directory: benchmarks
+        run: npm ci --ignore-scripts
+
+      - name: Install Phase 1 benchmark Node & pinned Python dependencies
+        working-directory: tools/benchmark
+        run: |
+          npm ci --ignore-scripts
+          python -m pip install --upgrade pip
+          pip install --no-deps -r requirements.lock.txt
+
+      - name: Run full offline benchmark tooling CI (zero paid API calls)
+        run: python tools/benchmark/ci/run_ci.py

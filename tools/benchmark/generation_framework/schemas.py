@@ -1,8 +1,9 @@
 """
 Data schemas for AXL provider-independent generation benchmark experiments.
 
-Follows docs/plan.md experimental protocol and AGENTS.md rules:
-- Explicitly separates fixed-corpus, simulated dry-runs, and live model generations.
+Follows docs/plan.md experimental protocol, Phase 1B Lead Architect review, and AGENTS.md rules:
+- Explicitly separates fixed-corpus, simulated dry-runs, unexecuted plans, and live model generations.
+- Separates output code tokens, input tokens (cached/uncached), reasoning tokens, and retry tokens.
 - Uses JSON `null` (`None`) for every unmeasured metric.
 """
 
@@ -47,6 +48,7 @@ class ModelRateCard:
         input_tokens: int | None,
         cached_input_tokens: int | None,
         output_tokens: int | None,
+        reasoning_tokens: int | None = None,
     ) -> float | None:
         if (
             self.input_usd_per_1m is None
@@ -58,33 +60,37 @@ class ModelRateCard:
         cached = cached_input_tokens or 0
         uncached = max(0, input_tokens - cached)
         cached_rate = self.cached_input_usd_per_1m if self.cached_input_usd_per_1m is not None else self.input_usd_per_1m
+        billed_out = output_tokens + (reasoning_tokens or 0)
         return (
             (uncached / 1_000_000.0) * self.input_usd_per_1m
             + (cached / 1_000_000.0) * cached_rate
-            + (output_tokens / 1_000_000.0) * self.output_usd_per_1m
+            + (billed_out / 1_000_000.0) * self.output_usd_per_1m
         )
 
 
 @dataclass
 class ExperimentManifest:
     experiment_id: str
-    schema: int = 1
+    schema: int = 2
     execution_status: str = ExecutionStatus.UNEXECUTED_PENDING_APPROVAL.value
     created_utc: str = ""
     corpus_path: str = "benchmarks/phase1/corpus_phase1.json"
     corpus_sha256: str = ""
-    partition: str = "eval_heldout"  # dev | eval_heldout
+    holdout_source: str = "external_private_holdout_required"
+    holdout_sha256: str | None = None
+    partition: str = "eval_private_holdout"
     variants: list[str] = field(default_factory=list)
     models: list[dict[str, Any]] = field(default_factory=list)
     context_modes: list[str] = field(default_factory=lambda: [ContextMode.COLD_CONTEXT.value, ContextMode.REPEATED_CONTEXT.value])
     familiarity_condition: str = FamiliarityCondition.C0_NATURAL_BASELINE.value
     replicas: int = 5
-    max_attempts: int = 3  # 1 initial + up to 2 repair attempts per docs/plan.md
+    max_attempts: int = 3
     temperature: float = 0.0
     top_p: float = 1.0
     max_output_tokens: int = 1024
     random_seed: int = 20260101
     timeout_seconds: int = 60
+    require_os_container_sandbox: bool = True
     paid_api_calls_executed: bool = False
     notes: str = ""
 
@@ -94,7 +100,7 @@ class ExperimentManifest:
 
 @dataclass
 class AttemptRecord:
-    """Single JSONL attempt record matching docs/plan.md Section 4."""
+    """Single JSONL attempt record separating output, input, cached, reasoning, and retry costs."""
     experiment_id: str
     execution_status: str
     provider: str
@@ -105,13 +111,14 @@ class AttemptRecord:
     context_mode: str
     familiarity_condition: str
     replica: int
-    attempt: int  # 1..max_attempts
+    attempt: int
     prompt_sha256: str
     response_sha256: str | None
     extracted_source: str | None
     input_tokens: int | None
     cached_input_tokens: int | None
     output_tokens: int | None
+    reasoning_tokens: int | None
     ttft_ms: float | None
     latency_ms: float | None
     validation_ms: float | None
@@ -122,6 +129,7 @@ class AttemptRecord:
     diagnostic_phase: str | None
     diagnostic_code: str | None
     cost_usd: float | None
+    sandbox_backend: str | None = None
     truncated: bool | None = None
     timed_out: bool | None = None
     infra_error: str | None = None

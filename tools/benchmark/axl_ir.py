@@ -466,7 +466,7 @@ def _render_infix_expr(
         lhs = sub(expr.left, prec, False)
         rhs = sub(expr.right, prec, True)
         rendered = f"{lhs}{op_str}{rhs}"
-        needs_paren = prec < parent_prec or (is_right and prec == parent_prec and expr.op in {"-", "/", "%"})
+        needs_paren = prec < parent_prec or (is_right and prec == parent_prec)
         return f"({rendered})" if needs_paren else rendered
     if isinstance(expr, IfExpr):
         if use_ternary:

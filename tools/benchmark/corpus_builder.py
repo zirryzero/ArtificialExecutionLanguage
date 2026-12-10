@@ -180,7 +180,7 @@ def build_tasks() -> list[dict[str, Any]]:
             Fn("calc", [("a", "int"), ("b", "int"), ("c", "int")], "int",
                Bin("-", Bin("+", V("a"), Bin("*", V("b"), V("c"))), Bin("%", V("a"), V("b")))),
         ],
-        python_fn="def calc(a,b,c):return a+b*c-(a-int(a/b)*b)",
+        python_fn="def tdiv(a,b):return -(abs(a)//abs(b)) if (a<0)^(b<0) else abs(a)//abs(b)\ndef calc(a,b,c):return a+b*c-(a-tdiv(a,b)*b)",
         rust_fn="fn calc(a:i64,b:i64,c:i64)->i64{a+b*c-(a%b)}",
         public_vectors=[{"args": [10, 3, 4], "expected": 21}],
         hidden_vectors=[
@@ -188,6 +188,7 @@ def build_tasks() -> list[dict[str, Any]]:
             {"args": [-7, 3, 2], "expected": 0},
             {"args": [0, 5, -3], "expected": -15},
             {"args": [-17, -5, 4], "expected": -35},
+            {"args": [(1 << 62) + 3, 3, 2], "expected": (1 << 62) + 8},
         ],
     )
 
@@ -252,7 +253,7 @@ def build_tasks() -> list[dict[str, Any]]:
         functions=[
             Fn("mid", [("a", "int"), ("b", "int")], "int", Bin("/", Bin("+", V("a"), V("b")), I(2))),
         ],
-        python_fn="def mid(a,b):return int((a+b)/2)",
+        python_fn="def tdiv(a,b):return -(abs(a)//abs(b)) if (a<0)^(b<0) else abs(a)//abs(b)\ndef mid(a,b):return tdiv(a+b,2)",
         rust_fn="fn mid(a:i64,b:i64)->i64{(a+b)/2}",
         public_vectors=[{"args": [7, 12], "expected": 9}],
         hidden_vectors=[
@@ -260,6 +261,8 @@ def build_tasks() -> list[dict[str, Any]]:
             {"args": [-5, 4], "expected": 0},
             {"args": [100, 200], "expected": 150},
             {"args": [-9, 2], "expected": -3},
+            {"args": [(1 << 62) + 3, 2], "expected": (1 << 61) + 2},
+            {"args": [-(1 << 62) - 5, -2], "expected": -(1 << 61) - 3},
         ],
     )
 
@@ -275,7 +278,7 @@ def build_tasks() -> list[dict[str, Any]]:
         functions=[
             Fn("c_to_f", [("c", "int")], "int", Bin("+", Bin("/", Bin("*", V("c"), I(9)), I(5)), I(32))),
         ],
-        python_fn="def c_to_f(c):return int(c*9/5)+32",
+        python_fn="def tdiv(a,b):return -(abs(a)//abs(b)) if (a<0)^(b<0) else abs(a)//abs(b)\ndef c_to_f(c):return tdiv(c*9,5)+32",
         rust_fn="fn c_to_f(c:i64)->i64{c*9/5+32}",
         public_vectors=[{"args": [25], "expected": 77}],
         hidden_vectors=[
@@ -283,6 +286,7 @@ def build_tasks() -> list[dict[str, Any]]:
             {"args": [100], "expected": 212},
             {"args": [-40], "expected": -40},
             {"args": [-17], "expected": 2},
+            {"args": [1000000000000000003], "expected": 1800000000000000037},
         ],
     )
 
@@ -551,13 +555,18 @@ def build_tasks() -> list[dict[str, Any]]:
         functions=[
             Fn("tri", [("a", "int"), ("b", "int"), ("c", "int")], "str",
                If(Bin("||",
-                      Bin("||", Bin("<=", V("a"), I(0)), Bin("||", Bin("<=", V("b"), I(0)), Bin("<=", V("c"), I(0)))),
-                      Bin("||", Bin("<=", Bin("+", V("a"), V("b")), V("c")),
-                          Bin("||", Bin("<=", Bin("+", V("a"), V("c")), V("b")), Bin("<=", Bin("+", V("b"), V("c")), V("a"))))),
+                      Bin("||",
+                          Bin("||",
+                              Bin("||",
+                                  Bin("||", Bin("<=", V("a"), I(0)), Bin("<=", V("b"), I(0))),
+                                  Bin("<=", V("c"), I(0))),
+                              Bin("<=", Bin("+", V("a"), V("b")), V("c"))),
+                          Bin("<=", Bin("+", V("a"), V("c")), V("b"))),
+                      Bin("<=", Bin("+", V("b"), V("c")), V("a"))),
                   S("invalid"),
                   If(Bin("&&", Bin("==", V("a"), V("b")), Bin("==", V("b"), V("c"))),
                      S("equilateral"),
-                     If(Bin("||", Bin("==", V("a"), V("b")), Bin("||", Bin("==", V("b"), V("c")), Bin("==", V("a"), V("c")))),
+                     If(Bin("||", Bin("||", Bin("==", V("a"), V("b")), Bin("==", V("b"), V("c"))), Bin("==", V("a"), V("c"))),
                         S("isosceles"), S("scalene"))))),
         ],
         python_fn='def tri(a,b,c):return "invalid" if a<=0 or b<=0 or c<=0 or a+b<=c or a+c<=b or b+c<=a else ("equilateral" if a==b and b==c else ("isosceles" if a==b or b==c or a==c else "scalene"))',
@@ -856,7 +865,7 @@ def build_tasks() -> list[dict[str, Any]]:
         sample_args=["mañana"],
         functions=[
             Fn("is_greeting", [("s", "str")], "bool",
-               Bin("||", Bin("==", V("s"), S("hola")), Bin("||", Bin("==", V("s"), S("mañana")), Bin("==", V("s"), S("café"))))),
+               Bin("||", Bin("||", Bin("==", V("s"), S("hola")), Bin("==", V("s"), S("mañana"))), Bin("==", V("s"), S("café")))),
         ],
         python_fn='def is_greeting(s):return s=="hola" or s=="mañana" or s=="café"',
         rust_fn='fn is_greeting(s:&str)->bool{s=="hola"||s=="mañana"||s=="café"}',
@@ -1034,7 +1043,7 @@ def build_tasks() -> list[dict[str, Any]]:
                   Let("h", Call("fast_pow", V("b"), Bin("/", V("e"), I(2))),
                       If(Bin("==", Bin("%", V("e"), I(2)), I(0)),
                          Bin("*", V("h"), V("h")),
-                         Bin("*", V("b"), Bin("*", V("h"), V("h"))))))),
+                         Bin("*", Bin("*", V("b"), V("h")), V("h")))))),
         ],
         python_fn="def fast_pow(b,e):\n if e==0:return 1\n h=fast_pow(b,e//2)\n return h*h if e%2==0 else b*h*h",
         rust_fn="fn fast_pow(b:i64,e:i64)->i64{if e==0{1}else{let h=fast_pow(b,e/2);if e%2==0{h*h}else{b*h*h}}}",
@@ -1150,7 +1159,7 @@ def build_tasks() -> list[dict[str, Any]]:
             Fn("safe_ratio_gt", [("a", "int"), ("b", "int"), ("lim", "int")], "bool",
                Bin("&&", Bin("!=", V("b"), I(0)), Bin(">", Bin("/", V("a"), V("b")), V("lim")))),
         ],
-        python_fn="def safe_ratio_gt(a,b,lim):return b!=0 and int(a/b)>lim",
+        python_fn="def tdiv(a,b):return -(abs(a)//abs(b)) if (a<0)^(b<0) else abs(a)//abs(b)\ndef safe_ratio_gt(a,b,lim):return b!=0 and tdiv(a,b)>lim",
         rust_fn="fn safe_ratio_gt(a:i64,b:i64,lim:i64)->bool{b!=0&&a/b>lim}",
         public_vectors=[{"args": [10, 0, 2], "expected": False}],
         hidden_vectors=[
@@ -1158,6 +1167,7 @@ def build_tasks() -> list[dict[str, Any]]:
             {"args": [10, 2, 5], "expected": False},
             {"args": [-10, 3, -4], "expected": True},
             {"args": [0, 0, -1], "expected": False},
+            {"args": [(1 << 62) + 3, 2, (1 << 61)], "expected": True},
         ],
     )
 
@@ -1176,12 +1186,13 @@ def build_tasks() -> list[dict[str, Any]]:
                       Bin("&&", Bin("==", V("a"), I(-(1 << 63))), Bin("==", V("b"), I(-1)))),
                   V("fb"), Bin("/", V("a"), V("b")))),
         ],
-        python_fn="def tdiv(a,b):return -(-a//b) if (a<0)^(b<0) else a//b\ndef safe_div(a,b,fb):return fb if b==0 or (a==-9223372036854775808 and b==-1) else tdiv(a,b)",
+        python_fn="def tdiv(a,b):return -(abs(a)//abs(b)) if (a<0)^(b<0) else abs(a)//abs(b)\ndef safe_div(a,b,fb):return fb if b==0 or (a==-9223372036854775808 and b==-1) else tdiv(a,b)",
         rust_fn="fn safe_div(a:i64,b:i64,fb:i64)->i64{if b==0||(a==i64::MIN&&b==-1){fb}else{a/b}}",
         public_vectors=[{"args": [10, 0, -1], "expected": -1}],
         hidden_vectors=[
             {"args": [-(1 << 63), -1, 0], "expected": 0},
             {"args": [-(1 << 63), 2, 0], "expected": -(1 << 62)},
+            {"args": [(1 << 63) - 1, 3, 0], "expected": 3074457345618258602},
             {"args": [-7, 3, 99], "expected": -2},
             {"args": [42, 6, 0], "expected": 7},
         ],
@@ -1200,12 +1211,14 @@ def build_tasks() -> list[dict[str, Any]]:
             Fn("div_trace", [("a", "int"), ("b", "int")], "unit",
                Seq(Un("print", V("a")), Un("print", Bin("/", V("a"), V("b"))))),
         ],
-        python_fn="def div_trace(a,b):\n print(a)\n if b==0:raise ZeroDivisionError()\n print(int(a/b))",
+        python_fn="def tdiv(a,b):\n if a==-9223372036854775808 and b==-1:raise OverflowError()\n return -(abs(a)//abs(b)) if (a<0)^(b<0) else abs(a)//abs(b)\ndef div_trace(a,b):\n print(a)\n print(tdiv(a,b))",
         rust_fn='fn div_trace(a:i64,b:i64){println!("{}",a);println!("{}",a/b);}',
         public_vectors=[{"args": [12, 3], "expected_stdout": "12\n4\n", "expected_trap": None}],
         hidden_vectors=[
             {"args": [-7, 3], "expected_stdout": "-7\n-2\n", "expected_trap": None},
+            {"args": [(1 << 62) + 3, 2], "expected_stdout": "4611686018427387907\n2305843009213693953\n", "expected_trap": None},
             {"args": [9, 0], "expected_stdout": "9\n", "expected_trap": "R_ZERO"},
+            {"args": [-(1 << 63), -1], "expected_stdout": "-9223372036854775808\n", "expected_trap": "R_OVERFLOW"},
         ],
     )
 
@@ -1224,13 +1237,14 @@ def build_tasks() -> list[dict[str, Any]]:
                   S("err:div0"),
                   Prim("STR_CONCAT", S("ok:"), Prim("TO_STR", Bin("/", Bin("/", V("a"), V("b")), V("c")))))),
         ],
-        python_fn='def checked_div2(a,b,c):return "err:div0" if b==0 or c==0 else f"ok:{int(int(a/b)/c)}"',
+        python_fn='def tdiv(a,b):return -(abs(a)//abs(b)) if (a<0)^(b<0) else abs(a)//abs(b)\ndef checked_div2(a,b,c):return "err:div0" if b==0 or c==0 else f"ok:{tdiv(tdiv(a,b),c)}"',
         rust_fn='fn checked_div2(a:i64,b:i64,c:i64)->String{if b==0||c==0{"err:div0".into()}else{format!("ok:{}",(a/b)/c)}}',
         public_vectors=[{"args": [100, 5, 2], "expected": "ok:10"}],
         hidden_vectors=[
             {"args": [100, 0, 2], "expected": "err:div0"},
             {"args": [100, 5, 0], "expected": "err:div0"},
             {"args": [-25, 4, 2], "expected": "ok:-3"},
+            {"args": [(1 << 62) + 7, 2, 2], "expected": "ok:1152921504606846977"},
         ],
     )
 
@@ -1247,11 +1261,12 @@ def build_tasks() -> list[dict[str, Any]]:
             Fn("pos_div", [("a", "int"), ("b", "int")], "int",
                Seq(Prim("ASSERT", Bin(">", V("b"), I(0)), S("b_pos")), Bin("/", V("a"), V("b")))),
         ],
-        python_fn='def pos_div(a,b):\n assert b>0,"b_pos"\n return int(a/b)',
+        python_fn='def tdiv(a,b):return -(abs(a)//abs(b)) if (a<0)^(b<0) else abs(a)//abs(b)\ndef pos_div(a,b):\n assert b>0,"b_pos"\n return tdiv(a,b)',
         rust_fn='fn pos_div(a:i64,b:i64)->i64{assert!(b>0,"b_pos");a/b}',
         public_vectors=[{"args": [20, 4], "expected": 5, "expected_trap": None}],
         hidden_vectors=[
             {"args": [15, 2], "expected": 7, "expected_trap": None},
+            {"args": [-(1 << 62) - 3, 2], "expected": -(1 << 61) - 1, "expected_trap": None},
             {"args": [10, 0], "expected": None, "expected_trap": "R_ASSERT"},
             {"args": [10, -3], "expected": None, "expected_trap": "R_ASSERT"},
         ],
@@ -1464,30 +1479,6 @@ def build_tasks() -> list[dict[str, Any]]:
 
     add_mod_task(
         task_id="mod_precedence_subexpr",
-        category_unused=None if False else None,
-        description="Edit 2 + 3 * x into 2 + 3 * (x + 1) (parameterized Phase 0 precedence edit).",
-        edit_instruction="Replace operand x in 3*x with (x+1) while preserving outer addition.",
-        entry_fn="calc",
-        param_types=["int"],
-        return_type="int",
-        sample_args=[4],
-        base_functions=[Fn("calc", [("x", "int")], "int", Bin("+", I(2), Bin("*", I(3), V("x"))))],
-        mod_functions=[Fn("calc", [("x", "int")], "int", Bin("+", I(2), Bin("*", I(3), Bin("+", V("x"), I(1)))))],
-        base_py="def calc(x):return 2+3*x",
-        mod_py="def calc(x):return 2+3*(x+1)",
-        base_rs="fn calc(x:i64)->i64{2+3*x}",
-        mod_rs="fn calc(x:i64)->i64{2+3*(x+1)}",
-        patch_exp10="@p fn:calc /1/1 -> x+1",
-        base_vectors=[{"args": [4], "expected": 14}, {"args": [0], "expected": 2}],
-        mod_public_vectors=[{"args": [4], "expected": 17}],
-        mod_hidden_vectors=[{"args": [0], "expected": 5}, {"args": [-2], "expected": -1}, {"args": [10], "expected": 35}],
-        preserved_entity_ids=["fn:calc"],
-        modified_entity_ids=["fn:calc"],
-    ) if False else None
-
-    # Clean call without unused kwarg
-    add_mod_task(
-        task_id="mod_precedence_subexpr",
         description="Edit 2 + 3 * x into 2 + 3 * (x + 1) (parameterized Phase 0 precedence edit).",
         edit_instruction="Replace operand x in 3*x with (x+1) while preserving outer addition.",
         entry_fn="calc",
@@ -1518,8 +1509,8 @@ def build_tasks() -> list[dict[str, Any]]:
         sample_args=[5],
         base_functions=[Fn("safe_inv", [("n", "int")], "int", Bin("/", I(100), V("n")))],
         mod_functions=[Fn("safe_inv", [("n", "int")], "int", If(Bin("==", V("n"), I(0)), I(0), Bin("/", I(100), V("n"))))],
-        base_py="def safe_inv(n):return int(100/n)",
-        mod_py="def safe_inv(n):return 0 if n==0 else int(100/n)",
+        base_py="def tdiv(a,b):return -(abs(a)//abs(b)) if (a<0)^(b<0) else abs(a)//abs(b)\ndef safe_inv(n):return tdiv(100,n)",
+        mod_py="def tdiv(a,b):return -(abs(a)//abs(b)) if (a<0)^(b<0) else abs(a)//abs(b)\ndef safe_inv(n):return 0 if n==0 else tdiv(100,n)",
         base_rs="fn safe_inv(n:i64)->i64{100/n}",
         mod_rs="fn safe_inv(n:i64)->i64{if n==0{0}else{100/n}}",
         patch_exp10="@p fn:safe_inv / -> if(n==0,0,$self)",
@@ -1616,50 +1607,15 @@ def build_tasks() -> list[dict[str, Any]]:
 # ---------------------------------------------------------------------------
 
 def _verify_python_vectors(py_code: str, entry_fn: str, ret_type: str, vectors: list[dict[str, Any]]) -> dict[str, Any]:
-    ns: dict[str, Any] = {}
-    exec(py_code, ns, ns)
-    fn = ns[entry_fn]
-    passed = 0
-    failures = []
-    for idx, vec in enumerate(vectors):
-        args = vec["args"]
-        expected_trap = vec.get("expected_trap")
-        if ret_type == "unit":
-            import io
-            from contextlib import redirect_stdout
-            buf = io.StringIO()
-            trap_hit = None
-            try:
-                with redirect_stdout(buf):
-                    fn(*args)
-            except ZeroDivisionError:
-                trap_hit = "R_ZERO"
-            except AssertionError:
-                trap_hit = "R_ASSERT"
-            out = buf.getvalue()
-            ok = (out == vec["expected_stdout"]) and (trap_hit == expected_trap)
-            if ok:
-                passed += 1
-            else:
-                failures.append({"idx": idx, "got_stdout": out, "got_trap": trap_hit, "vec": vec})
-        else:
-            trap_hit = None
-            val = None
-            try:
-                val = fn(*args)
-            except ZeroDivisionError:
-                trap_hit = "R_ZERO"
-            except AssertionError:
-                trap_hit = "R_ASSERT"
-            if expected_trap is not None:
-                ok = trap_hit == expected_trap
-            else:
-                ok = trap_hit is None and val == vec["expected"]
-            if ok:
-                passed += 1
-            else:
-                failures.append({"idx": idx, "got": val, "got_trap": trap_hit, "vec": vec})
-    return {"passed": passed, "total": len(vectors), "failures": failures}
+    from generation_framework.sandbox import run_isolated_python_vectors
+    ok, err, _sbx = run_isolated_python_vectors(
+        py_code, entry_fn=entry_fn, ret_type=ret_type, vectors=vectors
+    )
+    return {
+        "passed": len(vectors) if ok else 0,
+        "total": len(vectors),
+        "failures": [] if ok else [{"error": err}],
+    }
 
 
 def _verify_axl_vectors(prog: Program, entry_fn: str, ret_type: str, vectors: list[dict[str, Any]]) -> dict[str, Any]:
@@ -1740,7 +1696,7 @@ def _verify_all_rust_tasks(tasks: list[dict[str, Any]]) -> dict[str, Any]:
         exe_file = Path(tmp) / ("verify_all.exe" if os.name == "nt" else "verify_all")
         rs_file.write_text(src, encoding="utf-8", newline="\n")
         comp = subprocess.run(
-            ["rustc", "--edition", "2021", str(rs_file), "-o", str(exe_file)],
+            ["rustc", "--edition", "2021", "-C", "overflow-checks=on", str(rs_file), "-o", str(exe_file)],
             capture_output=True,
             text=True,
             encoding="utf-8",
@@ -1857,10 +1813,17 @@ def main() -> int:
         "tasks": clean_tasks,
     }
     vectors_obj = {
-        "schema": 1,
-        "phase": "phase_1",
+        "schema": 2,
+        "phase": "phase_1b",
+        "visibility": "public_repository_regression_not_confidential_holdout",
+        "holdout_notice": (
+            "These committed vectors serve as public development and regression checks. "
+            "Confidential Phase 2 holdout evaluation requires external private vectors loaded via AXL_HOLDOUT_PATH "
+            "and/or seeded procedural generation (generation_framework/holdout.py)."
+        ),
         "task_count": len(vectors_export),
         "public_vector_count": sum(len(v["public_vectors"]) for v in vectors_export),
+        "extended_regression_vector_count": sum(len(v["hidden_vectors"]) for v in vectors_export),
         "hidden_vector_count": sum(len(v["hidden_vectors"]) for v in vectors_export),
         "vectors": vectors_export,
     }

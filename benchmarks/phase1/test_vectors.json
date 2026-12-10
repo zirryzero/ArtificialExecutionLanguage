@@ -1,9 +1,12 @@
 {
-  "schema": 1,
-  "phase": "phase_1",
+  "schema": 2,
+  "phase": "phase_1b",
+  "visibility": "public_repository_regression_not_confidential_holdout",
+  "holdout_notice": "These committed vectors serve as public development and regression checks. Confidential Phase 2 holdout evaluation requires external private vectors loaded via AXL_HOLDOUT_PATH and/or seeded procedural generation (generation_framework/holdout.py).",
   "task_count": 54,
   "public_vector_count": 55,
-  "hidden_vector_count": 195,
+  "extended_regression_vector_count": 205,
+  "hidden_vector_count": 205,
   "vectors": [
     {
       "task_id": "arith_precedence_linear",
@@ -58,6 +61,14 @@
             4
           ],
           "expected": -35
+        },
+        {
+          "args": [
+            4611686018427387907,
+            3,
+            2
+          ],
+          "expected": 4611686018427387912
         }
       ]
     },
@@ -232,6 +243,20 @@
             2
           ],
           "expected": -3
+        },
+        {
+          "args": [
+            4611686018427387907,
+            2
+          ],
+          "expected": 2305843009213693954
+        },
+        {
+          "args": [
+            -4611686018427387909,
+            -2
+          ],
+          "expected": -2305843009213693955
         }
       ]
     },
@@ -276,6 +301,12 @@
             -17
           ],
           "expected": 2
+        },
+        {
+          "args": [
+            1000000000000000003
+          ],
+          "expected": 1800000000000000037
         }
       ]
     },
@@ -1891,6 +1922,14 @@
             -1
           ],
           "expected": false
+        },
+        {
+          "args": [
+            4611686018427387907,
+            2,
+            2305843009213693952
+          ],
+          "expected": true
         }
       ]
     },
@@ -1931,6 +1970,14 @@
             0
           ],
           "expected": -4611686018427387904
+        },
+        {
+          "args": [
+            9223372036854775807,
+            3,
+            0
+          ],
+          "expected": 3074457345618258602
         },
         {
           "args": [
@@ -1981,11 +2028,27 @@
         },
         {
           "args": [
+            4611686018427387907,
+            2
+          ],
+          "expected_stdout": "4611686018427387907\n2305843009213693953\n",
+          "expected_trap": null
+        },
+        {
+          "args": [
             9,
             0
           ],
           "expected_stdout": "9\n",
           "expected_trap": "R_ZERO"
+        },
+        {
+          "args": [
+            -9223372036854775808,
+            -1
+          ],
+          "expected_stdout": "-9223372036854775808\n",
+          "expected_trap": "R_OVERFLOW"
         }
       ]
     },
@@ -2034,6 +2097,14 @@
             2
           ],
           "expected": "ok:-3"
+        },
+        {
+          "args": [
+            4611686018427387911,
+            2,
+            2
+          ],
+          "expected": "ok:1152921504606846977"
         }
       ]
     },
@@ -2064,6 +2135,14 @@
             2
           ],
           "expected": 7,
+          "expected_trap": null
+        },
+        {
+          "args": [
+            -4611686018427387907,
+            2
+          ],
+          "expected": -2305843009213693953,
           "expected_trap": null
         },
         {

@@ -69,7 +69,7 @@
         "exp07_fixed_arity_prefix": "calc(a,b,c)=- + a * b c % a b\nprint calc 10 3 4",
         "exp08_semantic_graph": "calc(a,b,c)=* b c;+ a %0;% a b;- %1 %2\ncalc 10 3 4;print %0",
         "exp09_context_dependent": "f0/3=$0+$1*$2-$0%$1\nprint(f0(10,3,4))",
-        "python": "def calc(a,b,c):return a+b*c-(a-int(a/b)*b)\nprint(calc(10,3,4))",
+        "python": "def tdiv(a,b):return -(abs(a)//abs(b)) if (a<0)^(b<0) else abs(a)//abs(b)\ndef calc(a,b,c):return a+b*c-(a-tdiv(a,b)*b)\nprint(calc(10,3,4))",
         "rust": "fn calc(a:i64,b:i64,c:i64)->i64{a+b*c-(a%b)}\nfn main(){println!(\"{}\",calc(10i64,3i64,4i64));}"
       },
       "fn_only": {
@@ -87,7 +87,7 @@
         "exp07_fixed_arity_prefix": "calc(a,b,c)=- + a * b c % a b",
         "exp08_semantic_graph": "calc(a,b,c)=* b c;+ a %0;% a b;- %1 %2",
         "exp09_context_dependent": "f0/3=$0+$1*$2-$0%$1",
-        "python": "def calc(a,b,c):return a+b*c-(a-int(a/b)*b)",
+        "python": "def tdiv(a,b):return -(abs(a)//abs(b)) if (a<0)^(b<0) else abs(a)//abs(b)\ndef calc(a,b,c):return a+b*c-(a-tdiv(a,b)*b)",
         "rust": "fn calc(a:i64,b:i64,c:i64)->i64{a+b*c-(a%b)}"
       },
       "public_vectors": [
@@ -132,6 +132,14 @@
             4
           ],
           "expected": -35
+        },
+        {
+          "args": [
+            4611686018427387907,
+            3,
+            2
+          ],
+          "expected": 4611686018427387912
         }
       ]
     },
@@ -375,7 +383,7 @@
         "exp07_fixed_arity_prefix": "mid(a,b)=/ + a b 2\nprint mid 7 12",
         "exp08_semantic_graph": "mid(a,b)=+ a b;/ %0 2\nmid 7 12;print %0",
         "exp09_context_dependent": "f0/2=($0+$1)/2\nprint(f0(7,12))",
-        "python": "def mid(a,b):return int((a+b)/2)\nprint(mid(7,12))",
+        "python": "def tdiv(a,b):return -(abs(a)//abs(b)) if (a<0)^(b<0) else abs(a)//abs(b)\ndef mid(a,b):return tdiv(a+b,2)\nprint(mid(7,12))",
         "rust": "fn mid(a:i64,b:i64)->i64{(a+b)/2}\nfn main(){println!(\"{}\",mid(7i64,12i64));}"
       },
       "fn_only": {
@@ -393,7 +401,7 @@
         "exp07_fixed_arity_prefix": "mid(a,b)=/ + a b 2",
         "exp08_semantic_graph": "mid(a,b)=+ a b;/ %0 2",
         "exp09_context_dependent": "f0/2=($0+$1)/2",
-        "python": "def mid(a,b):return int((a+b)/2)",
+        "python": "def tdiv(a,b):return -(abs(a)//abs(b)) if (a<0)^(b<0) else abs(a)//abs(b)\ndef mid(a,b):return tdiv(a+b,2)",
         "rust": "fn mid(a:i64,b:i64)->i64{(a+b)/2}"
       },
       "public_vectors": [
@@ -433,6 +441,20 @@
             2
           ],
           "expected": -3
+        },
+        {
+          "args": [
+            4611686018427387907,
+            2
+          ],
+          "expected": 2305843009213693954
+        },
+        {
+          "args": [
+            -4611686018427387909,
+            -2
+          ],
+          "expected": -2305843009213693955
         }
       ]
     },
@@ -464,7 +486,7 @@
         "exp07_fixed_arity_prefix": "c_to_f(c)=+ / * c 9 5 32\nprint c_to_f 25",
         "exp08_semantic_graph": "c_to_f(c)=* c 9;/ %0 5;+ %1 32\nc_to_f 25;print %0",
         "exp09_context_dependent": "f0/1=$0*9/5+32\nprint(f0(25))",
-        "python": "def c_to_f(c):return int(c*9/5)+32\nprint(c_to_f(25))",
+        "python": "def tdiv(a,b):return -(abs(a)//abs(b)) if (a<0)^(b<0) else abs(a)//abs(b)\ndef c_to_f(c):return tdiv(c*9,5)+32\nprint(c_to_f(25))",
         "rust": "fn c_to_f(c:i64)->i64{c*9/5+32}\nfn main(){println!(\"{}\",c_to_f(25i64));}"
       },
       "fn_only": {
@@ -482,7 +504,7 @@
         "exp07_fixed_arity_prefix": "c_to_f(c)=+ / * c 9 5 32",
         "exp08_semantic_graph": "c_to_f(c)=* c 9;/ %0 5;+ %1 32",
         "exp09_context_dependent": "f0/1=$0*9/5+32",
-        "python": "def c_to_f(c):return int(c*9/5)+32",
+        "python": "def tdiv(a,b):return -(abs(a)//abs(b)) if (a<0)^(b<0) else abs(a)//abs(b)\ndef c_to_f(c):return tdiv(c*9,5)+32",
         "rust": "fn c_to_f(c:i64)->i64{c*9/5+32}"
       },
       "public_vectors": [
@@ -517,6 +539,12 @@
             -17
           ],
           "expected": 2
+        },
+        {
+          "args": [
+            1000000000000000003
+          ],
+          "expected": 1800000000000000037
         }
       ]
     },
@@ -1469,36 +1497,36 @@
       ],
       "source": {
         "infija": "tri(a:int,b:int,c:int):str=if(a<=0||b<=0||c<=0||a+b<=c||a+c<=b||b+c<=a,\"invalid\",if(a==b&&b==c,\"equilateral\",if(a==b||b==c||a==c,\"isosceles\",\"scalene\")))\nmain():unit=print(tri(3,4,5))",
-        "arbol": "tri(a:int,b:int,c:int):str=(if (|| (|| (<= a 0) (|| (<= b 0) (<= c 0))) (|| (<= (+ a b) c) (|| (<= (+ a c) b) (<= (+ b c) a)))) \"invalid\" (if (&& (== a b) (== b c)) \"equilateral\" (if (|| (== a b) (|| (== b c) (== a c))) \"isosceles\" \"scalene\")))\nmain():unit=(print (@tri 3 4 5))",
-        "prefija": "tri(a:int,b:int,c:int):str=if || || <= a 0 || <= b 0 <= c 0 || <= + a b c || <= + a c b <= + b c a \"invalid\" if && == a b == b c \"equilateral\" if || == a b || == b c == a c \"isosceles\" \"scalene\"\nmain():unit=print @tri 3 4 5",
-        "posfija": "tri(a:int,b:int,c:int):str=a 0 <= b 0 <= c 0 <= || || a b + c <= a c + b <= b c + a <= || || || \"invalid\" a b == b c == && \"equilateral\" a b == b c == a c == || || \"isosceles\" \"scalene\" if if if\nmain():unit=3 4 5 @tri print",
-        "filas": "tri(a:int,b:int,c:int):str=root | root if n1 n30 n31 | n1 || n2 n13 | n2 || n3 n6 | n3 <= n4 n5 | n4 a | n5 0 | n6 || n7 n10 | n7 <= n8 n9 | n8 b | n9 0 | n10 <= n11 n12 | n11 c | n12 0 | n13 || n14 n19 | n14 <= n15 n18 | n15 + n16 n17 | n16 a | n17 b | n18 c | n19 || n20 n25 | n20 <= n21 n24 | n21 + n22 n23 | n22 a | n23 c | n24 b | n25 <= n26 n29 | n26 + n27 n28 | n27 b | n28 c | n29 a | n30 \"invalid\" | n31 if n32 n39 n40 | n32 && n33 n36 | n33 == n34 n35 | n34 a | n35 b | n36 == n37 n38 | n37 b | n38 c | n39 \"equilateral\" | n40 if n41 n52 n53 | n41 || n42 n45 | n42 == n43 n44 | n43 a | n44 b | n45 || n46 n49 | n46 == n47 n48 | n47 b | n48 c | n49 == n50 n51 | n50 a | n51 c | n52 \"isosceles\" | n53 \"scalene\"\nmain():unit=root | root print n1 | n1 @tri n2 n3 n4 | n2 3 | n3 4 | n4 5",
+        "arbol": "tri(a:int,b:int,c:int):str=(if (|| (|| (|| (|| (|| (<= a 0) (<= b 0)) (<= c 0)) (<= (+ a b) c)) (<= (+ a c) b)) (<= (+ b c) a)) \"invalid\" (if (&& (== a b) (== b c)) \"equilateral\" (if (|| (|| (== a b) (== b c)) (== a c)) \"isosceles\" \"scalene\")))\nmain():unit=(print (@tri 3 4 5))",
+        "prefija": "tri(a:int,b:int,c:int):str=if || || || || || <= a 0 <= b 0 <= c 0 <= + a b c <= + a c b <= + b c a \"invalid\" if && == a b == b c \"equilateral\" if || || == a b == b c == a c \"isosceles\" \"scalene\"\nmain():unit=print @tri 3 4 5",
+        "posfija": "tri(a:int,b:int,c:int):str=a 0 <= b 0 <= || c 0 <= || a b + c <= || a c + b <= || b c + a <= || \"invalid\" a b == b c == && \"equilateral\" a b == b c == || a c == || \"isosceles\" \"scalene\" if if if\nmain():unit=3 4 5 @tri print",
+        "filas": "tri(a:int,b:int,c:int):str=root | root if n1 n30 n31 | n1 || n2 n25 | n2 || n3 n20 | n3 || n4 n15 | n4 || n5 n12 | n5 || n6 n9 | n6 <= n7 n8 | n7 a | n8 0 | n9 <= n10 n11 | n10 b | n11 0 | n12 <= n13 n14 | n13 c | n14 0 | n15 <= n16 n19 | n16 + n17 n18 | n17 a | n18 b | n19 c | n20 <= n21 n24 | n21 + n22 n23 | n22 a | n23 c | n24 b | n25 <= n26 n29 | n26 + n27 n28 | n27 b | n28 c | n29 a | n30 \"invalid\" | n31 if n32 n39 n40 | n32 && n33 n36 | n33 == n34 n35 | n34 a | n35 b | n36 == n37 n38 | n37 b | n38 c | n39 \"equilateral\" | n40 if n41 n52 n53 | n41 || n42 n49 | n42 || n43 n46 | n43 == n44 n45 | n44 a | n45 b | n46 == n47 n48 | n47 b | n48 c | n49 == n50 n51 | n50 a | n51 c | n52 \"isosceles\" | n53 \"scalene\"\nmain():unit=root | root print n1 | n1 @tri n2 n3 n4 | n2 3 | n3 4 | n4 5",
         "exp01_implicit_entry": "tri(a:int,b:int,c:int):str=if(a<=0||b<=0||c<=0||a+b<=c||a+c<=b||b+c<=a,\"invalid\",if(a==b&&b==c,\"equilateral\",if(a==b||b==c||a==c,\"isosceles\",\"scalene\")))\nprint(tri(3,4,5))",
         "exp02_positional_args": "tri(int,int,int):str=if($0<=0||$1<=0||$2<=0||$0+$1<=$2||$0+$2<=$1||$1+$2<=$0,\"invalid\",if($0==$1&&$1==$2,\"equilateral\",if($0==$1||$1==$2||$0==$2,\"isosceles\",\"scalene\")))\nprint(tri(3,4,5))",
         "exp03_anonymous_locals": "tri(a:int,b:int,c:int):str=if(a<=0||b<=0||c<=0||a+b<=c||a+c<=b||b+c<=a,\"invalid\",if(a==b&&b==c,\"equilateral\",if(a==b||b==c||a==c,\"isosceles\",\"scalene\")))\nprint(tri(3,4,5))",
         "exp04_type_inferred": "tri(a,b,c)=if(a<=0||b<=0||c<=0||a+b<=c||a+c<=b||b+c<=a,\"invalid\",if(a==b&&b==c,\"equilateral\",if(a==b||b==c||a==c,\"isosceles\",\"scalene\")))\nprint(tri(3,4,5))",
         "exp05_tokenizer_aware_ops": "tri(a,b,c)=a<=0||b<=0||c<=0||a+b<=c||a+c<=b||b+c<=a?\"invalid\":a==b&&b==c?\"equilateral\":a==b||b==c||a==c?\"isosceles\":\"scalene\"\nprint(tri(3,4,5))",
         "exp06_compact_fn_refs": "f0(a,b,c)=if(a<=0||b<=0||c<=0||a+b<=c||a+c<=b||b+c<=a,\"invalid\",if(a==b&&b==c,\"equilateral\",if(a==b||b==c||a==c,\"isosceles\",\"scalene\")))\nprint(f0(3,4,5))",
-        "exp07_fixed_arity_prefix": "tri(a,b,c)=if || || <= a 0 || <= b 0 <= c 0 || <= + a b c || <= + a c b <= + b c a \"invalid\" if && == a b == b c \"equilateral\" if || == a b || == b c == a c \"isosceles\" \"scalene\"\nprint tri 3 4 5",
-        "exp08_semantic_graph": "tri(a,b,c)=<= a 0;<= b 0;<= c 0;|| %1 %2;|| %0 %3;+ a b;<= %5 c;+ a c;<= %7 b;+ b c;<= %9 a;|| %8 %10;|| %6 %11;|| %4 %12;== a b;== b c;&& %14 %15;== a c;|| %15 %17;|| %14 %18;if %19 \"isosceles\" \"scalene\";if %16 \"equilateral\" %20;if %13 \"invalid\" %21\ntri 3 4 5;print %0",
+        "exp07_fixed_arity_prefix": "tri(a,b,c)=if || || || || || <= a 0 <= b 0 <= c 0 <= + a b c <= + a c b <= + b c a \"invalid\" if && == a b == b c \"equilateral\" if || || == a b == b c == a c \"isosceles\" \"scalene\"\nprint tri 3 4 5",
+        "exp08_semantic_graph": "tri(a,b,c)=<= a 0;<= b 0;|| %0 %1;<= c 0;|| %2 %3;+ a b;<= %5 c;|| %4 %6;+ a c;<= %8 b;|| %7 %9;+ b c;<= %11 a;|| %10 %12;== a b;== b c;&& %14 %15;|| %14 %15;== a c;|| %17 %18;if %19 \"isosceles\" \"scalene\";if %16 \"equilateral\" %20;if %13 \"invalid\" %21\ntri 3 4 5;print %0",
         "exp09_context_dependent": "f0/3=$0<=0||$1<=0||$2<=0||$0+$1<=$2||$0+$2<=$1||$1+$2<=$0?\"invalid\":$0==$1&&$1==$2?\"equilateral\":$0==$1||$1==$2||$0==$2?\"isosceles\":\"scalene\"\nprint(f0(3,4,5))",
         "python": "def tri(a,b,c):return \"invalid\" if a<=0 or b<=0 or c<=0 or a+b<=c or a+c<=b or b+c<=a else (\"equilateral\" if a==b and b==c else (\"isosceles\" if a==b or b==c or a==c else \"scalene\"))\nprint(tri(3,4,5))",
         "rust": "fn tri(a:i64,b:i64,c:i64)->&'static str{if a<=0||b<=0||c<=0||a+b<=c||a+c<=b||b+c<=a{\"invalid\"}else if a==b&&b==c{\"equilateral\"}else if a==b||b==c||a==c{\"isosceles\"}else{\"scalene\"}}\nfn main(){println!(\"{}\",tri(3i64,4i64,5i64));}"
       },
       "fn_only": {
         "infija": "tri(a:int,b:int,c:int):str=if(a<=0||b<=0||c<=0||a+b<=c||a+c<=b||b+c<=a,\"invalid\",if(a==b&&b==c,\"equilateral\",if(a==b||b==c||a==c,\"isosceles\",\"scalene\")))",
-        "arbol": "tri(a:int,b:int,c:int):str=(if (|| (|| (<= a 0) (|| (<= b 0) (<= c 0))) (|| (<= (+ a b) c) (|| (<= (+ a c) b) (<= (+ b c) a)))) \"invalid\" (if (&& (== a b) (== b c)) \"equilateral\" (if (|| (== a b) (|| (== b c) (== a c))) \"isosceles\" \"scalene\")))",
-        "prefija": "tri(a:int,b:int,c:int):str=if || || <= a 0 || <= b 0 <= c 0 || <= + a b c || <= + a c b <= + b c a \"invalid\" if && == a b == b c \"equilateral\" if || == a b || == b c == a c \"isosceles\" \"scalene\"",
-        "posfija": "tri(a:int,b:int,c:int):str=a 0 <= b 0 <= c 0 <= || || a b + c <= a c + b <= b c + a <= || || || \"invalid\" a b == b c == && \"equilateral\" a b == b c == a c == || || \"isosceles\" \"scalene\" if if if",
-        "filas": "tri(a:int,b:int,c:int):str=root | root if n1 n30 n31 | n1 || n2 n13 | n2 || n3 n6 | n3 <= n4 n5 | n4 a | n5 0 | n6 || n7 n10 | n7 <= n8 n9 | n8 b | n9 0 | n10 <= n11 n12 | n11 c | n12 0 | n13 || n14 n19 | n14 <= n15 n18 | n15 + n16 n17 | n16 a | n17 b | n18 c | n19 || n20 n25 | n20 <= n21 n24 | n21 + n22 n23 | n22 a | n23 c | n24 b | n25 <= n26 n29 | n26 + n27 n28 | n27 b | n28 c | n29 a | n30 \"invalid\" | n31 if n32 n39 n40 | n32 && n33 n36 | n33 == n34 n35 | n34 a | n35 b | n36 == n37 n38 | n37 b | n38 c | n39 \"equilateral\" | n40 if n41 n52 n53 | n41 || n42 n45 | n42 == n43 n44 | n43 a | n44 b | n45 || n46 n49 | n46 == n47 n48 | n47 b | n48 c | n49 == n50 n51 | n50 a | n51 c | n52 \"isosceles\" | n53 \"scalene\"",
+        "arbol": "tri(a:int,b:int,c:int):str=(if (|| (|| (|| (|| (|| (<= a 0) (<= b 0)) (<= c 0)) (<= (+ a b) c)) (<= (+ a c) b)) (<= (+ b c) a)) \"invalid\" (if (&& (== a b) (== b c)) \"equilateral\" (if (|| (|| (== a b) (== b c)) (== a c)) \"isosceles\" \"scalene\")))",
+        "prefija": "tri(a:int,b:int,c:int):str=if || || || || || <= a 0 <= b 0 <= c 0 <= + a b c <= + a c b <= + b c a \"invalid\" if && == a b == b c \"equilateral\" if || || == a b == b c == a c \"isosceles\" \"scalene\"",
+        "posfija": "tri(a:int,b:int,c:int):str=a 0 <= b 0 <= || c 0 <= || a b + c <= || a c + b <= || b c + a <= || \"invalid\" a b == b c == && \"equilateral\" a b == b c == || a c == || \"isosceles\" \"scalene\" if if if",
+        "filas": "tri(a:int,b:int,c:int):str=root | root if n1 n30 n31 | n1 || n2 n25 | n2 || n3 n20 | n3 || n4 n15 | n4 || n5 n12 | n5 || n6 n9 | n6 <= n7 n8 | n7 a | n8 0 | n9 <= n10 n11 | n10 b | n11 0 | n12 <= n13 n14 | n13 c | n14 0 | n15 <= n16 n19 | n16 + n17 n18 | n17 a | n18 b | n19 c | n20 <= n21 n24 | n21 + n22 n23 | n22 a | n23 c | n24 b | n25 <= n26 n29 | n26 + n27 n28 | n27 b | n28 c | n29 a | n30 \"invalid\" | n31 if n32 n39 n40 | n32 && n33 n36 | n33 == n34 n35 | n34 a | n35 b | n36 == n37 n38 | n37 b | n38 c | n39 \"equilateral\" | n40 if n41 n52 n53 | n41 || n42 n49 | n42 || n43 n46 | n43 == n44 n45 | n44 a | n45 b | n46 == n47 n48 | n47 b | n48 c | n49 == n50 n51 | n50 a | n51 c | n52 \"isosceles\" | n53 \"scalene\"",
         "exp01_implicit_entry": "tri(a:int,b:int,c:int):str=if(a<=0||b<=0||c<=0||a+b<=c||a+c<=b||b+c<=a,\"invalid\",if(a==b&&b==c,\"equilateral\",if(a==b||b==c||a==c,\"isosceles\",\"scalene\")))",
         "exp02_positional_args": "tri(int,int,int):str=if($0<=0||$1<=0||$2<=0||$0+$1<=$2||$0+$2<=$1||$1+$2<=$0,\"invalid\",if($0==$1&&$1==$2,\"equilateral\",if($0==$1||$1==$2||$0==$2,\"isosceles\",\"scalene\")))",
         "exp03_anonymous_locals": "tri(a:int,b:int,c:int):str=if(a<=0||b<=0||c<=0||a+b<=c||a+c<=b||b+c<=a,\"invalid\",if(a==b&&b==c,\"equilateral\",if(a==b||b==c||a==c,\"isosceles\",\"scalene\")))",
         "exp04_type_inferred": "tri(a,b,c)=if(a<=0||b<=0||c<=0||a+b<=c||a+c<=b||b+c<=a,\"invalid\",if(a==b&&b==c,\"equilateral\",if(a==b||b==c||a==c,\"isosceles\",\"scalene\")))",
         "exp05_tokenizer_aware_ops": "tri(a,b,c)=a<=0||b<=0||c<=0||a+b<=c||a+c<=b||b+c<=a?\"invalid\":a==b&&b==c?\"equilateral\":a==b||b==c||a==c?\"isosceles\":\"scalene\"",
         "exp06_compact_fn_refs": "f0(a,b,c)=if(a<=0||b<=0||c<=0||a+b<=c||a+c<=b||b+c<=a,\"invalid\",if(a==b&&b==c,\"equilateral\",if(a==b||b==c||a==c,\"isosceles\",\"scalene\")))",
-        "exp07_fixed_arity_prefix": "tri(a,b,c)=if || || <= a 0 || <= b 0 <= c 0 || <= + a b c || <= + a c b <= + b c a \"invalid\" if && == a b == b c \"equilateral\" if || == a b || == b c == a c \"isosceles\" \"scalene\"",
-        "exp08_semantic_graph": "tri(a,b,c)=<= a 0;<= b 0;<= c 0;|| %1 %2;|| %0 %3;+ a b;<= %5 c;+ a c;<= %7 b;+ b c;<= %9 a;|| %8 %10;|| %6 %11;|| %4 %12;== a b;== b c;&& %14 %15;== a c;|| %15 %17;|| %14 %18;if %19 \"isosceles\" \"scalene\";if %16 \"equilateral\" %20;if %13 \"invalid\" %21",
+        "exp07_fixed_arity_prefix": "tri(a,b,c)=if || || || || || <= a 0 <= b 0 <= c 0 <= + a b c <= + a c b <= + b c a \"invalid\" if && == a b == b c \"equilateral\" if || || == a b == b c == a c \"isosceles\" \"scalene\"",
+        "exp08_semantic_graph": "tri(a,b,c)=<= a 0;<= b 0;|| %0 %1;<= c 0;|| %2 %3;+ a b;<= %5 c;|| %4 %6;+ a c;<= %8 b;|| %7 %9;+ b c;<= %11 a;|| %10 %12;== a b;== b c;&& %14 %15;|| %14 %15;== a c;|| %17 %18;if %19 \"isosceles\" \"scalene\";if %16 \"equilateral\" %20;if %13 \"invalid\" %21",
         "exp09_context_dependent": "f0/3=$0<=0||$1<=0||$2<=0||$0+$1<=$2||$0+$2<=$1||$1+$2<=$0?\"invalid\":$0==$1&&$1==$2?\"equilateral\":$0==$1||$1==$2||$0==$2?\"isosceles\":\"scalene\"",
         "python": "def tri(a,b,c):return \"invalid\" if a<=0 or b<=0 or c<=0 or a+b<=c or a+c<=b or b+c<=a else (\"equilateral\" if a==b and b==c else (\"isosceles\" if a==b or b==c or a==c else \"scalene\"))",
         "rust": "fn tri(a:i64,b:i64,c:i64)->&'static str{if a<=0||b<=0||c<=0||a+b<=c||a+c<=b||b+c<=a{\"invalid\"}else if a==b&&b==c{\"equilateral\"}else if a==b||b==c||a==c{\"isosceles\"}else{\"scalene\"}}"
@@ -2481,36 +2509,36 @@
       ],
       "source": {
         "infija": "is_greeting(s:str):bool=s==\"hola\"||s==\"mañana\"||s==\"café\"\nmain():unit=print(is_greeting(\"mañana\"))",
-        "arbol": "is_greeting(s:str):bool=(|| (== s \"hola\") (|| (== s \"mañana\") (== s \"café\")))\nmain():unit=(print (@is_greeting \"mañana\"))",
-        "prefija": "is_greeting(s:str):bool=|| == s \"hola\" || == s \"mañana\" == s \"café\"\nmain():unit=print @is_greeting \"mañana\"",
-        "posfija": "is_greeting(s:str):bool=s \"hola\" == s \"mañana\" == s \"café\" == || ||\nmain():unit=\"mañana\" @is_greeting print",
-        "filas": "is_greeting(s:str):bool=root | root || n1 n4 | n1 == n2 n3 | n2 s | n3 \"hola\" | n4 || n5 n8 | n5 == n6 n7 | n6 s | n7 \"mañana\" | n8 == n9 n10 | n9 s | n10 \"café\"\nmain():unit=root | root print n1 | n1 @is_greeting n2 | n2 \"mañana\"",
+        "arbol": "is_greeting(s:str):bool=(|| (|| (== s \"hola\") (== s \"mañana\")) (== s \"café\"))\nmain():unit=(print (@is_greeting \"mañana\"))",
+        "prefija": "is_greeting(s:str):bool=|| || == s \"hola\" == s \"mañana\" == s \"café\"\nmain():unit=print @is_greeting \"mañana\"",
+        "posfija": "is_greeting(s:str):bool=s \"hola\" == s \"mañana\" == || s \"café\" == ||\nmain():unit=\"mañana\" @is_greeting print",
+        "filas": "is_greeting(s:str):bool=root | root || n1 n8 | n1 || n2 n5 | n2 == n3 n4 | n3 s | n4 \"hola\" | n5 == n6 n7 | n6 s | n7 \"mañana\" | n8 == n9 n10 | n9 s | n10 \"café\"\nmain():unit=root | root print n1 | n1 @is_greeting n2 | n2 \"mañana\"",
         "exp01_implicit_entry": "is_greeting(s:str):bool=s==\"hola\"||s==\"mañana\"||s==\"café\"\nprint(is_greeting(\"mañana\"))",
         "exp02_positional_args": "is_greeting(str):bool=$0==\"hola\"||$0==\"mañana\"||$0==\"café\"\nprint(is_greeting(\"mañana\"))",
         "exp03_anonymous_locals": "is_greeting(s:str):bool=s==\"hola\"||s==\"mañana\"||s==\"café\"\nprint(is_greeting(\"mañana\"))",
         "exp04_type_inferred": "is_greeting(s)=s==\"hola\"||s==\"mañana\"||s==\"café\"\nprint(is_greeting(\"mañana\"))",
         "exp05_tokenizer_aware_ops": "is_greeting(s)=s==\"hola\"||s==\"mañana\"||s==\"café\"\nprint(is_greeting(\"mañana\"))",
         "exp06_compact_fn_refs": "f0(s)=s==\"hola\"||s==\"mañana\"||s==\"café\"\nprint(f0(\"mañana\"))",
-        "exp07_fixed_arity_prefix": "is_greeting(s)=|| == s \"hola\" || == s \"mañana\" == s \"café\"\nprint is_greeting \"mañana\"",
-        "exp08_semantic_graph": "is_greeting(s)=== s \"hola\";== s \"mañana\";== s \"café\";|| %1 %2;|| %0 %3\nis_greeting \"mañana\";print %0",
+        "exp07_fixed_arity_prefix": "is_greeting(s)=|| || == s \"hola\" == s \"mañana\" == s \"café\"\nprint is_greeting \"mañana\"",
+        "exp08_semantic_graph": "is_greeting(s)=== s \"hola\";== s \"mañana\";|| %0 %1;== s \"café\";|| %2 %3\nis_greeting \"mañana\";print %0",
         "exp09_context_dependent": "f0/1=$0==\"hola\"||$0==\"mañana\"||$0==\"café\"\nprint(f0(\"mañana\"))",
         "python": "def is_greeting(s):return s==\"hola\" or s==\"mañana\" or s==\"café\"\nprint(is_greeting('mañana'))",
         "rust": "fn is_greeting(s:&str)->bool{s==\"hola\"||s==\"mañana\"||s==\"café\"}\nfn main(){println!(\"{}\",is_greeting(\"mañana\"));}"
       },
       "fn_only": {
         "infija": "is_greeting(s:str):bool=s==\"hola\"||s==\"mañana\"||s==\"café\"",
-        "arbol": "is_greeting(s:str):bool=(|| (== s \"hola\") (|| (== s \"mañana\") (== s \"café\")))",
-        "prefija": "is_greeting(s:str):bool=|| == s \"hola\" || == s \"mañana\" == s \"café\"",
-        "posfija": "is_greeting(s:str):bool=s \"hola\" == s \"mañana\" == s \"café\" == || ||",
-        "filas": "is_greeting(s:str):bool=root | root || n1 n4 | n1 == n2 n3 | n2 s | n3 \"hola\" | n4 || n5 n8 | n5 == n6 n7 | n6 s | n7 \"mañana\" | n8 == n9 n10 | n9 s | n10 \"café\"",
+        "arbol": "is_greeting(s:str):bool=(|| (|| (== s \"hola\") (== s \"mañana\")) (== s \"café\"))",
+        "prefija": "is_greeting(s:str):bool=|| || == s \"hola\" == s \"mañana\" == s \"café\"",
+        "posfija": "is_greeting(s:str):bool=s \"hola\" == s \"mañana\" == || s \"café\" == ||",
+        "filas": "is_greeting(s:str):bool=root | root || n1 n8 | n1 || n2 n5 | n2 == n3 n4 | n3 s | n4 \"hola\" | n5 == n6 n7 | n6 s | n7 \"mañana\" | n8 == n9 n10 | n9 s | n10 \"café\"",
         "exp01_implicit_entry": "is_greeting(s:str):bool=s==\"hola\"||s==\"mañana\"||s==\"café\"",
         "exp02_positional_args": "is_greeting(str):bool=$0==\"hola\"||$0==\"mañana\"||$0==\"café\"",
         "exp03_anonymous_locals": "is_greeting(s:str):bool=s==\"hola\"||s==\"mañana\"||s==\"café\"",
         "exp04_type_inferred": "is_greeting(s)=s==\"hola\"||s==\"mañana\"||s==\"café\"",
         "exp05_tokenizer_aware_ops": "is_greeting(s)=s==\"hola\"||s==\"mañana\"||s==\"café\"",
         "exp06_compact_fn_refs": "f0(s)=s==\"hola\"||s==\"mañana\"||s==\"café\"",
-        "exp07_fixed_arity_prefix": "is_greeting(s)=|| == s \"hola\" || == s \"mañana\" == s \"café\"",
-        "exp08_semantic_graph": "is_greeting(s)=== s \"hola\";== s \"mañana\";== s \"café\";|| %1 %2;|| %0 %3",
+        "exp07_fixed_arity_prefix": "is_greeting(s)=|| || == s \"hola\" == s \"mañana\" == s \"café\"",
+        "exp08_semantic_graph": "is_greeting(s)=== s \"hola\";== s \"mañana\";|| %0 %1;== s \"café\";|| %2 %3",
         "exp09_context_dependent": "f0/1=$0==\"hola\"||$0==\"mañana\"||$0==\"café\"",
         "python": "def is_greeting(s):return s==\"hola\" or s==\"mañana\" or s==\"café\"",
         "rust": "fn is_greeting(s:&str)->bool{s==\"hola\"||s==\"mañana\"||s==\"café\"}"
@@ -3085,36 +3113,36 @@
       ],
       "source": {
         "infija": "fast_pow(b:int,e:int):int=if(e==0,1,let(h,fast_pow(b,e/2),if(e%2==0,h*h,b*h*h)))\nmain():unit=print(fast_pow(2,10))",
-        "arbol": "fast_pow(b:int,e:int):int=(if (== e 0) 1 (let:h (@fast_pow b (/ e 2)) (if (== (% e 2) 0) (* h h) (* b (* h h)))))\nmain():unit=(print (@fast_pow 2 10))",
-        "prefija": "fast_pow(b:int,e:int):int=if == e 0 1 let:h @fast_pow b / e 2 if == % e 2 0 * h h * b * h h\nmain():unit=print @fast_pow 2 10",
-        "posfija": "fast_pow(b:int,e:int):int=e 0 == 1 b e 2 / @fast_pow e 2 % 0 == h h * b h h * * if let:h if\nmain():unit=2 10 @fast_pow print",
-        "filas": "fast_pow(b:int,e:int):int=root | root if n1 n4 n5 | n1 == n2 n3 | n2 e | n3 0 | n4 1 | n5 let:h n6 n11 | n6 @fast_pow n7 n8 | n7 b | n8 / n9 n10 | n9 e | n10 2 | n11 if n12 n17 n20 | n12 == n13 n16 | n13 % n14 n15 | n14 e | n15 2 | n16 0 | n17 * n18 n19 | n18 h | n19 h | n20 * n21 n22 | n21 b | n22 * n23 n24 | n23 h | n24 h\nmain():unit=root | root print n1 | n1 @fast_pow n2 n3 | n2 2 | n3 10",
+        "arbol": "fast_pow(b:int,e:int):int=(if (== e 0) 1 (let:h (@fast_pow b (/ e 2)) (if (== (% e 2) 0) (* h h) (* (* b h) h))))\nmain():unit=(print (@fast_pow 2 10))",
+        "prefija": "fast_pow(b:int,e:int):int=if == e 0 1 let:h @fast_pow b / e 2 if == % e 2 0 * h h * * b h h\nmain():unit=print @fast_pow 2 10",
+        "posfija": "fast_pow(b:int,e:int):int=e 0 == 1 b e 2 / @fast_pow e 2 % 0 == h h * b h * h * if let:h if\nmain():unit=2 10 @fast_pow print",
+        "filas": "fast_pow(b:int,e:int):int=root | root if n1 n4 n5 | n1 == n2 n3 | n2 e | n3 0 | n4 1 | n5 let:h n6 n11 | n6 @fast_pow n7 n8 | n7 b | n8 / n9 n10 | n9 e | n10 2 | n11 if n12 n17 n20 | n12 == n13 n16 | n13 % n14 n15 | n14 e | n15 2 | n16 0 | n17 * n18 n19 | n18 h | n19 h | n20 * n21 n24 | n21 * n22 n23 | n22 b | n23 h | n24 h\nmain():unit=root | root print n1 | n1 @fast_pow n2 n3 | n2 2 | n3 10",
         "exp01_implicit_entry": "fast_pow(b:int,e:int):int=if(e==0,1,let(h,fast_pow(b,e/2),if(e%2==0,h*h,b*h*h)))\nprint(fast_pow(2,10))",
         "exp02_positional_args": "fast_pow(int,int):int=if($1==0,1,let(h,fast_pow($0,$1/2),if($1%2==0,h*h,$0*h*h)))\nprint(fast_pow(2,10))",
         "exp03_anonymous_locals": "fast_pow(b:int,e:int):int=if(e==0,1,let(fast_pow(b,e/2),if(e%2==0,_0*_0,b*_0*_0)))\nprint(fast_pow(2,10))",
         "exp04_type_inferred": "fast_pow(b,e)=if(e==0,1,let(h,fast_pow(b,e/2),if(e%2==0,h*h,b*h*h)))\nprint(fast_pow(2,10))",
         "exp05_tokenizer_aware_ops": "fast_pow(b,e)=e==0?1:h=fast_pow(b,e/2);e%2==0?h*h:b*h*h\nprint(fast_pow(2,10))",
         "exp06_compact_fn_refs": "f0(b,e)=if(e==0,1,let(h,f0(b,e/2),if(e%2==0,h*h,b*h*h)))\nprint(f0(2,10))",
-        "exp07_fixed_arity_prefix": "fast_pow(b,e)=if == e 0 1 let:h fast_pow b / e 2 if == % e 2 0 * h h * b * h h\nprint fast_pow 2 10",
-        "exp08_semantic_graph": "fast_pow(b,e)=== e 0;/ e 2;fast_pow b %1;% e 2;== %3 0;* h h;* b %5;if %4 %5 %6;let:h %2 %7;if %0 1 %8\nfast_pow 2 10;print %0",
+        "exp07_fixed_arity_prefix": "fast_pow(b,e)=if == e 0 1 let:h fast_pow b / e 2 if == % e 2 0 * h h * * b h h\nprint fast_pow 2 10",
+        "exp08_semantic_graph": "fast_pow(b,e)=== e 0;/ e 2;fast_pow b %1;% e 2;== %3 0;* h h;* b h;* %6 h;if %4 %5 %7;let:h %2 %8;if %0 1 %9\nfast_pow 2 10;print %0",
         "exp09_context_dependent": "f0/2=$1==0?1:let(f0($0,$1/2),$1%2==0?_0*_0:$0*_0*_0)\nprint(f0(2,10))",
         "python": "def fast_pow(b,e):\n if e==0:return 1\n h=fast_pow(b,e//2)\n return h*h if e%2==0 else b*h*h\nprint(fast_pow(2,10))",
         "rust": "fn fast_pow(b:i64,e:i64)->i64{if e==0{1}else{let h=fast_pow(b,e/2);if e%2==0{h*h}else{b*h*h}}}\nfn main(){println!(\"{}\",fast_pow(2i64,10i64));}"
       },
       "fn_only": {
         "infija": "fast_pow(b:int,e:int):int=if(e==0,1,let(h,fast_pow(b,e/2),if(e%2==0,h*h,b*h*h)))",
-        "arbol": "fast_pow(b:int,e:int):int=(if (== e 0) 1 (let:h (@fast_pow b (/ e 2)) (if (== (% e 2) 0) (* h h) (* b (* h h)))))",
-        "prefija": "fast_pow(b:int,e:int):int=if == e 0 1 let:h @fast_pow b / e 2 if == % e 2 0 * h h * b * h h",
-        "posfija": "fast_pow(b:int,e:int):int=e 0 == 1 b e 2 / @fast_pow e 2 % 0 == h h * b h h * * if let:h if",
-        "filas": "fast_pow(b:int,e:int):int=root | root if n1 n4 n5 | n1 == n2 n3 | n2 e | n3 0 | n4 1 | n5 let:h n6 n11 | n6 @fast_pow n7 n8 | n7 b | n8 / n9 n10 | n9 e | n10 2 | n11 if n12 n17 n20 | n12 == n13 n16 | n13 % n14 n15 | n14 e | n15 2 | n16 0 | n17 * n18 n19 | n18 h | n19 h | n20 * n21 n22 | n21 b | n22 * n23 n24 | n23 h | n24 h",
+        "arbol": "fast_pow(b:int,e:int):int=(if (== e 0) 1 (let:h (@fast_pow b (/ e 2)) (if (== (% e 2) 0) (* h h) (* (* b h) h))))",
+        "prefija": "fast_pow(b:int,e:int):int=if == e 0 1 let:h @fast_pow b / e 2 if == % e 2 0 * h h * * b h h",
+        "posfija": "fast_pow(b:int,e:int):int=e 0 == 1 b e 2 / @fast_pow e 2 % 0 == h h * b h * h * if let:h if",
+        "filas": "fast_pow(b:int,e:int):int=root | root if n1 n4 n5 | n1 == n2 n3 | n2 e | n3 0 | n4 1 | n5 let:h n6 n11 | n6 @fast_pow n7 n8 | n7 b | n8 / n9 n10 | n9 e | n10 2 | n11 if n12 n17 n20 | n12 == n13 n16 | n13 % n14 n15 | n14 e | n15 2 | n16 0 | n17 * n18 n19 | n18 h | n19 h | n20 * n21 n24 | n21 * n22 n23 | n22 b | n23 h | n24 h",
         "exp01_implicit_entry": "fast_pow(b:int,e:int):int=if(e==0,1,let(h,fast_pow(b,e/2),if(e%2==0,h*h,b*h*h)))",
         "exp02_positional_args": "fast_pow(int,int):int=if($1==0,1,let(h,fast_pow($0,$1/2),if($1%2==0,h*h,$0*h*h)))",
         "exp03_anonymous_locals": "fast_pow(b:int,e:int):int=if(e==0,1,let(fast_pow(b,e/2),if(e%2==0,_0*_0,b*_0*_0)))",
         "exp04_type_inferred": "fast_pow(b,e)=if(e==0,1,let(h,fast_pow(b,e/2),if(e%2==0,h*h,b*h*h)))",
         "exp05_tokenizer_aware_ops": "fast_pow(b,e)=e==0?1:h=fast_pow(b,e/2);e%2==0?h*h:b*h*h",
         "exp06_compact_fn_refs": "f0(b,e)=if(e==0,1,let(h,f0(b,e/2),if(e%2==0,h*h,b*h*h)))",
-        "exp07_fixed_arity_prefix": "fast_pow(b,e)=if == e 0 1 let:h fast_pow b / e 2 if == % e 2 0 * h h * b * h h",
-        "exp08_semantic_graph": "fast_pow(b,e)=== e 0;/ e 2;fast_pow b %1;% e 2;== %3 0;* h h;* b %5;if %4 %5 %6;let:h %2 %7;if %0 1 %8",
+        "exp07_fixed_arity_prefix": "fast_pow(b,e)=if == e 0 1 let:h fast_pow b / e 2 if == % e 2 0 * h h * * b h h",
+        "exp08_semantic_graph": "fast_pow(b,e)=== e 0;/ e 2;fast_pow b %1;% e 2;== %3 0;* h h;* b h;* %6 h;if %4 %5 %7;let:h %2 %8;if %0 1 %9",
         "exp09_context_dependent": "f0/2=$1==0?1:let(f0($0,$1/2),$1%2==0?_0*_0:$0*_0*_0)",
         "python": "def fast_pow(b,e):\n if e==0:return 1\n h=fast_pow(b,e//2)\n return h*h if e%2==0 else b*h*h",
         "rust": "fn fast_pow(b:i64,e:i64)->i64{if e==0{1}else{let h=fast_pow(b,e/2);if e%2==0{h*h}else{b*h*h}}}"
@@ -3455,7 +3483,7 @@
         "exp07_fixed_arity_prefix": "safe_ratio_gt(a,b,lim)=&& != b 0 > / a b lim\nprint safe_ratio_gt 10 0 2",
         "exp08_semantic_graph": "safe_ratio_gt(a,b,lim)=!= b 0;/ a b;> %1 lim;&& %0 %2\nsafe_ratio_gt 10 0 2;print %0",
         "exp09_context_dependent": "f0/3=$1!=0&&$0/$1>$2\nprint(f0(10,0,2))",
-        "python": "def safe_ratio_gt(a,b,lim):return b!=0 and int(a/b)>lim\nprint(safe_ratio_gt(10,0,2))",
+        "python": "def tdiv(a,b):return -(abs(a)//abs(b)) if (a<0)^(b<0) else abs(a)//abs(b)\ndef safe_ratio_gt(a,b,lim):return b!=0 and tdiv(a,b)>lim\nprint(safe_ratio_gt(10,0,2))",
         "rust": "fn safe_ratio_gt(a:i64,b:i64,lim:i64)->bool{b!=0&&a/b>lim}\nfn main(){println!(\"{}\",safe_ratio_gt(10i64,0i64,2i64));}"
       },
       "fn_only": {
@@ -3473,7 +3501,7 @@
         "exp07_fixed_arity_prefix": "safe_ratio_gt(a,b,lim)=&& != b 0 > / a b lim",
         "exp08_semantic_graph": "safe_ratio_gt(a,b,lim)=!= b 0;/ a b;> %1 lim;&& %0 %2",
         "exp09_context_dependent": "f0/3=$1!=0&&$0/$1>$2",
-        "python": "def safe_ratio_gt(a,b,lim):return b!=0 and int(a/b)>lim",
+        "python": "def tdiv(a,b):return -(abs(a)//abs(b)) if (a<0)^(b<0) else abs(a)//abs(b)\ndef safe_ratio_gt(a,b,lim):return b!=0 and tdiv(a,b)>lim",
         "rust": "fn safe_ratio_gt(a:i64,b:i64,lim:i64)->bool{b!=0&&a/b>lim}"
       },
       "public_vectors": [
@@ -3518,6 +3546,14 @@
             -1
           ],
           "expected": false
+        },
+        {
+          "args": [
+            4611686018427387907,
+            2,
+            2305843009213693952
+          ],
+          "expected": true
         }
       ]
     },
@@ -3553,7 +3589,7 @@
         "exp07_fixed_arity_prefix": "safe_div(a,b,fb)=if || == b 0 && == a -9223372036854775808 == b -1 fb / a b\nprint safe_div 10 0 -1",
         "exp08_semantic_graph": "safe_div(a,b,fb)=== b 0;== a -9223372036854775808;== b -1;&& %1 %2;|| %0 %3;/ a b;if %4 fb %5\nsafe_div 10 0 -1;print %0",
         "exp09_context_dependent": "f0/3=$1==0||$0==-9223372036854775808&&$1==-1?$2:$0/$1\nprint(f0(10,0,-1))",
-        "python": "def tdiv(a,b):return -(-a//b) if (a<0)^(b<0) else a//b\ndef safe_div(a,b,fb):return fb if b==0 or (a==-9223372036854775808 and b==-1) else tdiv(a,b)\nprint(safe_div(10,0,-1))",
+        "python": "def tdiv(a,b):return -(abs(a)//abs(b)) if (a<0)^(b<0) else abs(a)//abs(b)\ndef safe_div(a,b,fb):return fb if b==0 or (a==-9223372036854775808 and b==-1) else tdiv(a,b)\nprint(safe_div(10,0,-1))",
         "rust": "fn safe_div(a:i64,b:i64,fb:i64)->i64{if b==0||(a==i64::MIN&&b==-1){fb}else{a/b}}\nfn main(){println!(\"{}\",safe_div(10i64,0i64,-1i64));}"
       },
       "fn_only": {
@@ -3571,7 +3607,7 @@
         "exp07_fixed_arity_prefix": "safe_div(a,b,fb)=if || == b 0 && == a -9223372036854775808 == b -1 fb / a b",
         "exp08_semantic_graph": "safe_div(a,b,fb)=== b 0;== a -9223372036854775808;== b -1;&& %1 %2;|| %0 %3;/ a b;if %4 fb %5",
         "exp09_context_dependent": "f0/3=$1==0||$0==-9223372036854775808&&$1==-1?$2:$0/$1",
-        "python": "def tdiv(a,b):return -(-a//b) if (a<0)^(b<0) else a//b\ndef safe_div(a,b,fb):return fb if b==0 or (a==-9223372036854775808 and b==-1) else tdiv(a,b)",
+        "python": "def tdiv(a,b):return -(abs(a)//abs(b)) if (a<0)^(b<0) else abs(a)//abs(b)\ndef safe_div(a,b,fb):return fb if b==0 or (a==-9223372036854775808 and b==-1) else tdiv(a,b)",
         "rust": "fn safe_div(a:i64,b:i64,fb:i64)->i64{if b==0||(a==i64::MIN&&b==-1){fb}else{a/b}}"
       },
       "public_vectors": [
@@ -3600,6 +3636,14 @@
             0
           ],
           "expected": -4611686018427387904
+        },
+        {
+          "args": [
+            9223372036854775807,
+            3,
+            0
+          ],
+          "expected": 3074457345618258602
         },
         {
           "args": [
@@ -3649,7 +3693,7 @@
         "exp07_fixed_arity_prefix": "div_trace(a,b)=seq print a print / a b\ndiv_trace 12 3",
         "exp08_semantic_graph": "div_trace(a,b)=print a;/ a b;print %1;seq %0 %2\ndiv_trace 12 3",
         "exp09_context_dependent": "f0/2=print($0);print($0/$1)\nf0(12,3)",
-        "python": "def div_trace(a,b):\n print(a)\n if b==0:raise ZeroDivisionError()\n print(int(a/b))\ndiv_trace(12,3)",
+        "python": "def tdiv(a,b):\n if a==-9223372036854775808 and b==-1:raise OverflowError()\n return -(abs(a)//abs(b)) if (a<0)^(b<0) else abs(a)//abs(b)\ndef div_trace(a,b):\n print(a)\n print(tdiv(a,b))\ndiv_trace(12,3)",
         "rust": "fn div_trace(a:i64,b:i64){println!(\"{}\",a);println!(\"{}\",a/b);}\nfn main(){div_trace(12i64,3i64);}"
       },
       "fn_only": {
@@ -3667,7 +3711,7 @@
         "exp07_fixed_arity_prefix": "div_trace(a,b)=seq print a print / a b",
         "exp08_semantic_graph": "div_trace(a,b)=print a;/ a b;print %1;seq %0 %2",
         "exp09_context_dependent": "f0/2=print($0);print($0/$1)",
-        "python": "def div_trace(a,b):\n print(a)\n if b==0:raise ZeroDivisionError()\n print(int(a/b))",
+        "python": "def tdiv(a,b):\n if a==-9223372036854775808 and b==-1:raise OverflowError()\n return -(abs(a)//abs(b)) if (a<0)^(b<0) else abs(a)//abs(b)\ndef div_trace(a,b):\n print(a)\n print(tdiv(a,b))",
         "rust": "fn div_trace(a:i64,b:i64){println!(\"{}\",a);println!(\"{}\",a/b);}"
       },
       "public_vectors": [
@@ -3691,11 +3735,27 @@
         },
         {
           "args": [
+            4611686018427387907,
+            2
+          ],
+          "expected_stdout": "4611686018427387907\n2305843009213693953\n",
+          "expected_trap": null
+        },
+        {
+          "args": [
             9,
             0
           ],
           "expected_stdout": "9\n",
           "expected_trap": "R_ZERO"
+        },
+        {
+          "args": [
+            -9223372036854775808,
+            -1
+          ],
+          "expected_stdout": "-9223372036854775808\n",
+          "expected_trap": "R_OVERFLOW"
         }
       ]
     },
@@ -3731,7 +3791,7 @@
         "exp07_fixed_arity_prefix": "checked_div2(a,b,c)=if || == b 0 == c 0 \"err:div0\" STR_CONCAT \"ok:\" TO_STR / / a b c\nprint checked_div2 100 5 2",
         "exp08_semantic_graph": "checked_div2(a,b,c)=== b 0;== c 0;|| %0 %1;/ a b;/ %3 c;TO_STR %4;STR_CONCAT \"ok:\" %5;if %2 \"err:div0\" %6\nchecked_div2 100 5 2;print %0",
         "exp09_context_dependent": "f0/3=$1==0||$2==0?\"err:div0\":str_concat(\"ok:\",to_str($0/$1/$2))\nprint(f0(100,5,2))",
-        "python": "def checked_div2(a,b,c):return \"err:div0\" if b==0 or c==0 else f\"ok:{int(int(a/b)/c)}\"\nprint(checked_div2(100,5,2))",
+        "python": "def tdiv(a,b):return -(abs(a)//abs(b)) if (a<0)^(b<0) else abs(a)//abs(b)\ndef checked_div2(a,b,c):return \"err:div0\" if b==0 or c==0 else f\"ok:{tdiv(tdiv(a,b),c)}\"\nprint(checked_div2(100,5,2))",
         "rust": "fn checked_div2(a:i64,b:i64,c:i64)->String{if b==0||c==0{\"err:div0\".into()}else{format!(\"ok:{}\",(a/b)/c)}}\nfn main(){println!(\"{}\",checked_div2(100i64,5i64,2i64));}"
       },
       "fn_only": {
@@ -3749,7 +3809,7 @@
         "exp07_fixed_arity_prefix": "checked_div2(a,b,c)=if || == b 0 == c 0 \"err:div0\" STR_CONCAT \"ok:\" TO_STR / / a b c",
         "exp08_semantic_graph": "checked_div2(a,b,c)=== b 0;== c 0;|| %0 %1;/ a b;/ %3 c;TO_STR %4;STR_CONCAT \"ok:\" %5;if %2 \"err:div0\" %6",
         "exp09_context_dependent": "f0/3=$1==0||$2==0?\"err:div0\":str_concat(\"ok:\",to_str($0/$1/$2))",
-        "python": "def checked_div2(a,b,c):return \"err:div0\" if b==0 or c==0 else f\"ok:{int(int(a/b)/c)}\"",
+        "python": "def tdiv(a,b):return -(abs(a)//abs(b)) if (a<0)^(b<0) else abs(a)//abs(b)\ndef checked_div2(a,b,c):return \"err:div0\" if b==0 or c==0 else f\"ok:{tdiv(tdiv(a,b),c)}\"",
         "rust": "fn checked_div2(a:i64,b:i64,c:i64)->String{if b==0||c==0{\"err:div0\".into()}else{format!(\"ok:{}\",(a/b)/c)}}"
       },
       "public_vectors": [
@@ -3786,6 +3846,14 @@
             2
           ],
           "expected": "ok:-3"
+        },
+        {
+          "args": [
+            4611686018427387911,
+            2,
+            2
+          ],
+          "expected": "ok:1152921504606846977"
         }
       ]
     },
@@ -3819,7 +3887,7 @@
         "exp07_fixed_arity_prefix": "pos_div(a,b)=seq ASSERT > b 0 \"b_pos\" / a b\nprint pos_div 20 4",
         "exp08_semantic_graph": "pos_div(a,b)=> b 0;ASSERT %0 \"b_pos\";/ a b;seq %1 %2\npos_div 20 4;print %0",
         "exp09_context_dependent": "f0/2=assert($1>0,\"b_pos\");$0/$1\nprint(f0(20,4))",
-        "python": "def pos_div(a,b):\n assert b>0,\"b_pos\"\n return int(a/b)\nprint(pos_div(20,4))",
+        "python": "def tdiv(a,b):return -(abs(a)//abs(b)) if (a<0)^(b<0) else abs(a)//abs(b)\ndef pos_div(a,b):\n assert b>0,\"b_pos\"\n return tdiv(a,b)\nprint(pos_div(20,4))",
         "rust": "fn pos_div(a:i64,b:i64)->i64{assert!(b>0,\"b_pos\");a/b}\nfn main(){println!(\"{}\",pos_div(20i64,4i64));}"
       },
       "fn_only": {
@@ -3837,7 +3905,7 @@
         "exp07_fixed_arity_prefix": "pos_div(a,b)=seq ASSERT > b 0 \"b_pos\" / a b",
         "exp08_semantic_graph": "pos_div(a,b)=> b 0;ASSERT %0 \"b_pos\";/ a b;seq %1 %2",
         "exp09_context_dependent": "f0/2=assert($1>0,\"b_pos\");$0/$1",
-        "python": "def pos_div(a,b):\n assert b>0,\"b_pos\"\n return int(a/b)",
+        "python": "def tdiv(a,b):return -(abs(a)//abs(b)) if (a<0)^(b<0) else abs(a)//abs(b)\ndef pos_div(a,b):\n assert b>0,\"b_pos\"\n return tdiv(a,b)",
         "rust": "fn pos_div(a:i64,b:i64)->i64{assert!(b>0,\"b_pos\");a/b}"
       },
       "public_vectors": [
@@ -3857,6 +3925,14 @@
             2
           ],
           "expected": 7,
+          "expected_trap": null
+        },
+        {
+          "args": [
+            -4611686018427387907,
+            2
+          ],
+          "expected": -2305843009213693953,
           "expected_trap": null
         },
         {
@@ -4704,7 +4780,7 @@
         "exp07_fixed_arity_prefix": "safe_inv(n)=if == n 0 0 / 100 n\nprint safe_inv 5",
         "exp08_semantic_graph": "safe_inv(n)=== n 0;/ 100 n;if %0 0 %1\nsafe_inv 5;print %0",
         "exp09_context_dependent": "f0/1=$0==0?0:100/$0\nprint(f0(5))",
-        "python": "def safe_inv(n):return 0 if n==0 else int(100/n)\nprint(safe_inv(5))",
+        "python": "def tdiv(a,b):return -(abs(a)//abs(b)) if (a<0)^(b<0) else abs(a)//abs(b)\ndef safe_inv(n):return 0 if n==0 else tdiv(100,n)\nprint(safe_inv(5))",
         "rust": "fn safe_inv(n:i64)->i64{if n==0{0}else{100/n}}\nfn main(){println!(\"{}\",safe_inv(5i64));}"
       },
       "fn_only": {
@@ -4722,7 +4798,7 @@
         "exp07_fixed_arity_prefix": "safe_inv(n)=if == n 0 0 / 100 n",
         "exp08_semantic_graph": "safe_inv(n)=== n 0;/ 100 n;if %0 0 %1",
         "exp09_context_dependent": "f0/1=$0==0?0:100/$0",
-        "python": "def safe_inv(n):return 0 if n==0 else int(100/n)",
+        "python": "def tdiv(a,b):return -(abs(a)//abs(b)) if (a<0)^(b<0) else abs(a)//abs(b)\ndef safe_inv(n):return 0 if n==0 else tdiv(100,n)",
         "rust": "fn safe_inv(n:i64)->i64{if n==0{0}else{100/n}}"
       },
       "public_vectors": [
@@ -4776,7 +4852,7 @@
           "exp07_fixed_arity_prefix": "safe_inv(n)=/ 100 n\nprint safe_inv 5",
           "exp08_semantic_graph": "safe_inv(n)=/ 100 n\nsafe_inv 5;print %0",
           "exp09_context_dependent": "f0/1=100/$0\nprint(f0(5))",
-          "python": "def safe_inv(n):return int(100/n)\nprint(safe_inv(5))",
+          "python": "def tdiv(a,b):return -(abs(a)//abs(b)) if (a<0)^(b<0) else abs(a)//abs(b)\ndef safe_inv(n):return tdiv(100,n)\nprint(safe_inv(5))",
           "rust": "fn safe_inv(n:i64)->i64{100/n}\nfn main(){println!(\"{}\",safe_inv(5i64));}"
         },
         "base_fn_only": {
@@ -4794,7 +4870,7 @@
           "exp07_fixed_arity_prefix": "safe_inv(n)=/ 100 n",
           "exp08_semantic_graph": "safe_inv(n)=/ 100 n",
           "exp09_context_dependent": "f0/1=100/$0",
-          "python": "def safe_inv(n):return int(100/n)",
+          "python": "def tdiv(a,b):return -(abs(a)//abs(b)) if (a<0)^(b<0) else abs(a)//abs(b)\ndef safe_inv(n):return tdiv(100,n)",
           "rust": "fn safe_inv(n:i64)->i64{100/n}"
         },
         "patch_exp10": "@p fn:safe_inv / -> if(n==0,0,$self)",

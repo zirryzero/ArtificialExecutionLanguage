@@ -29,6 +29,7 @@ Outputs:
 
 from __future__ import annotations
 
+import difflib
 import hashlib
 import json
 import os
@@ -126,6 +127,42 @@ SPEC_GUIDES: dict[str, str] = {
         "Rust 2021: Write minimal valid Rust function(s) using i64/bool/&str/Vec matching exact specification and standard library only."
     ),
 }
+
+# Equivalent edit-format prompt guides for matched-context edit comparison (P1 #10)
+EDIT_FORMAT_GUIDES: dict[str, str] = {
+    "full_rewrite": "Edit format: Return the entire updated module source code with no extra text.",
+    "localized_fn_replace": "Edit format: Return ONLY the updated definition(s) of modified function(s).",
+    "search_replace": "Edit format: Emit minimal search/replace block `<<<\\nold\\n===\\nnew\\n>>>` for changed lines only.",
+    "unified_diff": "Edit format: Emit a minimal unified diff (`@@ ... @@`, `-old`, `+new`) with zero context lines.",
+    "exp10_structural_patch": SPEC_GUIDES["exp10_incremental_patch"],
+}
+
+
+def _make_search_replace(old_src: str, new_src: str) -> str:
+    old_lines = old_src.splitlines()
+    new_lines = new_src.splitlines()
+    sm = difflib.SequenceMatcher(None, old_lines, new_lines)
+    blocks = []
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag != "equal":
+            o = "\n".join(old_lines[i1:i2])
+            n = "\n".join(new_lines[j1:j2])
+            blocks.append(f"<<<\n{o}\n===\n{n}\n>>>")
+    return "\n".join(blocks)
+
+
+def _make_unified_diff(old_src: str, new_src: str) -> str:
+    diff_lines = list(
+        difflib.unified_diff(
+            old_src.splitlines(),
+            new_src.splitlines(),
+            lineterm="",
+            n=0,
+        )
+    )
+    # Strip standard ---/+++ file header boilerplate to measure minimal hunk cost
+    hunks = [ln for ln in diff_lines if not ln.startswith("--- ") and not ln.startswith("+++ ")]
+    return "\n".join(hunks)
 
 
 class ProviderAdapter:
@@ -313,7 +350,11 @@ def main() -> int:
             unique_texts.append(s)
         return text_to_idx[s]
 
-    # Intern corpus texts (source, fn_only, prompts, modifications)
+    # Intern corpus texts (source, fn_only, prompts, modifications, matched-context textual edits)
+    matched_edit_variants = ["infija", "exp04_type_inferred", "exp05_tokenizer_aware_ops", "exp07_fixed_arity_prefix", "python", "rust"]
+    mod_sr_texts: dict[tuple[str, str], str] = {}
+    mod_ud_texts: dict[tuple[str, str], str] = {}
+
     for t in tasks:
         for v in variants:
             intern(t["source"][v])
@@ -327,18 +368,25 @@ def main() -> int:
                 intern(mod["base_fn_only"][v])
             intern(mod["patch_exp10"])
             intern(f"Edit task: {mod['edit_instruction']}")
-            # Localized target-function-only modified code
             target_fns = set(mod["modified_entity_ids"])
             for v in variants:
                 lines = t["fn_only"][v].splitlines()
                 if len(target_fns) == 1 and len(lines) > 1:
-                    # Keep only the modified function line (first line for mod_swap_helper_body_only)
                     intern(lines[0])
                 else:
                     intern(t["fn_only"][v])
+            for v in matched_edit_variants:
+                sr = _make_search_replace(mod["base_fn_only"][v], t["fn_only"][v])
+                ud = _make_unified_diff(mod["base_fn_only"][v], t["fn_only"][v])
+                mod_sr_texts[(t["id"], v)] = sr
+                mod_ud_texts[(t["id"], v)] = ud
+                intern(sr)
+                intern(ud)
 
-    # Intern spec guides
+    # Intern spec guides & edit format guides
     for g in SPEC_GUIDES.values():
+        intern(g)
+    for g in EDIT_FORMAT_GUIDES.values():
         intern(g)
 
     # Intern semantic primitives
@@ -520,6 +568,60 @@ def main() -> int:
                 case_row["localized_target_fn_tokens"][v] = lr
             per_mod_case.append(case_row)
 
+        # Matched-context edit comparison (P1 #10): structural patch vs localized textual edits
+        # under identical base_fn_only input context + edit instruction + format guide
+        instr_sum = sum(count(pk, f"Edit task: {t['modification']['edit_instruction']}") for t in mod_tasks)
+        base_fn_ctx_sums = {
+            v: sum(count(pk, t["modification"]["base_fn_only"][v]) for t in mod_tasks)
+            for v in matched_edit_variants
+        }
+        sr_out_sums = {v: sum(count(pk, mod_sr_texts[(t["id"], v)]) for t in mod_tasks) for v in matched_edit_variants}
+        ud_out_sums = {v: sum(count(pk, mod_ud_texts[(t["id"], v)]) for t in mod_tasks) for v in matched_edit_variants}
+        edit_guides_tok = {k: count(pk, g) for k, g in EDIT_FORMAT_GUIDES.items()}
+
+        n_mod = len(mod_tasks)
+        matched_context_comparison: dict[str, Any] = {}
+        for v in matched_edit_variants:
+            base_in = base_fn_ctx_sums[v] + instr_sum
+            matched_context_comparison[v] = {
+                "input_base_plus_instruction_tokens": base_in,
+                "strategies": {
+                    "full_fn_rewrite": {
+                        "output_tokens": fn_rewrite_sums[v],
+                        "format_guide_tokens": edit_guides_tok["full_rewrite"],
+                        "cold_total_tokens": base_in + n_mod * edit_guides_tok["full_rewrite"] + fn_rewrite_sums[v],
+                        "repeated_cached_total_tokens": base_in + edit_guides_tok["full_rewrite"] + fn_rewrite_sums[v],
+                    },
+                    "localized_fn_replace": {
+                        "output_tokens": local_fn_only_sums[v],
+                        "format_guide_tokens": edit_guides_tok["localized_fn_replace"],
+                        "cold_total_tokens": base_in + n_mod * edit_guides_tok["localized_fn_replace"] + local_fn_only_sums[v],
+                        "repeated_cached_total_tokens": base_in + edit_guides_tok["localized_fn_replace"] + local_fn_only_sums[v],
+                    },
+                    "search_replace_hunk": {
+                        "output_tokens": sr_out_sums[v],
+                        "format_guide_tokens": edit_guides_tok["search_replace"],
+                        "cold_total_tokens": base_in + n_mod * edit_guides_tok["search_replace"] + sr_out_sums[v],
+                        "repeated_cached_total_tokens": base_in + edit_guides_tok["search_replace"] + sr_out_sums[v],
+                    },
+                    "unified_diff_hunk": {
+                        "output_tokens": ud_out_sums[v],
+                        "format_guide_tokens": edit_guides_tok["unified_diff"],
+                        "cold_total_tokens": base_in + n_mod * edit_guides_tok["unified_diff"] + ud_out_sums[v],
+                        "repeated_cached_total_tokens": base_in + edit_guides_tok["unified_diff"] + ud_out_sums[v],
+                    },
+                },
+            }
+        # Structural patch exp10 evaluated against `infija` and `exp05` base contexts
+        for base_v in ("infija", "exp05_tokenizer_aware_ops"):
+            base_in = base_fn_ctx_sums[base_v] + instr_sum
+            matched_context_comparison[base_v]["strategies"]["exp10_structural_patch"] = {
+                "output_tokens": patch_exp10_sum,
+                "format_guide_tokens": edit_guides_tok["exp10_structural_patch"],
+                "cold_total_tokens": base_in + n_mod * edit_guides_tok["exp10_structural_patch"] + patch_exp10_sum,
+                "repeated_cached_total_tokens": base_in + edit_guides_tok["exp10_structural_patch"] + patch_exp10_sum,
+            }
+
         incremental_edits[pk] = {
             "task_count": len(mod_tasks),
             "base_input_context_sums": base_context_sums,
@@ -531,6 +633,7 @@ def main() -> int:
             "exp10_savings_vs_infija_full_pct": round(((full_rewrite_sums["infija"] - patch_exp10_sum) / full_rewrite_sums["infija"]) * 100.0, 2),
             "exp10_savings_vs_python_full_pct": round(((full_rewrite_sums["python"] - patch_exp10_sum) / full_rewrite_sums["python"]) * 100.0, 2),
             "exp10_savings_vs_rust_full_pct": round(((full_rewrite_sums["rust"] - patch_exp10_sum) / full_rewrite_sums["rust"]) * 100.0, 2),
+            "matched_context_edit_comparison": matched_context_comparison,
             "phase0_precedence_edit_case": {k: count(pk, v) for k, v in p0_edit.items()},
             "cases": per_mod_case,
         }
@@ -589,8 +692,40 @@ def main() -> int:
             row_obj["tokens_o200k"][v] = count("openai_o200k_base", t["source"][v])
         task_matrix.append(row_obj)
 
+    # Compare against archived Phase 1A summary (P1 #13 artifact preservation & delta tracking)
+    archive_p1a = REPO_ROOT / "benchmarks" / "phase1" / "archive" / "phase1a_tokenization_summary.json"
+    phase1a_delta: dict[str, Any] | None = None
+    if archive_p1a.exists():
+        p1a = json.loads(archive_p1a.read_text(encoding="utf-8"))
+        phase1a_delta = {
+            "archived_snapshot": "benchmarks/phase1/archive/phase1a_tokenization_summary.json",
+            "reason_for_change": (
+                "Phase 1B replaced floating-point `int(a/b)` with exact arbitrary-precision `tdiv(a,b)` in "
+                "Python references (P1 #6) and normalized 3 right-nested AXL ASTs to canonical left-associative "
+                "form verified by independent round-trip parsers (P1 #7)."
+            ),
+            "o200k_base_source_deltas": {
+                v: totals_source["openai_o200k_base"][v] - p1a["totals_source"]["openai_o200k_base"][v]
+                for v in variants
+            },
+        }
+
+    # Explicit cost-dimension separation (P1 #9)
+    separated_cost_schema_o200k = {
+        v: {
+            "source_output_tokens_total": totals_source["openai_o200k_base"][v],
+            "source_output_tokens_avg": round(totals_source["openai_o200k_base"][v] / len(tasks), 2),
+            "input_guide_tokens": spec_tokens["openai_o200k_base"][v],
+            "input_task_prompt_tokens_avg": context_analysis["openai_o200k_base"][v]["avg_task_prompt_tokens"],
+            "reasoning_tokens": None,
+            "retry_tokens": None,
+            "total_tokens_per_solved_task": None,
+        }
+        for v in variants
+    }
+
     full_output = {
-        "schema": 2,
+        "schema": 3,
         "mode": "fixed_corpus_multi_provider",
         "corpus_task_count": len(tasks),
         "variant_count": len(variants),
@@ -600,6 +735,9 @@ def main() -> int:
             "status": "unexecuted_in_tokenization_lab",
             "model": None,
             "latency_ms": None,
+            "reasoning_tokens": None,
+            "retry_tokens": None,
+            "tokens_per_solved_task": None,
             "first_attempt_correctness": None,
             "syntax_validity": None,
             "semantic_validity": None,
@@ -607,6 +745,8 @@ def main() -> int:
             "correction_attempts": None,
             "total_task_completion_cost_usd": None,
         },
+        "phase1a_vs_phase1b_delta": phase1a_delta,
+        "separated_cost_o200k": separated_cost_schema_o200k,
         "providers": provider_meta,
         "utf8_bytes_totals": {"source": bytes_source, "fn_only": bytes_fn_only},
         "totals_source": totals_source,
@@ -625,12 +765,14 @@ def main() -> int:
     }
 
     summary_output = {
-        "schema": 2,
+        "schema": 3,
         "mode": "fixed_corpus_multi_provider_summary",
         "corpus_task_count": len(tasks),
         "variant_count": len(variants),
         "provider_count": len(providers),
         "total_source_observations": len(tasks) * len(variants) * len(providers),
+        "phase1a_vs_phase1b_delta": phase1a_delta,
+        "separated_cost_o200k": separated_cost_schema_o200k,
         "providers": provider_meta,
         "utf8_bytes_totals": {"source": bytes_source, "fn_only": bytes_fn_only},
         "totals_source": totals_source,

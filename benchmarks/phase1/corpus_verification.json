@@ -3,28 +3,28 @@
   "mode": "cross_language_reference_parity",
   "task_count": 54,
   "python": {
-    "passed": 250,
-    "total": 250
+    "passed": 260,
+    "total": 260
   },
   "rust": {
     "compiled": true,
     "exit_code": 0,
-    "passed": 250,
-    "total": 250,
-    "stderr": "\nthread 'main' (12848) panicked at C:\\Users\\harol\\AppData\\Local\\Temp\\axl_p1_rust_1q4z0nwq\\verify_all.rs:175:62:\nattempt to divide by zero\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\nthread 'main' (12848) panicked at C:\\Users\\harol\\AppData\\Local\\Temp\\axl_p1_rust_1q4z0nwq\\verify_all.rs:183:34:\nb_pos\n\nthread 'main' (12848) panicked at C:\\Users\\harol\\AppData\\Local\\Temp\\axl_p1_rust_1q4z0nwq\\verify_all.rs:183:34:\nb_pos\n"
+    "passed": 260,
+    "total": 260,
+    "stderr": "\nthread 'main' (30188) panicked at C:\\Users\\harol\\AppData\\Local\\Temp\\axl_p1_rust_9xfenzik\\verify_all.rs:175:62:\nattempt to divide by zero\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\nthread 'main' (30188) panicked at C:\\Users\\harol\\AppData\\Local\\Temp\\axl_p1_rust_9xfenzik\\verify_all.rs:175:62:\nattempt to divide with overflow\n\nthread 'main' (30188) panicked at C:\\Users\\harol\\AppData\\Local\\Temp\\axl_p1_rust_9xfenzik\\verify_all.rs:183:34:\nb_pos\n\nthread 'main' (30188) panicked at C:\\Users\\harol\\AppData\\Local\\Temp\\axl_p1_rust_9xfenzik\\verify_all.rs:183:34:\nb_pos\n"
   },
   "axl_v0_1_evaluator": {
-    "passed": 206,
-    "total": 206
+    "passed": 214,
+    "total": 214
   },
-  "corpus_sha256": "a693efb65fa228b37fb31df60af37397278c582f1cf39674c661bee2fb5b3fc0",
+  "corpus_sha256": "1adaec1f3fe3193c6e0b30a0a6f47e22f58460b570768e084f42070318102da9",
   "tasks": [
     {
       "id": "arith_precedence_linear",
       "category": "arithmetic",
       "status": "executable_v0_1",
-      "python_vectors": "5/5",
-      "axl_eval_vectors": "5/5"
+      "python_vectors": "6/6",
+      "axl_eval_vectors": "6/6"
     },
     {
       "id": "arith_quadratic_eval",
@@ -44,15 +44,15 @@
       "id": "arith_midpoint_trunc",
       "category": "arithmetic",
       "status": "executable_v0_1",
-      "python_vectors": "5/5",
-      "axl_eval_vectors": "5/5"
+      "python_vectors": "7/7",
+      "axl_eval_vectors": "7/7"
     },
     {
       "id": "arith_celsius_to_f",
       "category": "arithmetic",
       "status": "executable_v0_1",
-      "python_vectors": "5/5",
-      "axl_eval_vectors": "5/5"
+      "python_vectors": "6/6",
+      "axl_eval_vectors": "6/6"
     },
     {
       "id": "arith_weighted_let",
@@ -289,35 +289,35 @@
       "id": "err_short_circuit_div0",
       "category": "error_handling",
       "status": "executable_v0_1",
-      "python_vectors": "5/5",
-      "axl_eval_vectors": "5/5"
+      "python_vectors": "6/6",
+      "axl_eval_vectors": "6/6"
     },
     {
       "id": "err_safe_div_sentinel",
       "category": "error_handling",
       "status": "executable_v0_1",
-      "python_vectors": "5/5",
-      "axl_eval_vectors": "5/5"
+      "python_vectors": "6/6",
+      "axl_eval_vectors": "6/6"
     },
     {
       "id": "err_partial_output_before_trap",
       "category": "error_handling",
       "status": "executable_v0_1",
-      "python_vectors": "3/3",
-      "axl_eval_vectors": "3/3"
+      "python_vectors": "5/5",
+      "axl_eval_vectors": "5/5"
     },
     {
       "id": "err_result_chain",
       "category": "error_handling",
       "status": "exploratory_future",
-      "python_vectors": "4/4",
+      "python_vectors": "5/5",
       "axl_eval_vectors": "exploratory_not_in_v0_1"
     },
     {
       "id": "err_assert_precondition",
       "category": "error_handling",
       "status": "exploratory_future",
-      "python_vectors": "4/4",
+      "python_vectors": "5/5",
       "axl_eval_vectors": "exploratory_not_in_v0_1"
     },
     {

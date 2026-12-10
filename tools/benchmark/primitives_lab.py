@@ -457,24 +457,20 @@ PRIMITIVES: list[dict[str, Any]] = [
 
 
 def verify_python_and_rust() -> dict[str, Any]:
+    from generation_framework.sandbox import run_isolated_python_vectors
+
     py_passed = 0
     py_total = 0
     for p in PRIMITIVES:
-        ns: dict[str, Any] = {}
-        exec(p["python_impl"], ns, ns)
-        fn = ns[p["entry_fn"]]
-        for vec in p["test_vectors"]:
-            py_total += 1
-            exp_trap = vec.get("expected_trap")
-            trap = None
-            val = None
-            try:
-                val = fn(*vec["args"])
-            except AssertionError:
-                trap = "R_ASSERT"
-            ok = (trap == exp_trap) if exp_trap else (trap is None and val == vec["expected"])
-            assert ok, f"Python failed for primitive {p['name']}: got val={val} trap={trap}, expected={vec}"
-            py_passed += 1
+        ok, err, _sbx = run_isolated_python_vectors(
+            p["python_impl"],
+            entry_fn=p["entry_fn"],
+            ret_type=p["return_type"],
+            vectors=p["test_vectors"],
+        )
+        assert ok, f"Python failed for primitive {p['name']}: {err}"
+        py_total += len(p["test_vectors"])
+        py_passed += len(p["test_vectors"])
 
     # Verify all 11 Rust implementations compile and pass all vectors
     lines = ["use std::panic;"]

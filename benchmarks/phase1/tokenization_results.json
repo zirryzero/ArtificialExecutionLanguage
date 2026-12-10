@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 3,
   "mode": "fixed_corpus_multi_provider",
   "corpus_task_count": 54,
   "variant_count": 16,
@@ -9,12 +9,183 @@
     "status": "unexecuted_in_tokenization_lab",
     "model": null,
     "latency_ms": null,
+    "reasoning_tokens": null,
+    "retry_tokens": null,
+    "tokens_per_solved_task": null,
     "first_attempt_correctness": null,
     "syntax_validity": null,
     "semantic_validity": null,
     "functional_test_success": null,
     "correction_attempts": null,
     "total_task_completion_cost_usd": null
+  },
+  "phase1a_vs_phase1b_delta": {
+    "archived_snapshot": "benchmarks/phase1/archive/phase1a_tokenization_summary.json",
+    "reason_for_change": "Phase 1B replaced floating-point `int(a/b)` with exact arbitrary-precision `tdiv(a,b)` in Python references (P1 #6) and normalized 3 right-nested AXL ASTs to canonical left-associative form verified by independent round-trip parsers (P1 #7).",
+    "o200k_base_source_deltas": {
+      "infija": 0,
+      "arbol": 1,
+      "prefija": 0,
+      "posfija": 0,
+      "filas": 0,
+      "exp01_implicit_entry": 0,
+      "exp02_positional_args": 0,
+      "exp03_anonymous_locals": 0,
+      "exp04_type_inferred": 0,
+      "exp05_tokenizer_aware_ops": 0,
+      "exp06_compact_fn_refs": 0,
+      "exp07_fixed_arity_prefix": 0,
+      "exp08_semantic_graph": 4,
+      "exp09_context_dependent": 0,
+      "python": 276,
+      "rust": 0
+    }
+  },
+  "separated_cost_o200k": {
+    "infija": {
+      "source_output_tokens_total": 2252,
+      "source_output_tokens_avg": 41.7,
+      "input_guide_tokens": 97,
+      "input_task_prompt_tokens_avg": 38.13,
+      "reasoning_tokens": null,
+      "retry_tokens": null,
+      "total_tokens_per_solved_task": null
+    },
+    "arbol": {
+      "source_output_tokens_total": 2723,
+      "source_output_tokens_avg": 50.43,
+      "input_guide_tokens": 92,
+      "input_task_prompt_tokens_avg": 38.13,
+      "reasoning_tokens": null,
+      "retry_tokens": null,
+      "total_tokens_per_solved_task": null
+    },
+    "prefija": {
+      "source_output_tokens_total": 2395,
+      "source_output_tokens_avg": 44.35,
+      "input_guide_tokens": 67,
+      "input_task_prompt_tokens_avg": 38.13,
+      "reasoning_tokens": null,
+      "retry_tokens": null,
+      "total_tokens_per_solved_task": null
+    },
+    "posfija": {
+      "source_output_tokens_total": 2279,
+      "source_output_tokens_avg": 42.2,
+      "input_guide_tokens": 67,
+      "input_task_prompt_tokens_avg": 38.13,
+      "reasoning_tokens": null,
+      "retry_tokens": null,
+      "total_tokens_per_solved_task": null
+    },
+    "filas": {
+      "source_output_tokens_total": 6987,
+      "source_output_tokens_avg": 129.39,
+      "input_guide_tokens": 68,
+      "input_task_prompt_tokens_avg": 38.13,
+      "reasoning_tokens": null,
+      "retry_tokens": null,
+      "total_tokens_per_solved_task": null
+    },
+    "exp01_implicit_entry": {
+      "source_output_tokens_total": 2036,
+      "source_output_tokens_avg": 37.7,
+      "input_guide_tokens": 94,
+      "input_task_prompt_tokens_avg": 38.13,
+      "reasoning_tokens": null,
+      "retry_tokens": null,
+      "total_tokens_per_solved_task": null
+    },
+    "exp02_positional_args": {
+      "source_output_tokens_total": 2128,
+      "source_output_tokens_avg": 39.41,
+      "input_guide_tokens": 60,
+      "input_task_prompt_tokens_avg": 38.13,
+      "reasoning_tokens": null,
+      "retry_tokens": null,
+      "total_tokens_per_solved_task": null
+    },
+    "exp03_anonymous_locals": {
+      "source_output_tokens_total": 2043,
+      "source_output_tokens_avg": 37.83,
+      "input_guide_tokens": 63,
+      "input_task_prompt_tokens_avg": 38.13,
+      "reasoning_tokens": null,
+      "retry_tokens": null,
+      "total_tokens_per_solved_task": null
+    },
+    "exp04_type_inferred": {
+      "source_output_tokens_total": 1775,
+      "source_output_tokens_avg": 32.87,
+      "input_guide_tokens": 55,
+      "input_task_prompt_tokens_avg": 38.13,
+      "reasoning_tokens": null,
+      "retry_tokens": null,
+      "total_tokens_per_solved_task": null
+    },
+    "exp05_tokenizer_aware_ops": {
+      "source_output_tokens_total": 1691,
+      "source_output_tokens_avg": 31.31,
+      "input_guide_tokens": 43,
+      "input_task_prompt_tokens_avg": 38.13,
+      "reasoning_tokens": null,
+      "retry_tokens": null,
+      "total_tokens_per_solved_task": null
+    },
+    "exp06_compact_fn_refs": {
+      "source_output_tokens_total": 1780,
+      "source_output_tokens_avg": 32.96,
+      "input_guide_tokens": 41,
+      "input_task_prompt_tokens_avg": 38.13,
+      "reasoning_tokens": null,
+      "retry_tokens": null,
+      "total_tokens_per_solved_task": null
+    },
+    "exp07_fixed_arity_prefix": {
+      "source_output_tokens_total": 1824,
+      "source_output_tokens_avg": 33.78,
+      "input_guide_tokens": 42,
+      "input_task_prompt_tokens_avg": 38.13,
+      "reasoning_tokens": null,
+      "retry_tokens": null,
+      "total_tokens_per_solved_task": null
+    },
+    "exp08_semantic_graph": {
+      "source_output_tokens_total": 2663,
+      "source_output_tokens_avg": 49.31,
+      "input_guide_tokens": 48,
+      "input_task_prompt_tokens_avg": 38.13,
+      "reasoning_tokens": null,
+      "retry_tokens": null,
+      "total_tokens_per_solved_task": null
+    },
+    "exp09_context_dependent": {
+      "source_output_tokens_total": 1881,
+      "source_output_tokens_avg": 34.83,
+      "input_guide_tokens": 58,
+      "input_task_prompt_tokens_avg": 38.13,
+      "reasoning_tokens": null,
+      "retry_tokens": null,
+      "total_tokens_per_solved_task": null
+    },
+    "python": {
+      "source_output_tokens_total": 2288,
+      "source_output_tokens_avg": 42.37,
+      "input_guide_tokens": 29,
+      "input_task_prompt_tokens_avg": 38.13,
+      "reasoning_tokens": null,
+      "retry_tokens": null,
+      "total_tokens_per_solved_task": null
+    },
+    "rust": {
+      "source_output_tokens_total": 2897,
+      "source_output_tokens_avg": 53.65,
+      "input_guide_tokens": 29,
+      "input_task_prompt_tokens_avg": 38.13,
+      "reasoning_tokens": null,
+      "retry_tokens": null,
+      "total_tokens_per_solved_task": null
+    }
   },
   "providers": {
     "openai_p50k_base": {
@@ -26,8 +197,8 @@
       "vocab_size": 50281,
       "official_status": "official_openai_reference",
       "limitations": "Historical OpenAI GPT-3/Codex vocabulary; retained for Phase 0 continuity and code-era contrast.",
-      "texts_measured": 1838,
-      "roundtrip_exact_count": 1838,
+      "texts_measured": 1899,
+      "roundtrip_exact_count": 1899,
       "roundtrip_exact_rate": 1.0,
       "total_unk_tokens": 0
     },
@@ -40,8 +211,8 @@
       "vocab_size": 100277,
       "official_status": "official_openai_reference",
       "limitations": "Official OpenAI GPT-4 / GPT-3.5-turbo vocabulary; excludes chat framing special tokens.",
-      "texts_measured": 1838,
-      "roundtrip_exact_count": 1838,
+      "texts_measured": 1899,
+      "roundtrip_exact_count": 1899,
       "roundtrip_exact_rate": 1.0,
       "total_unk_tokens": 0
     },
@@ -54,8 +225,8 @@
       "vocab_size": 200019,
       "official_status": "official_openai_reference",
       "limitations": "Official OpenAI GPT-4o / o1 / o3 vocabulary; excludes chat framing special tokens.",
-      "texts_measured": 1838,
-      "roundtrip_exact_count": 1838,
+      "texts_measured": 1899,
+      "roundtrip_exact_count": 1899,
       "roundtrip_exact_rate": 1.0,
       "total_unk_tokens": 0
     },
@@ -68,8 +239,8 @@
       "vocab_size": 151665,
       "official_status": "official_open_weight_tokenizer",
       "limitations": "Official Qwen2.5-Coder tokenizer; measured without chat template special tokens.",
-      "texts_measured": 1838,
-      "roundtrip_exact_count": 1838,
+      "texts_measured": 1899,
+      "roundtrip_exact_count": 1899,
       "roundtrip_exact_rate": 1.0,
       "total_unk_tokens": 0
     },
@@ -82,8 +253,8 @@
       "vocab_size": 128815,
       "official_status": "official_open_weight_tokenizer",
       "limitations": "Official DeepSeek-V3 tokenizer; measured without chat template special tokens.",
-      "texts_measured": 1838,
-      "roundtrip_exact_count": 1838,
+      "texts_measured": 1899,
+      "roundtrip_exact_count": 1899,
       "roundtrip_exact_rate": 1.0,
       "total_unk_tokens": 0
     },
@@ -96,8 +267,8 @@
       "vocab_size": 49152,
       "official_status": "official_open_weight_tokenizer",
       "limitations": "Official StarCoder2 code-specialized tokenizer; smaller 49k vocabulary highlights syntax sensitivity.",
-      "texts_measured": 1838,
-      "roundtrip_exact_count": 1838,
+      "texts_measured": 1899,
+      "roundtrip_exact_count": 1899,
       "roundtrip_exact_rate": 1.0,
       "total_unk_tokens": 0
     },
@@ -110,8 +281,8 @@
       "vocab_size": 32016,
       "official_status": "official_open_weight_tokenizer",
       "limitations": "Official CodeLlama SentencePiece-BPE 32k tokenizer; prepends Metaspace on decode so raw round-trip differs on leading whitespace.",
-      "texts_measured": 1838,
-      "roundtrip_exact_count": 1838,
+      "texts_measured": 1899,
+      "roundtrip_exact_count": 1899,
       "roundtrip_exact_rate": 1.0,
       "total_unk_tokens": 0
     },
@@ -124,8 +295,8 @@
       "vocab_size": 65000,
       "official_status": "official_legacy_pre_claude3_only",
       "limitations": "Official Anthropic legacy package for Claude 1/2 ONLY. Anthropic does not release a local tokenizer for Claude 3/3.5/4; do NOT interpret these counts as exact Claude 3+ token counts. Applies NFKC normalization prior to encoding.",
-      "texts_measured": 1838,
-      "roundtrip_exact_count": 1838,
+      "texts_measured": 1899,
+      "roundtrip_exact_count": 1899,
       "roundtrip_exact_rate": 1.0,
       "total_unk_tokens": 0
     },
@@ -138,9 +309,9 @@
       "vocab_size": 32100,
       "official_status": "official_google_open_sp_unigram_not_gemini",
       "limitations": "Official Google open SentencePiece Unigram 32k baseline (Flan-T5). NOT equivalent to proprietary Gemini 1.5/2.0/2.5 (256k SentencePiece) or gated Gemma tokenizers; notably maps newlines and some symbols/UTF-8 scalars to <unk> or strips formatting (measured explicitly in roundtrip_exact_rate).",
-      "texts_measured": 1838,
-      "roundtrip_exact_count": 384,
-      "roundtrip_exact_rate": 0.2089,
+      "texts_measured": 1899,
+      "roundtrip_exact_count": 380,
+      "roundtrip_exact_rate": 0.2001,
       "total_unk_tokens": 0
     }
   },
@@ -158,9 +329,9 @@
       "exp05_tokenizer_aware_ops": 3695,
       "exp06_compact_fn_refs": 3279,
       "exp07_fixed_arity_prefix": 4170,
-      "exp08_semantic_graph": 5136,
+      "exp08_semantic_graph": 5142,
       "exp09_context_dependent": 3074,
-      "python": 5099,
+      "python": 5744,
       "rust": 6931
     },
     "fn_only": {
@@ -176,16 +347,16 @@
       "exp05_tokenizer_aware_ops": 2488,
       "exp06_compact_fn_refs": 2329,
       "exp07_fixed_arity_prefix": 3019,
-      "exp08_semantic_graph": 3819,
+      "exp08_semantic_graph": 3825,
       "exp09_context_dependent": 2124,
-      "python": 3870,
+      "python": 4515,
       "rust": 4401
     }
   },
   "totals_source": {
     "openai_p50k_base": {
       "infija": 3023,
-      "arbol": 2993,
+      "arbol": 2992,
       "prefija": 2609,
       "posfija": 2602,
       "filas": 7311,
@@ -196,14 +367,14 @@
       "exp05_tokenizer_aware_ops": 2246,
       "exp06_compact_fn_refs": 2316,
       "exp07_fixed_arity_prefix": 1884,
-      "exp08_semantic_graph": 2870,
+      "exp08_semantic_graph": 2874,
       "exp09_context_dependent": 2195,
-      "python": 2485,
+      "python": 2863,
       "rust": 3861
     },
     "openai_cl100k_base": {
       "infija": 2242,
-      "arbol": 2708,
+      "arbol": 2709,
       "prefija": 2381,
       "posfija": 2265,
       "filas": 6973,
@@ -214,14 +385,14 @@
       "exp05_tokenizer_aware_ops": 1686,
       "exp06_compact_fn_refs": 1771,
       "exp07_fixed_arity_prefix": 1814,
-      "exp08_semantic_graph": 2672,
+      "exp08_semantic_graph": 2676,
       "exp09_context_dependent": 1863,
-      "python": 1999,
+      "python": 2275,
       "rust": 2862
     },
     "openai_o200k_base": {
       "infija": 2252,
-      "arbol": 2722,
+      "arbol": 2723,
       "prefija": 2395,
       "posfija": 2279,
       "filas": 6987,
@@ -232,14 +403,14 @@
       "exp05_tokenizer_aware_ops": 1691,
       "exp06_compact_fn_refs": 1780,
       "exp07_fixed_arity_prefix": 1824,
-      "exp08_semantic_graph": 2659,
+      "exp08_semantic_graph": 2663,
       "exp09_context_dependent": 1881,
-      "python": 2012,
+      "python": 2288,
       "rust": 2897
     },
     "qwen2_5_coder": {
       "infija": 2316,
-      "arbol": 2782,
+      "arbol": 2783,
       "prefija": 2455,
       "posfija": 2339,
       "filas": 7457,
@@ -250,14 +421,14 @@
       "exp05_tokenizer_aware_ops": 1760,
       "exp06_compact_fn_refs": 1845,
       "exp07_fixed_arity_prefix": 1888,
-      "exp08_semantic_graph": 2762,
+      "exp08_semantic_graph": 2766,
       "exp09_context_dependent": 1937,
-      "python": 2073,
+      "python": 2361,
       "rust": 3164
     },
     "deepseek_v3": {
       "infija": 2357,
-      "arbol": 2793,
+      "arbol": 2792,
       "prefija": 2467,
       "posfija": 2346,
       "filas": 7170,
@@ -268,14 +439,14 @@
       "exp05_tokenizer_aware_ops": 1772,
       "exp06_compact_fn_refs": 1817,
       "exp07_fixed_arity_prefix": 1865,
-      "exp08_semantic_graph": 2789,
+      "exp08_semantic_graph": 2793,
       "exp09_context_dependent": 1944,
-      "python": 2070,
+      "python": 2348,
       "rust": 3023
     },
     "starcoder2": {
       "infija": 2954,
-      "arbol": 3179,
+      "arbol": 3180,
       "prefija": 2803,
       "posfija": 2759,
       "filas": 7921,
@@ -286,14 +457,14 @@
       "exp05_tokenizer_aware_ops": 2202,
       "exp06_compact_fn_refs": 2304,
       "exp07_fixed_arity_prefix": 2109,
-      "exp08_semantic_graph": 3020,
+      "exp08_semantic_graph": 3024,
       "exp09_context_dependent": 2119,
-      "python": 2501,
+      "python": 2854,
       "rust": 3695
     },
     "codellama": {
       "infija": 3033,
-      "arbol": 3291,
+      "arbol": 3290,
       "prefija": 2872,
       "posfija": 2826,
       "filas": 7988,
@@ -304,14 +475,14 @@
       "exp05_tokenizer_aware_ops": 2257,
       "exp06_compact_fn_refs": 2346,
       "exp07_fixed_arity_prefix": 2156,
-      "exp08_semantic_graph": 3123,
+      "exp08_semantic_graph": 3127,
       "exp09_context_dependent": 2175,
-      "python": 2545,
+      "python": 2915,
       "rust": 3896
     },
     "anthropic_legacy_claude2": {
       "infija": 2887,
-      "arbol": 2896,
+      "arbol": 2897,
       "prefija": 2524,
       "posfija": 2523,
       "filas": 7228,
@@ -322,9 +493,9 @@
       "exp05_tokenizer_aware_ops": 2126,
       "exp06_compact_fn_refs": 2237,
       "exp07_fixed_arity_prefix": 1820,
-      "exp08_semantic_graph": 2723,
+      "exp08_semantic_graph": 2727,
       "exp09_context_dependent": 2073,
-      "python": 2381,
+      "python": 2723,
       "rust": 3532
     },
     "google_flan_t5_sp": {
@@ -340,16 +511,16 @@
       "exp05_tokenizer_aware_ops": 2459,
       "exp06_compact_fn_refs": 2529,
       "exp07_fixed_arity_prefix": 2522,
-      "exp08_semantic_graph": 3684,
+      "exp08_semantic_graph": 3690,
       "exp09_context_dependent": 2304,
-      "python": 2991,
+      "python": 3432,
       "rust": 4687
     }
   },
   "totals_fn_only": {
     "openai_p50k_base": {
       "infija": 2181,
-      "arbol": 2237,
+      "arbol": 2236,
       "prefija": 1900,
       "posfija": 1899,
       "filas": 5540,
@@ -360,9 +531,9 @@
       "exp05_tokenizer_aware_ops": 1620,
       "exp06_compact_fn_refs": 1729,
       "exp07_fixed_arity_prefix": 1455,
-      "exp08_semantic_graph": 2268,
+      "exp08_semantic_graph": 2272,
       "exp09_context_dependent": 1608,
-      "python": 1857,
+      "python": 2235,
       "rust": 2629
     },
     "openai_cl100k_base": {
@@ -378,9 +549,9 @@
       "exp05_tokenizer_aware_ops": 1190,
       "exp06_compact_fn_refs": 1294,
       "exp07_fixed_arity_prefix": 1330,
-      "exp08_semantic_graph": 2019,
+      "exp08_semantic_graph": 2023,
       "exp09_context_dependent": 1378,
-      "python": 1492,
+      "python": 1768,
       "rust": 1947
     },
     "openai_o200k_base": {
@@ -396,9 +567,9 @@
       "exp05_tokenizer_aware_ops": 1192,
       "exp06_compact_fn_refs": 1302,
       "exp07_fixed_arity_prefix": 1338,
-      "exp08_semantic_graph": 2002,
+      "exp08_semantic_graph": 2006,
       "exp09_context_dependent": 1396,
-      "python": 1497,
+      "python": 1773,
       "rust": 1972
     },
     "qwen2_5_coder": {
@@ -414,14 +585,14 @@
       "exp05_tokenizer_aware_ops": 1226,
       "exp06_compact_fn_refs": 1330,
       "exp07_fixed_arity_prefix": 1366,
-      "exp08_semantic_graph": 2071,
+      "exp08_semantic_graph": 2075,
       "exp09_context_dependent": 1414,
-      "python": 1528,
+      "python": 1816,
       "rust": 2129
     },
     "deepseek_v3": {
       "infija": 1623,
-      "arbol": 2022,
+      "arbol": 2021,
       "prefija": 1694,
       "posfija": 1637,
       "filas": 5335,
@@ -432,14 +603,14 @@
       "exp05_tokenizer_aware_ops": 1245,
       "exp06_compact_fn_refs": 1333,
       "exp07_fixed_arity_prefix": 1367,
-      "exp08_semantic_graph": 2118,
+      "exp08_semantic_graph": 2122,
       "exp09_context_dependent": 1453,
-      "python": 1529,
+      "python": 1807,
       "rust": 1985
     },
     "starcoder2": {
       "infija": 2098,
-      "arbol": 2300,
+      "arbol": 2301,
       "prefija": 1972,
       "posfija": 1978,
       "filas": 6022,
@@ -450,14 +621,14 @@
       "exp05_tokenizer_aware_ops": 1562,
       "exp06_compact_fn_refs": 1685,
       "exp07_fixed_arity_prefix": 1545,
-      "exp08_semantic_graph": 2294,
+      "exp08_semantic_graph": 2298,
       "exp09_context_dependent": 1500,
-      "python": 1842,
+      "python": 2195,
       "rust": 2585
     },
     "codellama": {
       "infija": 2159,
-      "arbol": 2396,
+      "arbol": 2395,
       "prefija": 2023,
       "posfija": 2029,
       "filas": 6073,
@@ -468,14 +639,14 @@
       "exp05_tokenizer_aware_ops": 1599,
       "exp06_compact_fn_refs": 1723,
       "exp07_fixed_arity_prefix": 1582,
-      "exp08_semantic_graph": 2382,
+      "exp08_semantic_graph": 2386,
       "exp09_context_dependent": 1552,
-      "python": 1867,
+      "python": 2237,
       "rust": 2658
     },
     "anthropic_legacy_claude2": {
       "infija": 2075,
-      "arbol": 2164,
+      "arbol": 2165,
       "prefija": 1838,
       "posfija": 1844,
       "filas": 5480,
@@ -486,9 +657,9 @@
       "exp05_tokenizer_aware_ops": 1530,
       "exp06_compact_fn_refs": 1660,
       "exp07_fixed_arity_prefix": 1404,
-      "exp08_semantic_graph": 2144,
+      "exp08_semantic_graph": 2148,
       "exp09_context_dependent": 1496,
-      "python": 1785,
+      "python": 2127,
       "rust": 2439
     },
     "google_flan_t5_sp": {
@@ -504,16 +675,16 @@
       "exp05_tokenizer_aware_ops": 1852,
       "exp06_compact_fn_refs": 1986,
       "exp07_fixed_arity_prefix": 2096,
-      "exp08_semantic_graph": 3030,
+      "exp08_semantic_graph": 3036,
       "exp09_context_dependent": 1761,
-      "python": 2377,
+      "python": 2818,
       "rust": 3155
     }
   },
   "totals_executable_v0_1": {
     "openai_p50k_base": {
       "infija": 2338,
-      "arbol": 2317,
+      "arbol": 2316,
       "prefija": 1999,
       "posfija": 2002,
       "filas": 5815,
@@ -524,14 +695,14 @@
       "exp05_tokenizer_aware_ops": 1731,
       "exp06_compact_fn_refs": 1800,
       "exp07_fixed_arity_prefix": 1424,
-      "exp08_semantic_graph": 2233,
+      "exp08_semantic_graph": 2237,
       "exp09_context_dependent": 1721,
-      "python": 1971,
+      "python": 2260,
       "rust": 2985
     },
     "openai_cl100k_base": {
       "infija": 1738,
-      "arbol": 2120,
+      "arbol": 2121,
       "prefija": 1851,
       "posfija": 1750,
       "filas": 5577,
@@ -542,14 +713,14 @@
       "exp05_tokenizer_aware_ops": 1312,
       "exp06_compact_fn_refs": 1377,
       "exp07_fixed_arity_prefix": 1396,
-      "exp08_semantic_graph": 2086,
+      "exp08_semantic_graph": 2090,
       "exp09_context_dependent": 1481,
-      "python": 1576,
+      "python": 1785,
       "rust": 2209
     },
     "openai_o200k_base": {
       "infija": 1746,
-      "arbol": 2133,
+      "arbol": 2134,
       "prefija": 1863,
       "posfija": 1762,
       "filas": 5589,
@@ -560,14 +731,14 @@
       "exp05_tokenizer_aware_ops": 1316,
       "exp06_compact_fn_refs": 1384,
       "exp07_fixed_arity_prefix": 1404,
-      "exp08_semantic_graph": 2073,
+      "exp08_semantic_graph": 2077,
       "exp09_context_dependent": 1497,
-      "python": 1586,
+      "python": 1795,
       "rust": 2231
     },
     "qwen2_5_coder": {
       "infija": 1802,
-      "arbol": 2184,
+      "arbol": 2185,
       "prefija": 1915,
       "posfija": 1814,
       "filas": 5997,
@@ -578,14 +749,14 @@
       "exp05_tokenizer_aware_ops": 1376,
       "exp06_compact_fn_refs": 1441,
       "exp07_fixed_arity_prefix": 1460,
-      "exp08_semantic_graph": 2166,
+      "exp08_semantic_graph": 2170,
       "exp09_context_dependent": 1545,
-      "python": 1640,
+      "python": 1861,
       "rust": 2474
     },
     "deepseek_v3": {
       "infija": 1801,
-      "arbol": 2165,
+      "arbol": 2164,
       "prefija": 1899,
       "posfija": 1791,
       "filas": 5715,
@@ -596,14 +767,14 @@
       "exp05_tokenizer_aware_ops": 1362,
       "exp06_compact_fn_refs": 1394,
       "exp07_fixed_arity_prefix": 1425,
-      "exp08_semantic_graph": 2177,
+      "exp08_semantic_graph": 2181,
       "exp09_context_dependent": 1547,
-      "python": 1623,
+      "python": 1834,
       "rust": 2298
     },
     "starcoder2": {
       "infija": 2322,
-      "arbol": 2492,
+      "arbol": 2493,
       "prefija": 2179,
       "posfija": 2145,
       "filas": 6356,
@@ -614,14 +785,14 @@
       "exp05_tokenizer_aware_ops": 1720,
       "exp06_compact_fn_refs": 1828,
       "exp07_fixed_arity_prefix": 1626,
-      "exp08_semantic_graph": 2370,
+      "exp08_semantic_graph": 2374,
       "exp09_context_dependent": 1673,
-      "python": 1979,
+      "python": 2251,
       "rust": 2917
     },
     "codellama": {
       "infija": 2354,
-      "arbol": 2564,
+      "arbol": 2563,
       "prefija": 2215,
       "posfija": 2176,
       "filas": 6387,
@@ -632,14 +803,14 @@
       "exp05_tokenizer_aware_ops": 1750,
       "exp06_compact_fn_refs": 1832,
       "exp07_fixed_arity_prefix": 1645,
-      "exp08_semantic_graph": 2440,
+      "exp08_semantic_graph": 2444,
       "exp09_context_dependent": 1709,
-      "python": 2010,
+      "python": 2295,
       "rust": 3049
     },
     "anthropic_legacy_claude2": {
       "infija": 2250,
-      "arbol": 2255,
+      "arbol": 2256,
       "prefija": 1946,
       "posfija": 1948,
       "filas": 5762,
@@ -650,9 +821,9 @@
       "exp05_tokenizer_aware_ops": 1646,
       "exp06_compact_fn_refs": 1758,
       "exp07_fixed_arity_prefix": 1385,
-      "exp08_semantic_graph": 2119,
+      "exp08_semantic_graph": 2123,
       "exp09_context_dependent": 1629,
-      "python": 1890,
+      "python": 2151,
       "rust": 2742
     },
     "google_flan_t5_sp": {
@@ -668,9 +839,9 @@
       "exp05_tokenizer_aware_ops": 1857,
       "exp06_compact_fn_refs": 1947,
       "exp07_fixed_arity_prefix": 1940,
-      "exp08_semantic_graph": 2881,
+      "exp08_semantic_graph": 2887,
       "exp09_context_dependent": 1776,
-      "python": 2356,
+      "python": 2693,
       "rust": 3600
     }
   },
@@ -690,7 +861,7 @@
       "exp07_fixed_arity_prefix": 460,
       "exp08_semantic_graph": 637,
       "exp09_context_dependent": 474,
-      "python": 514,
+      "python": 603,
       "rust": 876
     },
     "openai_cl100k_base": {
@@ -708,7 +879,7 @@
       "exp07_fixed_arity_prefix": 418,
       "exp08_semantic_graph": 586,
       "exp09_context_dependent": 382,
-      "python": 423,
+      "python": 490,
       "rust": 653
     },
     "openai_o200k_base": {
@@ -726,7 +897,7 @@
       "exp07_fixed_arity_prefix": 420,
       "exp08_semantic_graph": 586,
       "exp09_context_dependent": 384,
-      "python": 426,
+      "python": 493,
       "rust": 666
     },
     "qwen2_5_coder": {
@@ -744,7 +915,7 @@
       "exp07_fixed_arity_prefix": 428,
       "exp08_semantic_graph": 596,
       "exp09_context_dependent": 392,
-      "python": 433,
+      "python": 500,
       "rust": 690
     },
     "deepseek_v3": {
@@ -762,7 +933,7 @@
       "exp07_fixed_arity_prefix": 440,
       "exp08_semantic_graph": 612,
       "exp09_context_dependent": 397,
-      "python": 447,
+      "python": 514,
       "rust": 725
     },
     "starcoder2": {
@@ -780,7 +951,7 @@
       "exp07_fixed_arity_prefix": 483,
       "exp08_semantic_graph": 650,
       "exp09_context_dependent": 446,
-      "python": 522,
+      "python": 603,
       "rust": 778
     },
     "codellama": {
@@ -798,7 +969,7 @@
       "exp07_fixed_arity_prefix": 511,
       "exp08_semantic_graph": 683,
       "exp09_context_dependent": 466,
-      "python": 535,
+      "python": 620,
       "rust": 847
     },
     "anthropic_legacy_claude2": {
@@ -816,7 +987,7 @@
       "exp07_fixed_arity_prefix": 435,
       "exp08_semantic_graph": 604,
       "exp09_context_dependent": 444,
-      "python": 491,
+      "python": 572,
       "rust": 790
     },
     "google_flan_t5_sp": {
@@ -834,7 +1005,7 @@
       "exp07_fixed_arity_prefix": 582,
       "exp08_semantic_graph": 803,
       "exp09_context_dependent": 528,
-      "python": 635,
+      "python": 739,
       "rust": 1087
     }
   },
@@ -853,7 +1024,7 @@
         "exp05_tokenizer_aware_ops": 343,
         "exp06_compact_fn_refs": 363,
         "exp07_fixed_arity_prefix": 277,
-        "exp08_semantic_graph": 464,
+        "exp08_semantic_graph": 468,
         "exp09_context_dependent": 353,
         "python": 375,
         "rust": 550
@@ -873,7 +1044,7 @@
         "exp07_fixed_arity_prefix": 172,
         "exp08_semantic_graph": 258,
         "exp09_context_dependent": 193,
-        "python": 237,
+        "python": 369,
         "rust": 392
       },
       "boolean_logic": {
@@ -945,7 +1116,7 @@
         "exp07_fixed_arity_prefix": 179,
         "exp08_semantic_graph": 257,
         "exp09_context_dependent": 178,
-        "python": 274,
+        "python": 476,
         "rust": 338
       },
       "functions": {
@@ -999,12 +1170,12 @@
         "exp07_fixed_arity_prefix": 125,
         "exp08_semantic_graph": 187,
         "exp09_context_dependent": 160,
-        "python": 173,
+        "python": 217,
         "rust": 293
       },
       "string_processing": {
         "infija": 259,
-        "arbol": 269,
+        "arbol": 268,
         "prefija": 239,
         "posfija": 235,
         "filas": 549,
@@ -1024,7 +1195,7 @@
     "openai_cl100k_base": {
       "algorithmic_composition": {
         "infija": 332,
-        "arbol": 407,
+        "arbol": 408,
         "prefija": 355,
         "posfija": 341,
         "filas": 1185,
@@ -1035,7 +1206,7 @@
         "exp05_tokenizer_aware_ops": 260,
         "exp06_compact_fn_refs": 271,
         "exp07_fixed_arity_prefix": 279,
-        "exp08_semantic_graph": 437,
+        "exp08_semantic_graph": 441,
         "exp09_context_dependent": 297,
         "python": 299,
         "rust": 416
@@ -1055,7 +1226,7 @@
         "exp07_fixed_arity_prefix": 170,
         "exp08_semantic_graph": 247,
         "exp09_context_dependent": 171,
-        "python": 181,
+        "python": 279,
         "rust": 287
       },
       "boolean_logic": {
@@ -1127,7 +1298,7 @@
         "exp07_fixed_arity_prefix": 163,
         "exp08_semantic_graph": 232,
         "exp09_context_dependent": 159,
-        "python": 213,
+        "python": 358,
         "rust": 251
       },
       "functions": {
@@ -1181,7 +1352,7 @@
         "exp07_fixed_arity_prefix": 123,
         "exp08_semantic_graph": 174,
         "exp09_context_dependent": 139,
-        "python": 137,
+        "python": 170,
         "rust": 210
       },
       "string_processing": {
@@ -1206,7 +1377,7 @@
     "openai_o200k_base": {
       "algorithmic_composition": {
         "infija": 333,
-        "arbol": 413,
+        "arbol": 414,
         "prefija": 361,
         "posfija": 347,
         "filas": 1191,
@@ -1217,7 +1388,7 @@
         "exp05_tokenizer_aware_ops": 260,
         "exp06_compact_fn_refs": 272,
         "exp07_fixed_arity_prefix": 282,
-        "exp08_semantic_graph": 437,
+        "exp08_semantic_graph": 441,
         "exp09_context_dependent": 302,
         "python": 300,
         "rust": 421
@@ -1237,7 +1408,7 @@
         "exp07_fixed_arity_prefix": 170,
         "exp08_semantic_graph": 240,
         "exp09_context_dependent": 171,
-        "python": 182,
+        "python": 280,
         "rust": 287
       },
       "boolean_logic": {
@@ -1309,7 +1480,7 @@
         "exp07_fixed_arity_prefix": 163,
         "exp08_semantic_graph": 232,
         "exp09_context_dependent": 159,
-        "python": 214,
+        "python": 359,
         "rust": 251
       },
       "functions": {
@@ -1363,7 +1534,7 @@
         "exp07_fixed_arity_prefix": 123,
         "exp08_semantic_graph": 170,
         "exp09_context_dependent": 140,
-        "python": 137,
+        "python": 170,
         "rust": 211
       },
       "string_processing": {
@@ -1388,7 +1559,7 @@
     "qwen2_5_coder": {
       "algorithmic_composition": {
         "infija": 339,
-        "arbol": 414,
+        "arbol": 415,
         "prefija": 362,
         "posfija": 348,
         "filas": 1322,
@@ -1399,7 +1570,7 @@
         "exp05_tokenizer_aware_ops": 267,
         "exp06_compact_fn_refs": 278,
         "exp07_fixed_arity_prefix": 286,
-        "exp08_semantic_graph": 446,
+        "exp08_semantic_graph": 450,
         "exp09_context_dependent": 304,
         "python": 306,
         "rust": 455
@@ -1419,7 +1590,7 @@
         "exp07_fixed_arity_prefix": 174,
         "exp08_semantic_graph": 251,
         "exp09_context_dependent": 175,
-        "python": 185,
+        "python": 283,
         "rust": 333
       },
       "boolean_logic": {
@@ -1491,7 +1662,7 @@
         "exp07_fixed_arity_prefix": 181,
         "exp08_semantic_graph": 250,
         "exp09_context_dependent": 177,
-        "python": 231,
+        "python": 388,
         "rust": 286
       },
       "functions": {
@@ -1545,7 +1716,7 @@
         "exp07_fixed_arity_prefix": 125,
         "exp08_semantic_graph": 176,
         "exp09_context_dependent": 141,
-        "python": 139,
+        "python": 172,
         "rust": 237
       },
       "string_processing": {
@@ -1581,7 +1752,7 @@
         "exp05_tokenizer_aware_ops": 265,
         "exp06_compact_fn_refs": 274,
         "exp07_fixed_arity_prefix": 283,
-        "exp08_semantic_graph": 461,
+        "exp08_semantic_graph": 465,
         "exp09_context_dependent": 312,
         "python": 305,
         "rust": 417
@@ -1601,7 +1772,7 @@
         "exp07_fixed_arity_prefix": 170,
         "exp08_semantic_graph": 250,
         "exp09_context_dependent": 182,
-        "python": 185,
+        "python": 283,
         "rust": 295
       },
       "boolean_logic": {
@@ -1673,7 +1844,7 @@
         "exp07_fixed_arity_prefix": 170,
         "exp08_semantic_graph": 242,
         "exp09_context_dependent": 163,
-        "python": 222,
+        "python": 369,
         "rust": 270
       },
       "functions": {
@@ -1727,12 +1898,12 @@
         "exp07_fixed_arity_prefix": 127,
         "exp08_semantic_graph": 183,
         "exp09_context_dependent": 142,
-        "python": 141,
+        "python": 174,
         "rust": 219
       },
       "string_processing": {
         "infija": 208,
-        "arbol": 240,
+        "arbol": 239,
         "prefija": 213,
         "posfija": 206,
         "filas": 523,
@@ -1752,7 +1923,7 @@
     "starcoder2": {
       "algorithmic_composition": {
         "infija": 443,
-        "arbol": 463,
+        "arbol": 464,
         "prefija": 402,
         "posfija": 396,
         "filas": 1377,
@@ -1763,7 +1934,7 @@
         "exp05_tokenizer_aware_ops": 337,
         "exp06_compact_fn_refs": 367,
         "exp07_fixed_arity_prefix": 314,
-        "exp08_semantic_graph": 486,
+        "exp08_semantic_graph": 490,
         "exp09_context_dependent": 330,
         "python": 372,
         "rust": 536
@@ -1783,7 +1954,7 @@
         "exp07_fixed_arity_prefix": 201,
         "exp08_semantic_graph": 279,
         "exp09_context_dependent": 184,
-        "python": 243,
+        "python": 363,
         "rust": 407
       },
       "boolean_logic": {
@@ -1855,7 +2026,7 @@
         "exp07_fixed_arity_prefix": 206,
         "exp08_semantic_graph": 277,
         "exp09_context_dependent": 188,
-        "python": 282,
+        "python": 475,
         "rust": 334
       },
       "functions": {
@@ -1909,7 +2080,7 @@
         "exp07_fixed_arity_prefix": 141,
         "exp08_semantic_graph": 195,
         "exp09_context_dependent": 152,
-        "python": 173,
+        "python": 213,
         "rust": 286
       },
       "string_processing": {
@@ -1945,7 +2116,7 @@
         "exp05_tokenizer_aware_ops": 345,
         "exp06_compact_fn_refs": 367,
         "exp07_fixed_arity_prefix": 319,
-        "exp08_semantic_graph": 506,
+        "exp08_semantic_graph": 510,
         "exp09_context_dependent": 344,
         "python": 381,
         "rust": 556
@@ -1965,7 +2136,7 @@
         "exp07_fixed_arity_prefix": 201,
         "exp08_semantic_graph": 285,
         "exp09_context_dependent": 185,
-        "python": 243,
+        "python": 369,
         "rust": 419
       },
       "boolean_logic": {
@@ -2037,7 +2208,7 @@
         "exp07_fixed_arity_prefix": 212,
         "exp08_semantic_graph": 288,
         "exp09_context_dependent": 191,
-        "python": 287,
+        "python": 489,
         "rust": 352
       },
       "functions": {
@@ -2091,12 +2262,12 @@
         "exp07_fixed_arity_prefix": 142,
         "exp08_semantic_graph": 201,
         "exp09_context_dependent": 154,
-        "python": 174,
+        "python": 216,
         "rust": 298
       },
       "string_processing": {
         "infija": 259,
-        "arbol": 280,
+        "arbol": 279,
         "prefija": 250,
         "posfija": 245,
         "filas": 582,
@@ -2116,7 +2287,7 @@
     "anthropic_legacy_claude2": {
       "algorithmic_composition": {
         "infija": 438,
-        "arbol": 420,
+        "arbol": 421,
         "prefija": 359,
         "posfija": 359,
         "filas": 1204,
@@ -2127,7 +2298,7 @@
         "exp05_tokenizer_aware_ops": 332,
         "exp06_compact_fn_refs": 360,
         "exp07_fixed_arity_prefix": 268,
-        "exp08_semantic_graph": 442,
+        "exp08_semantic_graph": 446,
         "exp09_context_dependent": 326,
         "python": 362,
         "rust": 510
@@ -2147,7 +2318,7 @@
         "exp07_fixed_arity_prefix": 170,
         "exp08_semantic_graph": 248,
         "exp09_context_dependent": 183,
-        "python": 235,
+        "python": 355,
         "rust": 369
       },
       "boolean_logic": {
@@ -2219,7 +2390,7 @@
         "exp07_fixed_arity_prefix": 173,
         "exp08_semantic_graph": 245,
         "exp09_context_dependent": 170,
-        "python": 262,
+        "python": 444,
         "rust": 315
       },
       "functions": {
@@ -2273,7 +2444,7 @@
         "exp07_fixed_arity_prefix": 121,
         "exp08_semantic_graph": 176,
         "exp09_context_dependent": 153,
-        "python": 168,
+        "python": 208,
         "rust": 269
       },
       "string_processing": {
@@ -2309,7 +2480,7 @@
         "exp05_tokenizer_aware_ops": 386,
         "exp06_compact_fn_refs": 398,
         "exp07_fixed_arity_prefix": 396,
-        "exp08_semantic_graph": 618,
+        "exp08_semantic_graph": 624,
         "exp09_context_dependent": 360,
         "python": 470,
         "rust": 666
@@ -2329,7 +2500,7 @@
         "exp07_fixed_arity_prefix": 215,
         "exp08_semantic_graph": 321,
         "exp09_context_dependent": 185,
-        "python": 262,
+        "python": 418,
         "rust": 447
       },
       "boolean_logic": {
@@ -2401,7 +2572,7 @@
         "exp07_fixed_arity_prefix": 242,
         "exp08_semantic_graph": 336,
         "exp09_context_dependent": 202,
-        "python": 327,
+        "python": 559,
         "rust": 408
       },
       "functions": {
@@ -2455,7 +2626,7 @@
         "exp07_fixed_arity_prefix": 153,
         "exp08_semantic_graph": 226,
         "exp09_context_dependent": 152,
-        "python": 196,
+        "python": 249,
         "rust": 339
       },
       "string_processing": {
@@ -2665,9 +2836,9 @@
       "arbol": {
         "guide_tokens": 107,
         "avg_task_prompt_tokens": 39.74,
-        "avg_output_tokens": 55.43,
-        "cold_context_total_tokens_per_task": 202.17,
-        "repeated_54_amortized_tokens_per_task": 97.15,
+        "avg_output_tokens": 55.41,
+        "cold_context_total_tokens_per_task": 202.15,
+        "repeated_54_amortized_tokens_per_task": 97.13,
         "breakeven_tasks_vs_python": null,
         "breakeven_tasks_vs_rust": 4.8
       },
@@ -2677,7 +2848,7 @@
         "avg_output_tokens": 48.31,
         "cold_context_total_tokens_per_task": 168.06,
         "repeated_54_amortized_tokens_per_task": 89.54,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 10.8,
         "breakeven_tasks_vs_rust": 2.2
       },
       "posfija": {
@@ -2686,7 +2857,7 @@
         "avg_output_tokens": 48.19,
         "cold_context_total_tokens_per_task": 166.93,
         "repeated_54_amortized_tokens_per_task": 89.39,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 10.3,
         "breakeven_tasks_vs_rust": 2.1
       },
       "filas": {
@@ -2704,7 +2875,7 @@
         "avg_output_tokens": 51.98,
         "cold_context_total_tokens_per_task": 211.72,
         "repeated_54_amortized_tokens_per_task": 93.94,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 87.7,
         "breakeven_tasks_vs_rust": 4.6
       },
       "exp02_positional_args": {
@@ -2713,7 +2884,7 @@
         "avg_output_tokens": 49.52,
         "cold_context_total_tokens_per_task": 160.26,
         "repeated_54_amortized_tokens_per_task": 90.57,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 12.0,
         "breakeven_tasks_vs_rust": 1.9
       },
       "exp03_anonymous_locals": {
@@ -2722,7 +2893,7 @@
         "avg_output_tokens": 51.93,
         "cold_context_total_tokens_per_task": 164.67,
         "repeated_54_amortized_tokens_per_task": 93.02,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 40.3,
         "breakeven_tasks_vs_rust": 2.2
       },
       "exp04_type_inferred": {
@@ -2731,7 +2902,7 @@
         "avg_output_tokens": 44.33,
         "cold_context_total_tokens_per_task": 150.07,
         "repeated_54_amortized_tokens_per_task": 85.3,
-        "breakeven_tasks_vs_python": 22.0,
+        "breakeven_tasks_vs_python": 4.3,
         "breakeven_tasks_vs_rust": 1.3
       },
       "exp05_tokenizer_aware_ops": {
@@ -2740,7 +2911,7 @@
         "avg_output_tokens": 41.59,
         "cold_context_total_tokens_per_task": 135.33,
         "repeated_54_amortized_tokens_per_task": 82.33,
-        "breakeven_tasks_vs_python": 5.6,
+        "breakeven_tasks_vs_python": 2.2,
         "breakeven_tasks_vs_rust": 0.8
       },
       "exp06_compact_fn_refs": {
@@ -2749,7 +2920,7 @@
         "avg_output_tokens": 42.89,
         "cold_context_total_tokens_per_task": 131.63,
         "repeated_54_amortized_tokens_per_task": 83.54,
-        "breakeven_tasks_vs_python": 6.4,
+        "breakeven_tasks_vs_python": 2.0,
         "breakeven_tasks_vs_rust": 0.7
       },
       "exp07_fixed_arity_prefix": {
@@ -2758,15 +2929,15 @@
         "avg_output_tokens": 34.89,
         "cold_context_total_tokens_per_task": 122.63,
         "repeated_54_amortized_tokens_per_task": 75.52,
-        "breakeven_tasks_vs_python": 1.7,
+        "breakeven_tasks_vs_python": 1.0,
         "breakeven_tasks_vs_rust": 0.5
       },
       "exp08_semantic_graph": {
         "guide_tokens": 57,
         "avg_task_prompt_tokens": 39.74,
-        "avg_output_tokens": 53.15,
-        "cold_context_total_tokens_per_task": 149.89,
-        "repeated_54_amortized_tokens_per_task": 93.94,
+        "avg_output_tokens": 53.22,
+        "cold_context_total_tokens_per_task": 149.96,
+        "repeated_54_amortized_tokens_per_task": 94.02,
         "breakeven_tasks_vs_python": null,
         "breakeven_tasks_vs_rust": 1.5
       },
@@ -2776,15 +2947,15 @@
         "avg_output_tokens": 40.65,
         "cold_context_total_tokens_per_task": 146.39,
         "repeated_54_amortized_tokens_per_task": 81.61,
-        "breakeven_tasks_vs_python": 6.9,
+        "breakeven_tasks_vs_python": 3.0,
         "breakeven_tasks_vs_rust": 1.2
       },
       "python": {
         "guide_tokens": 29,
         "avg_task_prompt_tokens": 39.74,
-        "avg_output_tokens": 46.02,
-        "cold_context_total_tokens_per_task": 114.76,
-        "repeated_54_amortized_tokens_per_task": 86.3,
+        "avg_output_tokens": 53.02,
+        "cold_context_total_tokens_per_task": 121.76,
+        "repeated_54_amortized_tokens_per_task": 93.3,
         "breakeven_tasks_vs_python": null,
         "breakeven_tasks_vs_rust": 0.0
       },
@@ -2805,17 +2976,17 @@
         "avg_output_tokens": 41.52,
         "cold_context_total_tokens_per_task": 175.56,
         "repeated_54_amortized_tokens_per_task": 81.33,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 111.3,
         "breakeven_tasks_vs_rust": 5.7
       },
       "arbol": {
         "guide_tokens": 92,
         "avg_task_prompt_tokens": 38.04,
-        "avg_output_tokens": 50.15,
-        "cold_context_total_tokens_per_task": 180.19,
-        "repeated_54_amortized_tokens_per_task": 89.89,
+        "avg_output_tokens": 50.17,
+        "cold_context_total_tokens_per_task": 180.2,
+        "repeated_54_amortized_tokens_per_task": 89.91,
         "breakeven_tasks_vs_python": null,
-        "breakeven_tasks_vs_rust": 21.7
+        "breakeven_tasks_vs_rust": 21.9
       },
       "prefija": {
         "guide_tokens": 68,
@@ -2832,7 +3003,7 @@
         "avg_output_tokens": 41.94,
         "cold_context_total_tokens_per_task": 146.98,
         "repeated_54_amortized_tokens_per_task": 81.22,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 210.6,
         "breakeven_tasks_vs_rust": 3.3
       },
       "filas": {
@@ -2850,7 +3021,7 @@
         "avg_output_tokens": 37.52,
         "cold_context_total_tokens_per_task": 169.56,
         "repeated_54_amortized_tokens_per_task": 77.3,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 14.3,
         "breakeven_tasks_vs_rust": 4.1
       },
       "exp02_positional_args": {
@@ -2859,7 +3030,7 @@
         "avg_output_tokens": 39.02,
         "cold_context_total_tokens_per_task": 136.06,
         "repeated_54_amortized_tokens_per_task": 78.15,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 10.0,
         "breakeven_tasks_vs_rust": 2.1
       },
       "exp03_anonymous_locals": {
@@ -2868,7 +3039,7 @@
         "avg_output_tokens": 37.65,
         "cold_context_total_tokens_per_task": 136.69,
         "repeated_54_amortized_tokens_per_task": 76.81,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 7.4,
         "breakeven_tasks_vs_rust": 2.0
       },
       "exp04_type_inferred": {
@@ -2877,7 +3048,7 @@
         "avg_output_tokens": 32.65,
         "cold_context_total_tokens_per_task": 124.69,
         "repeated_54_amortized_tokens_per_task": 71.69,
-        "breakeven_tasks_vs_python": 5.9,
+        "breakeven_tasks_vs_python": 2.7,
         "breakeven_tasks_vs_rust": 1.2
       },
       "exp05_tokenizer_aware_ops": {
@@ -2886,7 +3057,7 @@
         "avg_output_tokens": 31.22,
         "cold_context_total_tokens_per_task": 111.26,
         "repeated_54_amortized_tokens_per_task": 70.04,
-        "breakeven_tasks_vs_python": 2.4,
+        "breakeven_tasks_vs_python": 1.3,
         "breakeven_tasks_vs_rust": 0.6
       },
       "exp06_compact_fn_refs": {
@@ -2895,7 +3066,7 @@
         "avg_output_tokens": 32.8,
         "cold_context_total_tokens_per_task": 110.83,
         "repeated_54_amortized_tokens_per_task": 71.57,
-        "breakeven_tasks_vs_python": 2.8,
+        "breakeven_tasks_vs_python": 1.3,
         "breakeven_tasks_vs_rust": 0.5
       },
       "exp07_fixed_arity_prefix": {
@@ -2904,17 +3075,17 @@
         "avg_output_tokens": 33.59,
         "cold_context_total_tokens_per_task": 111.63,
         "repeated_54_amortized_tokens_per_task": 72.37,
-        "breakeven_tasks_vs_python": 3.5,
+        "breakeven_tasks_vs_python": 1.4,
         "breakeven_tasks_vs_rust": 0.5
       },
       "exp08_semantic_graph": {
         "guide_tokens": 47,
         "avg_task_prompt_tokens": 38.04,
-        "avg_output_tokens": 49.48,
-        "cold_context_total_tokens_per_task": 134.52,
-        "repeated_54_amortized_tokens_per_task": 88.39,
+        "avg_output_tokens": 49.56,
+        "cold_context_total_tokens_per_task": 134.59,
+        "repeated_54_amortized_tokens_per_task": 88.46,
         "breakeven_tasks_vs_python": null,
-        "breakeven_tasks_vs_rust": 4.8
+        "breakeven_tasks_vs_rust": 4.9
       },
       "exp09_context_dependent": {
         "guide_tokens": 58,
@@ -2922,15 +3093,15 @@
         "avg_output_tokens": 34.5,
         "cold_context_total_tokens_per_task": 130.54,
         "repeated_54_amortized_tokens_per_task": 73.61,
-        "breakeven_tasks_vs_python": 11.9,
+        "breakeven_tasks_vs_python": 3.9,
         "breakeven_tasks_vs_rust": 1.5
       },
       "python": {
         "guide_tokens": 28,
         "avg_task_prompt_tokens": 38.04,
-        "avg_output_tokens": 37.02,
-        "cold_context_total_tokens_per_task": 103.06,
-        "repeated_54_amortized_tokens_per_task": 75.57,
+        "avg_output_tokens": 42.13,
+        "cold_context_total_tokens_per_task": 108.17,
+        "repeated_54_amortized_tokens_per_task": 80.69,
         "breakeven_tasks_vs_python": null,
         "breakeven_tasks_vs_rust": 0.0
       },
@@ -2951,17 +3122,17 @@
         "avg_output_tokens": 41.7,
         "cold_context_total_tokens_per_task": 176.83,
         "repeated_54_amortized_tokens_per_task": 81.63,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 102.0,
         "breakeven_tasks_vs_rust": 5.7
       },
       "arbol": {
         "guide_tokens": 92,
         "avg_task_prompt_tokens": 38.13,
-        "avg_output_tokens": 50.41,
-        "cold_context_total_tokens_per_task": 180.54,
-        "repeated_54_amortized_tokens_per_task": 90.24,
+        "avg_output_tokens": 50.43,
+        "cold_context_total_tokens_per_task": 180.56,
+        "repeated_54_amortized_tokens_per_task": 90.26,
         "breakeven_tasks_vs_python": null,
-        "breakeven_tasks_vs_rust": 19.4
+        "breakeven_tasks_vs_rust": 19.6
       },
       "prefija": {
         "guide_tokens": 67,
@@ -2978,7 +3149,7 @@
         "avg_output_tokens": 42.2,
         "cold_context_total_tokens_per_task": 147.33,
         "repeated_54_amortized_tokens_per_task": 81.57,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 228.0,
         "breakeven_tasks_vs_rust": 3.3
       },
       "filas": {
@@ -2996,7 +3167,7 @@
         "avg_output_tokens": 37.7,
         "cold_context_total_tokens_per_task": 169.83,
         "repeated_54_amortized_tokens_per_task": 77.57,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 13.9,
         "breakeven_tasks_vs_rust": 4.1
       },
       "exp02_positional_args": {
@@ -3005,7 +3176,7 @@
         "avg_output_tokens": 39.41,
         "cold_context_total_tokens_per_task": 137.54,
         "repeated_54_amortized_tokens_per_task": 78.65,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 10.5,
         "breakeven_tasks_vs_rust": 2.2
       },
       "exp03_anonymous_locals": {
@@ -3014,7 +3185,7 @@
         "avg_output_tokens": 37.83,
         "cold_context_total_tokens_per_task": 138.96,
         "repeated_54_amortized_tokens_per_task": 77.13,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 7.5,
         "breakeven_tasks_vs_rust": 2.1
       },
       "exp04_type_inferred": {
@@ -3023,7 +3194,7 @@
         "avg_output_tokens": 32.87,
         "cold_context_total_tokens_per_task": 126.0,
         "repeated_54_amortized_tokens_per_task": 72.02,
-        "breakeven_tasks_vs_python": 5.9,
+        "breakeven_tasks_vs_python": 2.7,
         "breakeven_tasks_vs_rust": 1.3
       },
       "exp05_tokenizer_aware_ops": {
@@ -3032,7 +3203,7 @@
         "avg_output_tokens": 31.31,
         "cold_context_total_tokens_per_task": 112.44,
         "repeated_54_amortized_tokens_per_task": 70.24,
-        "breakeven_tasks_vs_python": 2.4,
+        "breakeven_tasks_vs_python": 1.3,
         "breakeven_tasks_vs_rust": 0.6
       },
       "exp06_compact_fn_refs": {
@@ -3041,7 +3212,7 @@
         "avg_output_tokens": 32.96,
         "cold_context_total_tokens_per_task": 112.09,
         "repeated_54_amortized_tokens_per_task": 71.85,
-        "breakeven_tasks_vs_python": 2.8,
+        "breakeven_tasks_vs_python": 1.3,
         "breakeven_tasks_vs_rust": 0.6
       },
       "exp07_fixed_arity_prefix": {
@@ -3050,17 +3221,17 @@
         "avg_output_tokens": 33.78,
         "cold_context_total_tokens_per_task": 113.91,
         "repeated_54_amortized_tokens_per_task": 72.69,
-        "breakeven_tasks_vs_python": 3.7,
+        "breakeven_tasks_vs_python": 1.5,
         "breakeven_tasks_vs_rust": 0.7
       },
       "exp08_semantic_graph": {
         "guide_tokens": 48,
         "avg_task_prompt_tokens": 38.13,
-        "avg_output_tokens": 49.24,
-        "cold_context_total_tokens_per_task": 135.37,
-        "repeated_54_amortized_tokens_per_task": 88.26,
+        "avg_output_tokens": 49.31,
+        "cold_context_total_tokens_per_task": 135.44,
+        "repeated_54_amortized_tokens_per_task": 88.33,
         "breakeven_tasks_vs_python": null,
-        "breakeven_tasks_vs_rust": 4.3
+        "breakeven_tasks_vs_rust": 4.4
       },
       "exp09_context_dependent": {
         "guide_tokens": 58,
@@ -3068,15 +3239,15 @@
         "avg_output_tokens": 34.83,
         "cold_context_total_tokens_per_task": 130.96,
         "repeated_54_amortized_tokens_per_task": 74.04,
-        "breakeven_tasks_vs_python": 12.0,
+        "breakeven_tasks_vs_python": 3.8,
         "breakeven_tasks_vs_rust": 1.5
       },
       "python": {
         "guide_tokens": 29,
         "avg_task_prompt_tokens": 38.13,
-        "avg_output_tokens": 37.26,
-        "cold_context_total_tokens_per_task": 104.39,
-        "repeated_54_amortized_tokens_per_task": 75.93,
+        "avg_output_tokens": 42.37,
+        "cold_context_total_tokens_per_task": 109.5,
+        "repeated_54_amortized_tokens_per_task": 81.04,
         "breakeven_tasks_vs_python": null,
         "breakeven_tasks_vs_rust": 0.0
       },
@@ -3097,17 +3268,17 @@
         "avg_output_tokens": 42.89,
         "cold_context_total_tokens_per_task": 178.17,
         "repeated_54_amortized_tokens_per_task": 83.94,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 80.4,
         "breakeven_tasks_vs_rust": 4.0
       },
       "arbol": {
         "guide_tokens": 92,
         "avg_task_prompt_tokens": 39.28,
-        "avg_output_tokens": 51.52,
-        "cold_context_total_tokens_per_task": 182.8,
-        "repeated_54_amortized_tokens_per_task": 92.5,
+        "avg_output_tokens": 51.54,
+        "cold_context_total_tokens_per_task": 182.81,
+        "repeated_54_amortized_tokens_per_task": 92.52,
         "breakeven_tasks_vs_python": null,
-        "breakeven_tasks_vs_rust": 8.3
+        "breakeven_tasks_vs_rust": 8.4
       },
       "prefija": {
         "guide_tokens": 68,
@@ -3124,7 +3295,7 @@
         "avg_output_tokens": 43.31,
         "cold_context_total_tokens_per_task": 149.59,
         "repeated_54_amortized_tokens_per_task": 83.83,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 93.3,
         "breakeven_tasks_vs_rust": 2.2
       },
       "filas": {
@@ -3142,7 +3313,7 @@
         "avg_output_tokens": 38.89,
         "cold_context_total_tokens_per_task": 173.17,
         "repeated_54_amortized_tokens_per_task": 79.93,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 13.7,
         "breakeven_tasks_vs_rust": 3.1
       },
       "exp02_positional_args": {
@@ -3151,7 +3322,7 @@
         "avg_output_tokens": 40.39,
         "cold_context_total_tokens_per_task": 139.67,
         "repeated_54_amortized_tokens_per_task": 80.78,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 9.3,
         "breakeven_tasks_vs_rust": 1.5
       },
       "exp03_anonymous_locals": {
@@ -3160,7 +3331,7 @@
         "avg_output_tokens": 39.02,
         "cold_context_total_tokens_per_task": 140.3,
         "repeated_54_amortized_tokens_per_task": 79.44,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 7.0,
         "breakeven_tasks_vs_rust": 1.5
       },
       "exp04_type_inferred": {
@@ -3169,7 +3340,7 @@
         "avg_output_tokens": 34.02,
         "cold_context_total_tokens_per_task": 128.3,
         "repeated_54_amortized_tokens_per_task": 74.31,
-        "breakeven_tasks_vs_python": 5.9,
+        "breakeven_tasks_vs_python": 2.7,
         "breakeven_tasks_vs_rust": 0.9
       },
       "exp05_tokenizer_aware_ops": {
@@ -3178,7 +3349,7 @@
         "avg_output_tokens": 32.59,
         "cold_context_total_tokens_per_task": 114.87,
         "repeated_54_amortized_tokens_per_task": 72.67,
-        "breakeven_tasks_vs_python": 2.4,
+        "breakeven_tasks_vs_python": 1.3,
         "breakeven_tasks_vs_rust": 0.4
       },
       "exp06_compact_fn_refs": {
@@ -3187,7 +3358,7 @@
         "avg_output_tokens": 34.17,
         "cold_context_total_tokens_per_task": 114.44,
         "repeated_54_amortized_tokens_per_task": 74.2,
-        "breakeven_tasks_vs_python": 2.8,
+        "breakeven_tasks_vs_python": 1.3,
         "breakeven_tasks_vs_rust": 0.3
       },
       "exp07_fixed_arity_prefix": {
@@ -3196,15 +3367,15 @@
         "avg_output_tokens": 34.96,
         "cold_context_total_tokens_per_task": 115.24,
         "repeated_54_amortized_tokens_per_task": 75.0,
-        "breakeven_tasks_vs_python": 3.5,
+        "breakeven_tasks_vs_python": 1.4,
         "breakeven_tasks_vs_rust": 0.3
       },
       "exp08_semantic_graph": {
         "guide_tokens": 48,
         "avg_task_prompt_tokens": 39.28,
-        "avg_output_tokens": 51.15,
-        "cold_context_total_tokens_per_task": 138.43,
-        "repeated_54_amortized_tokens_per_task": 91.31,
+        "avg_output_tokens": 51.22,
+        "cold_context_total_tokens_per_task": 138.5,
+        "repeated_54_amortized_tokens_per_task": 91.39,
         "breakeven_tasks_vs_python": null,
         "breakeven_tasks_vs_rust": 2.0
       },
@@ -3214,15 +3385,15 @@
         "avg_output_tokens": 35.87,
         "cold_context_total_tokens_per_task": 134.15,
         "repeated_54_amortized_tokens_per_task": 76.24,
-        "breakeven_tasks_vs_python": 11.9,
+        "breakeven_tasks_vs_python": 3.8,
         "breakeven_tasks_vs_rust": 1.1
       },
       "python": {
         "guide_tokens": 29,
         "avg_task_prompt_tokens": 39.28,
-        "avg_output_tokens": 38.39,
-        "cold_context_total_tokens_per_task": 106.67,
-        "repeated_54_amortized_tokens_per_task": 78.2,
+        "avg_output_tokens": 43.72,
+        "cold_context_total_tokens_per_task": 112.0,
+        "repeated_54_amortized_tokens_per_task": 83.54,
         "breakeven_tasks_vs_python": null,
         "breakeven_tasks_vs_rust": 0.0
       },
@@ -3249,11 +3420,11 @@
       "arbol": {
         "guide_tokens": 96,
         "avg_task_prompt_tokens": 38.74,
-        "avg_output_tokens": 51.72,
-        "cold_context_total_tokens_per_task": 186.46,
-        "repeated_54_amortized_tokens_per_task": 92.24,
+        "avg_output_tokens": 51.7,
+        "cold_context_total_tokens_per_task": 186.44,
+        "repeated_54_amortized_tokens_per_task": 92.22,
         "breakeven_tasks_vs_python": null,
-        "breakeven_tasks_vs_rust": 15.3
+        "breakeven_tasks_vs_rust": 15.2
       },
       "prefija": {
         "guide_tokens": 71,
@@ -3270,7 +3441,7 @@
         "avg_output_tokens": 43.44,
         "cold_context_total_tokens_per_task": 154.19,
         "repeated_54_amortized_tokens_per_task": 83.52,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 1161.0,
         "breakeven_tasks_vs_rust": 3.3
       },
       "filas": {
@@ -3288,7 +3459,7 @@
         "avg_output_tokens": 39.65,
         "cold_context_total_tokens_per_task": 174.39,
         "repeated_54_amortized_tokens_per_task": 80.17,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 17.5,
         "breakeven_tasks_vs_rust": 4.0
       },
       "exp02_positional_args": {
@@ -3297,7 +3468,7 @@
         "avg_output_tokens": 41.41,
         "cold_context_total_tokens_per_task": 142.15,
         "repeated_54_amortized_tokens_per_task": 81.3,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 15.9,
         "breakeven_tasks_vs_rust": 2.1
       },
       "exp03_anonymous_locals": {
@@ -3306,7 +3477,7 @@
         "avg_output_tokens": 39.85,
         "cold_context_total_tokens_per_task": 144.59,
         "repeated_54_amortized_tokens_per_task": 79.81,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 10.2,
         "breakeven_tasks_vs_rust": 2.2
       },
       "exp04_type_inferred": {
@@ -3315,7 +3486,7 @@
         "avg_output_tokens": 34.44,
         "cold_context_total_tokens_per_task": 129.19,
         "repeated_54_amortized_tokens_per_task": 74.22,
-        "breakeven_tasks_vs_python": 6.9,
+        "breakeven_tasks_vs_python": 3.0,
         "breakeven_tasks_vs_rust": 1.2
       },
       "exp05_tokenizer_aware_ops": {
@@ -3324,7 +3495,7 @@
         "avg_output_tokens": 32.81,
         "cold_context_total_tokens_per_task": 115.56,
         "repeated_54_amortized_tokens_per_task": 72.37,
-        "breakeven_tasks_vs_python": 2.7,
+        "breakeven_tasks_vs_python": 1.4,
         "breakeven_tasks_vs_rust": 0.6
       },
       "exp06_compact_fn_refs": {
@@ -3333,7 +3504,7 @@
         "avg_output_tokens": 33.65,
         "cold_context_total_tokens_per_task": 113.39,
         "repeated_54_amortized_tokens_per_task": 73.15,
-        "breakeven_tasks_vs_python": 2.6,
+        "breakeven_tasks_vs_python": 1.2,
         "breakeven_tasks_vs_rust": 0.4
       },
       "exp07_fixed_arity_prefix": {
@@ -3342,17 +3513,17 @@
         "avg_output_tokens": 34.54,
         "cold_context_total_tokens_per_task": 116.28,
         "repeated_54_amortized_tokens_per_task": 74.07,
-        "breakeven_tasks_vs_python": 3.7,
+        "breakeven_tasks_vs_python": 1.6,
         "breakeven_tasks_vs_rust": 0.6
       },
       "exp08_semantic_graph": {
         "guide_tokens": 51,
         "avg_task_prompt_tokens": 38.74,
-        "avg_output_tokens": 51.65,
-        "cold_context_total_tokens_per_task": 141.39,
-        "repeated_54_amortized_tokens_per_task": 91.33,
+        "avg_output_tokens": 51.72,
+        "cold_context_total_tokens_per_task": 141.46,
+        "repeated_54_amortized_tokens_per_task": 91.41,
         "breakeven_tasks_vs_python": null,
-        "breakeven_tasks_vs_rust": 4.6
+        "breakeven_tasks_vs_rust": 4.7
       },
       "exp09_context_dependent": {
         "guide_tokens": 60,
@@ -3360,15 +3531,15 @@
         "avg_output_tokens": 36.0,
         "cold_context_total_tokens_per_task": 134.74,
         "repeated_54_amortized_tokens_per_task": 75.85,
-        "breakeven_tasks_vs_python": 13.3,
+        "breakeven_tasks_vs_python": 4.1,
         "breakeven_tasks_vs_rust": 1.5
       },
       "python": {
         "guide_tokens": 29,
         "avg_task_prompt_tokens": 38.74,
-        "avg_output_tokens": 38.33,
-        "cold_context_total_tokens_per_task": 106.07,
-        "repeated_54_amortized_tokens_per_task": 77.61,
+        "avg_output_tokens": 43.48,
+        "cold_context_total_tokens_per_task": 111.22,
+        "repeated_54_amortized_tokens_per_task": 82.76,
         "breakeven_tasks_vs_python": null,
         "breakeven_tasks_vs_rust": 0.0
       },
@@ -3395,9 +3566,9 @@
       "arbol": {
         "guide_tokens": 102,
         "avg_task_prompt_tokens": 42.13,
-        "avg_output_tokens": 58.87,
-        "cold_context_total_tokens_per_task": 203.0,
-        "repeated_54_amortized_tokens_per_task": 102.89,
+        "avg_output_tokens": 58.89,
+        "cold_context_total_tokens_per_task": 203.02,
+        "repeated_54_amortized_tokens_per_task": 102.91,
         "breakeven_tasks_vs_python": null,
         "breakeven_tasks_vs_rust": 7.2
       },
@@ -3407,7 +3578,7 @@
         "avg_output_tokens": 51.91,
         "cold_context_total_tokens_per_task": 172.04,
         "repeated_54_amortized_tokens_per_task": 95.48,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 47.6,
         "breakeven_tasks_vs_rust": 2.7
       },
       "posfija": {
@@ -3416,7 +3587,7 @@
         "avg_output_tokens": 51.09,
         "cold_context_total_tokens_per_task": 172.22,
         "repeated_54_amortized_tokens_per_task": 94.69,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 26.1,
         "breakeven_tasks_vs_rust": 2.7
       },
       "filas": {
@@ -3434,7 +3605,7 @@
         "avg_output_tokens": 50.7,
         "cold_context_total_tokens_per_task": 211.83,
         "repeated_54_amortized_tokens_per_task": 95.04,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 40.0,
         "breakeven_tasks_vs_rust": 4.9
       },
       "exp02_positional_args": {
@@ -3443,7 +3614,7 @@
         "avg_output_tokens": 47.13,
         "cold_context_total_tokens_per_task": 157.26,
         "repeated_54_amortized_tokens_per_task": 90.52,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 6.1,
         "breakeven_tasks_vs_rust": 1.6
       },
       "exp03_anonymous_locals": {
@@ -3452,7 +3623,7 @@
         "avg_output_tokens": 50.52,
         "cold_context_total_tokens_per_task": 163.65,
         "repeated_54_amortized_tokens_per_task": 93.96,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 16.3,
         "breakeven_tasks_vs_rust": 2.1
       },
       "exp04_type_inferred": {
@@ -3461,7 +3632,7 @@
         "avg_output_tokens": 43.26,
         "cold_context_total_tokens_per_task": 149.39,
         "repeated_54_amortized_tokens_per_task": 86.57,
-        "breakeven_tasks_vs_python": 10.1,
+        "breakeven_tasks_vs_python": 3.2,
         "breakeven_tasks_vs_rust": 1.2
       },
       "exp05_tokenizer_aware_ops": {
@@ -3470,7 +3641,7 @@
         "avg_output_tokens": 40.78,
         "cold_context_total_tokens_per_task": 136.91,
         "repeated_54_amortized_tokens_per_task": 83.91,
-        "breakeven_tasks_vs_python": 3.8,
+        "breakeven_tasks_vs_python": 1.7,
         "breakeven_tasks_vs_rust": 0.8
       },
       "exp06_compact_fn_refs": {
@@ -3479,7 +3650,7 @@
         "avg_output_tokens": 42.67,
         "cold_context_total_tokens_per_task": 134.8,
         "repeated_54_amortized_tokens_per_task": 85.72,
-        "breakeven_tasks_vs_python": 4.7,
+        "breakeven_tasks_vs_python": 1.7,
         "breakeven_tasks_vs_rust": 0.7
       },
       "exp07_fixed_arity_prefix": {
@@ -3488,15 +3659,15 @@
         "avg_output_tokens": 39.06,
         "cold_context_total_tokens_per_task": 126.19,
         "repeated_54_amortized_tokens_per_task": 82.02,
-        "breakeven_tasks_vs_python": 1.7,
+        "breakeven_tasks_vs_python": 0.9,
         "breakeven_tasks_vs_rust": 0.4
       },
       "exp08_semantic_graph": {
         "guide_tokens": 53,
         "avg_task_prompt_tokens": 42.13,
-        "avg_output_tokens": 55.93,
-        "cold_context_total_tokens_per_task": 151.06,
-        "repeated_54_amortized_tokens_per_task": 99.04,
+        "avg_output_tokens": 56.0,
+        "cold_context_total_tokens_per_task": 151.13,
+        "repeated_54_amortized_tokens_per_task": 99.11,
         "breakeven_tasks_vs_python": null,
         "breakeven_tasks_vs_rust": 1.6
       },
@@ -3506,15 +3677,15 @@
         "avg_output_tokens": 39.24,
         "cold_context_total_tokens_per_task": 141.37,
         "repeated_54_amortized_tokens_per_task": 82.48,
-        "breakeven_tasks_vs_python": 3.8,
+        "breakeven_tasks_vs_python": 2.0,
         "breakeven_tasks_vs_rust": 0.9
       },
       "python": {
         "guide_tokens": 33,
         "avg_task_prompt_tokens": 42.13,
-        "avg_output_tokens": 46.31,
-        "cold_context_total_tokens_per_task": 121.44,
-        "repeated_54_amortized_tokens_per_task": 89.06,
+        "avg_output_tokens": 52.85,
+        "cold_context_total_tokens_per_task": 127.98,
+        "repeated_54_amortized_tokens_per_task": 95.59,
         "breakeven_tasks_vs_python": null,
         "breakeven_tasks_vs_rust": 0.0
       },
@@ -3541,9 +3712,9 @@
       "arbol": {
         "guide_tokens": 108,
         "avg_task_prompt_tokens": 43.85,
-        "avg_output_tokens": 60.94,
-        "cold_context_total_tokens_per_task": 212.8,
-        "repeated_54_amortized_tokens_per_task": 106.8,
+        "avg_output_tokens": 60.93,
+        "cold_context_total_tokens_per_task": 212.78,
+        "repeated_54_amortized_tokens_per_task": 106.78,
         "breakeven_tasks_vs_python": null,
         "breakeven_tasks_vs_rust": 6.4
       },
@@ -3553,7 +3724,7 @@
         "avg_output_tokens": 53.19,
         "cold_context_total_tokens_per_task": 180.04,
         "repeated_54_amortized_tokens_per_task": 98.57,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 61.5,
         "breakeven_tasks_vs_rust": 2.5
       },
       "posfija": {
@@ -3562,7 +3733,7 @@
         "avg_output_tokens": 52.33,
         "cold_context_total_tokens_per_task": 181.19,
         "repeated_54_amortized_tokens_per_task": 97.76,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 30.9,
         "breakeven_tasks_vs_rust": 2.5
       },
       "filas": {
@@ -3580,7 +3751,7 @@
         "avg_output_tokens": 52.17,
         "cold_context_total_tokens_per_task": 219.02,
         "repeated_54_amortized_tokens_per_task": 98.3,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 49.0,
         "breakeven_tasks_vs_rust": 4.4
       },
       "exp02_positional_args": {
@@ -3589,7 +3760,7 @@
         "avg_output_tokens": 48.74,
         "cold_context_total_tokens_per_task": 166.59,
         "repeated_54_amortized_tokens_per_task": 93.96,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 7.6,
         "breakeven_tasks_vs_rust": 1.6
       },
       "exp03_anonymous_locals": {
@@ -3598,7 +3769,7 @@
         "avg_output_tokens": 52.13,
         "cold_context_total_tokens_per_task": 169.98,
         "repeated_54_amortized_tokens_per_task": 97.35,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 21.6,
         "breakeven_tasks_vs_rust": 1.9
       },
       "exp04_type_inferred": {
@@ -3607,7 +3778,7 @@
         "avg_output_tokens": 44.63,
         "cold_context_total_tokens_per_task": 156.48,
         "repeated_54_amortized_tokens_per_task": 89.74,
-        "breakeven_tasks_vs_python": 13.6,
+        "breakeven_tasks_vs_python": 3.6,
         "breakeven_tasks_vs_rust": 1.2
       },
       "exp05_tokenizer_aware_ops": {
@@ -3616,7 +3787,7 @@
         "avg_output_tokens": 41.8,
         "cold_context_total_tokens_per_task": 142.65,
         "repeated_54_amortized_tokens_per_task": 86.7,
-        "breakeven_tasks_vs_python": 4.3,
+        "breakeven_tasks_vs_python": 1.9,
         "breakeven_tasks_vs_rust": 0.7
       },
       "exp06_compact_fn_refs": {
@@ -3625,7 +3796,7 @@
         "avg_output_tokens": 43.44,
         "cold_context_total_tokens_per_task": 140.3,
         "repeated_54_amortized_tokens_per_task": 88.28,
-        "breakeven_tasks_vs_python": 5.2,
+        "breakeven_tasks_vs_python": 1.8,
         "breakeven_tasks_vs_rust": 0.6
       },
       "exp07_fixed_arity_prefix": {
@@ -3634,15 +3805,15 @@
         "avg_output_tokens": 39.93,
         "cold_context_total_tokens_per_task": 133.78,
         "repeated_54_amortized_tokens_per_task": 84.7,
-        "breakeven_tasks_vs_python": 2.2,
+        "breakeven_tasks_vs_python": 1.1,
         "breakeven_tasks_vs_rust": 0.4
       },
       "exp08_semantic_graph": {
         "guide_tokens": 59,
         "avg_task_prompt_tokens": 43.85,
-        "avg_output_tokens": 57.83,
-        "cold_context_total_tokens_per_task": 160.69,
-        "repeated_54_amortized_tokens_per_task": 102.78,
+        "avg_output_tokens": 57.91,
+        "cold_context_total_tokens_per_task": 160.76,
+        "repeated_54_amortized_tokens_per_task": 102.85,
         "breakeven_tasks_vs_python": null,
         "breakeven_tasks_vs_rust": 1.6
       },
@@ -3652,15 +3823,15 @@
         "avg_output_tokens": 40.28,
         "cold_context_total_tokens_per_task": 150.13,
         "repeated_54_amortized_tokens_per_task": 85.35,
-        "breakeven_tasks_vs_python": 4.7,
+        "breakeven_tasks_vs_python": 2.3,
         "breakeven_tasks_vs_rust": 0.9
       },
       "python": {
         "guide_tokens": 34,
         "avg_task_prompt_tokens": 43.85,
-        "avg_output_tokens": 47.13,
-        "cold_context_total_tokens_per_task": 124.98,
-        "repeated_54_amortized_tokens_per_task": 91.61,
+        "avg_output_tokens": 53.98,
+        "cold_context_total_tokens_per_task": 131.83,
+        "repeated_54_amortized_tokens_per_task": 98.46,
         "breakeven_tasks_vs_python": null,
         "breakeven_tasks_vs_rust": 0.0
       },
@@ -3687,9 +3858,9 @@
       "arbol": {
         "guide_tokens": 102,
         "avg_task_prompt_tokens": 38.19,
-        "avg_output_tokens": 53.63,
-        "cold_context_total_tokens_per_task": 193.81,
-        "repeated_54_amortized_tokens_per_task": 93.7,
+        "avg_output_tokens": 53.65,
+        "cold_context_total_tokens_per_task": 193.83,
+        "repeated_54_amortized_tokens_per_task": 93.72,
         "breakeven_tasks_vs_python": null,
         "breakeven_tasks_vs_rust": 6.0
       },
@@ -3699,7 +3870,7 @@
         "avg_output_tokens": 46.74,
         "cold_context_total_tokens_per_task": 160.93,
         "repeated_54_amortized_tokens_per_task": 86.33,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 12.8,
         "breakeven_tasks_vs_rust": 2.4
       },
       "posfija": {
@@ -3708,7 +3879,7 @@
         "avg_output_tokens": 46.72,
         "cold_context_total_tokens_per_task": 161.91,
         "repeated_54_amortized_tokens_per_task": 86.33,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 13.0,
         "breakeven_tasks_vs_rust": 2.5
       },
       "filas": {
@@ -3726,7 +3897,7 @@
         "avg_output_tokens": 49.46,
         "cold_context_total_tokens_per_task": 204.65,
         "repeated_54_amortized_tokens_per_task": 89.81,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 91.4,
         "breakeven_tasks_vs_rust": 5.4
       },
       "exp02_positional_args": {
@@ -3735,7 +3906,7 @@
         "avg_output_tokens": 46.04,
         "cold_context_total_tokens_per_task": 151.22,
         "repeated_54_amortized_tokens_per_task": 85.46,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 8.7,
         "breakeven_tasks_vs_rust": 1.9
       },
       "exp03_anonymous_locals": {
@@ -3744,7 +3915,7 @@
         "avg_output_tokens": 49.28,
         "cold_context_total_tokens_per_task": 157.46,
         "repeated_54_amortized_tokens_per_task": 88.76,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 35.7,
         "breakeven_tasks_vs_rust": 2.4
       },
       "exp04_type_inferred": {
@@ -3753,7 +3924,7 @@
         "avg_output_tokens": 41.94,
         "cold_context_total_tokens_per_task": 144.13,
         "repeated_54_amortized_tokens_per_task": 81.31,
-        "breakeven_tasks_vs_python": 16.3,
+        "breakeven_tasks_vs_python": 4.1,
         "breakeven_tasks_vs_rust": 1.4
       },
       "exp05_tokenizer_aware_ops": {
@@ -3762,7 +3933,7 @@
         "avg_output_tokens": 39.37,
         "cold_context_total_tokens_per_task": 131.56,
         "repeated_54_amortized_tokens_per_task": 78.56,
-        "breakeven_tasks_vs_python": 5.3,
+        "breakeven_tasks_vs_python": 2.3,
         "breakeven_tasks_vs_rust": 0.9
       },
       "exp06_compact_fn_refs": {
@@ -3771,7 +3942,7 @@
         "avg_output_tokens": 41.43,
         "cold_context_total_tokens_per_task": 128.61,
         "repeated_54_amortized_tokens_per_task": 80.52,
-        "breakeven_tasks_vs_python": 7.5,
+        "breakeven_tasks_vs_python": 2.2,
         "breakeven_tasks_vs_rust": 0.8
       },
       "exp07_fixed_arity_prefix": {
@@ -3780,15 +3951,15 @@
         "avg_output_tokens": 33.7,
         "cold_context_total_tokens_per_task": 117.89,
         "repeated_54_amortized_tokens_per_task": 72.74,
-        "breakeven_tasks_vs_python": 1.6,
+        "breakeven_tasks_vs_python": 1.0,
         "breakeven_tasks_vs_rust": 0.5
       },
       "exp08_semantic_graph": {
         "guide_tokens": 54,
         "avg_task_prompt_tokens": 38.19,
-        "avg_output_tokens": 50.43,
-        "cold_context_total_tokens_per_task": 142.61,
-        "repeated_54_amortized_tokens_per_task": 89.61,
+        "avg_output_tokens": 50.5,
+        "cold_context_total_tokens_per_task": 142.69,
+        "repeated_54_amortized_tokens_per_task": 89.69,
         "breakeven_tasks_vs_python": null,
         "breakeven_tasks_vs_rust": 1.5
       },
@@ -3798,15 +3969,15 @@
         "avg_output_tokens": 38.39,
         "cold_context_total_tokens_per_task": 140.57,
         "repeated_54_amortized_tokens_per_task": 77.76,
-        "breakeven_tasks_vs_python": 6.1,
+        "breakeven_tasks_vs_python": 2.9,
         "breakeven_tasks_vs_rust": 1.2
       },
       "python": {
         "guide_tokens": 29,
         "avg_task_prompt_tokens": 38.19,
-        "avg_output_tokens": 44.09,
-        "cold_context_total_tokens_per_task": 111.28,
-        "repeated_54_amortized_tokens_per_task": 82.81,
+        "avg_output_tokens": 50.43,
+        "cold_context_total_tokens_per_task": 117.61,
+        "repeated_54_amortized_tokens_per_task": 89.15,
         "breakeven_tasks_vs_python": null,
         "breakeven_tasks_vs_rust": 0.0
       },
@@ -3872,7 +4043,7 @@
         "avg_output_tokens": 59.87,
         "cold_context_total_tokens_per_task": 259.46,
         "repeated_54_amortized_tokens_per_task": 110.28,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 32.0,
         "breakeven_tasks_vs_rust": 4.2
       },
       "exp02_positional_args": {
@@ -3881,7 +4052,7 @@
         "avg_output_tokens": 57.81,
         "cold_context_total_tokens_per_task": 193.41,
         "repeated_54_amortized_tokens_per_task": 107.04,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 9.4,
         "breakeven_tasks_vs_rust": 1.7
       },
       "exp03_anonymous_locals": {
@@ -3890,7 +4061,7 @@
         "avg_output_tokens": 59.89,
         "cold_context_total_tokens_per_task": 198.48,
         "repeated_54_amortized_tokens_per_task": 109.17,
-        "breakeven_tasks_vs_python": null,
+        "breakeven_tasks_vs_python": 15.5,
         "breakeven_tasks_vs_rust": 1.9
       },
       "exp04_type_inferred": {
@@ -3899,7 +4070,7 @@
         "avg_output_tokens": 48.3,
         "cold_context_total_tokens_per_task": 175.89,
         "repeated_54_amortized_tokens_per_task": 97.37,
-        "breakeven_tasks_vs_python": 6.5,
+        "breakeven_tasks_vs_python": 3.0,
         "breakeven_tasks_vs_rust": 1.0
       },
       "exp05_tokenizer_aware_ops": {
@@ -3908,7 +4079,7 @@
         "avg_output_tokens": 45.54,
         "cold_context_total_tokens_per_task": 156.13,
         "repeated_54_amortized_tokens_per_task": 94.3,
-        "breakeven_tasks_vs_python": 2.9,
+        "breakeven_tasks_vs_python": 1.6,
         "breakeven_tasks_vs_rust": 0.6
       },
       "exp06_compact_fn_refs": {
@@ -3917,7 +4088,7 @@
         "avg_output_tokens": 46.83,
         "cold_context_total_tokens_per_task": 153.43,
         "repeated_54_amortized_tokens_per_task": 95.52,
-        "breakeven_tasks_vs_python": 2.9,
+        "breakeven_tasks_vs_python": 1.5,
         "breakeven_tasks_vs_rust": 0.5
       },
       "exp07_fixed_arity_prefix": {
@@ -3926,15 +4097,15 @@
         "avg_output_tokens": 46.7,
         "cold_context_total_tokens_per_task": 154.3,
         "repeated_54_amortized_tokens_per_task": 95.41,
-        "breakeven_tasks_vs_python": 3.0,
+        "breakeven_tasks_vs_python": 1.5,
         "breakeven_tasks_vs_rust": 0.5
       },
       "exp08_semantic_graph": {
         "guide_tokens": 72,
         "avg_task_prompt_tokens": 47.59,
-        "avg_output_tokens": 68.22,
-        "cold_context_total_tokens_per_task": 187.81,
-        "repeated_54_amortized_tokens_per_task": 117.15,
+        "avg_output_tokens": 68.33,
+        "cold_context_total_tokens_per_task": 187.93,
+        "repeated_54_amortized_tokens_per_task": 117.26,
         "breakeven_tasks_vs_python": null,
         "breakeven_tasks_vs_rust": 1.7
       },
@@ -3944,15 +4115,15 @@
         "avg_output_tokens": 42.67,
         "cold_context_total_tokens_per_task": 174.26,
         "repeated_54_amortized_tokens_per_task": 91.81,
-        "breakeven_tasks_vs_python": 3.9,
+        "breakeven_tasks_vs_python": 2.4,
         "breakeven_tasks_vs_rust": 1.0
       },
       "python": {
         "guide_tokens": 34,
         "avg_task_prompt_tokens": 47.59,
-        "avg_output_tokens": 55.39,
-        "cold_context_total_tokens_per_task": 136.98,
-        "repeated_54_amortized_tokens_per_task": 103.61,
+        "avg_output_tokens": 63.56,
+        "cold_context_total_tokens_per_task": 145.15,
+        "repeated_54_amortized_tokens_per_task": 111.78,
         "breakeven_tasks_vs_python": null,
         "breakeven_tasks_vs_rust": 0.0
       },
@@ -3976,13 +4147,13 @@
       "positional_arg_delta_exp01_minus_exp02": 133,
       "anon_local_delta_exp01_minus_exp03": 3,
       "ternary_seq_delta_exp04_minus_exp05": 148,
-      "paren_tree_overhead_arbol_minus_infija": -30,
+      "paren_tree_overhead_arbol_minus_infija": -31,
       "row_key_overhead_filas_minus_infija": 4288,
-      "graph_overhead_exp08_minus_exp04": 476,
+      "graph_overhead_exp08_minus_exp04": 480,
       "combined_ai_first_savings_infija_to_exp09": 828,
       "combined_ai_first_savings_pct": 27.39,
-      "exp09_vs_python_delta": -290,
-      "exp09_vs_python_pct": -11.67,
+      "exp09_vs_python_delta": -668,
+      "exp09_vs_python_pct": -23.33,
       "exp09_vs_rust_delta": -1666,
       "exp09_vs_rust_pct": -43.15
     },
@@ -3994,13 +4165,13 @@
       "positional_arg_delta_exp01_minus_exp02": -81,
       "anon_local_delta_exp01_minus_exp03": -7,
       "ternary_seq_delta_exp04_minus_exp05": 77,
-      "paren_tree_overhead_arbol_minus_infija": 466,
+      "paren_tree_overhead_arbol_minus_infija": 467,
       "row_key_overhead_filas_minus_infija": 4731,
-      "graph_overhead_exp08_minus_exp04": 909,
+      "graph_overhead_exp08_minus_exp04": 913,
       "combined_ai_first_savings_infija_to_exp09": 379,
       "combined_ai_first_savings_pct": 16.9,
-      "exp09_vs_python_delta": -136,
-      "exp09_vs_python_pct": -6.8,
+      "exp09_vs_python_delta": -412,
+      "exp09_vs_python_pct": -18.11,
       "exp09_vs_rust_delta": -999,
       "exp09_vs_rust_pct": -34.91
     },
@@ -4012,13 +4183,13 @@
       "positional_arg_delta_exp01_minus_exp02": -92,
       "anon_local_delta_exp01_minus_exp03": -7,
       "ternary_seq_delta_exp04_minus_exp05": 84,
-      "paren_tree_overhead_arbol_minus_infija": 470,
+      "paren_tree_overhead_arbol_minus_infija": 471,
       "row_key_overhead_filas_minus_infija": 4735,
-      "graph_overhead_exp08_minus_exp04": 884,
+      "graph_overhead_exp08_minus_exp04": 888,
       "combined_ai_first_savings_infija_to_exp09": 371,
       "combined_ai_first_savings_pct": 16.47,
-      "exp09_vs_python_delta": -131,
-      "exp09_vs_python_pct": -6.51,
+      "exp09_vs_python_delta": -407,
+      "exp09_vs_python_pct": -17.79,
       "exp09_vs_rust_delta": -1016,
       "exp09_vs_rust_pct": -35.07
     },
@@ -4030,13 +4201,13 @@
       "positional_arg_delta_exp01_minus_exp02": -81,
       "anon_local_delta_exp01_minus_exp03": -7,
       "ternary_seq_delta_exp04_minus_exp05": 77,
-      "paren_tree_overhead_arbol_minus_infija": 466,
+      "paren_tree_overhead_arbol_minus_infija": 467,
       "row_key_overhead_filas_minus_infija": 5141,
-      "graph_overhead_exp08_minus_exp04": 925,
+      "graph_overhead_exp08_minus_exp04": 929,
       "combined_ai_first_savings_infija_to_exp09": 379,
       "combined_ai_first_savings_pct": 16.36,
-      "exp09_vs_python_delta": -136,
-      "exp09_vs_python_pct": -6.56,
+      "exp09_vs_python_delta": -424,
+      "exp09_vs_python_pct": -17.96,
       "exp09_vs_rust_delta": -1227,
       "exp09_vs_rust_pct": -38.78
     },
@@ -4048,13 +4219,13 @@
       "positional_arg_delta_exp01_minus_exp02": -95,
       "anon_local_delta_exp01_minus_exp03": -11,
       "ternary_seq_delta_exp04_minus_exp05": 88,
-      "paren_tree_overhead_arbol_minus_infija": 436,
+      "paren_tree_overhead_arbol_minus_infija": 435,
       "row_key_overhead_filas_minus_infija": 4813,
-      "graph_overhead_exp08_minus_exp04": 929,
+      "graph_overhead_exp08_minus_exp04": 933,
       "combined_ai_first_savings_infija_to_exp09": 413,
       "combined_ai_first_savings_pct": 17.52,
-      "exp09_vs_python_delta": -126,
-      "exp09_vs_python_pct": -6.09,
+      "exp09_vs_python_delta": -404,
+      "exp09_vs_python_pct": -17.21,
       "exp09_vs_rust_delta": -1079,
       "exp09_vs_rust_pct": -35.69
     },
@@ -4066,13 +4237,13 @@
       "positional_arg_delta_exp01_minus_exp02": 193,
       "anon_local_delta_exp01_minus_exp03": 10,
       "ternary_seq_delta_exp04_minus_exp05": 134,
-      "paren_tree_overhead_arbol_minus_infija": 225,
+      "paren_tree_overhead_arbol_minus_infija": 226,
       "row_key_overhead_filas_minus_infija": 4967,
-      "graph_overhead_exp08_minus_exp04": 684,
+      "graph_overhead_exp08_minus_exp04": 688,
       "combined_ai_first_savings_infija_to_exp09": 835,
       "combined_ai_first_savings_pct": 28.27,
-      "exp09_vs_python_delta": -382,
-      "exp09_vs_python_pct": -15.27,
+      "exp09_vs_python_delta": -735,
+      "exp09_vs_python_pct": -25.75,
       "exp09_vs_rust_delta": -1576,
       "exp09_vs_rust_pct": -42.65
     },
@@ -4084,13 +4255,13 @@
       "positional_arg_delta_exp01_minus_exp02": 185,
       "anon_local_delta_exp01_minus_exp03": 2,
       "ternary_seq_delta_exp04_minus_exp05": 153,
-      "paren_tree_overhead_arbol_minus_infija": 258,
+      "paren_tree_overhead_arbol_minus_infija": 257,
       "row_key_overhead_filas_minus_infija": 4955,
-      "graph_overhead_exp08_minus_exp04": 713,
+      "graph_overhead_exp08_minus_exp04": 717,
       "combined_ai_first_savings_infija_to_exp09": 858,
       "combined_ai_first_savings_pct": 28.29,
-      "exp09_vs_python_delta": -370,
-      "exp09_vs_python_pct": -14.54,
+      "exp09_vs_python_delta": -740,
+      "exp09_vs_python_pct": -25.39,
       "exp09_vs_rust_delta": -1721,
       "exp09_vs_rust_pct": -44.17
     },
@@ -4102,13 +4273,13 @@
       "positional_arg_delta_exp01_minus_exp02": 185,
       "anon_local_delta_exp01_minus_exp03": 10,
       "ternary_seq_delta_exp04_minus_exp05": 139,
-      "paren_tree_overhead_arbol_minus_infija": 9,
+      "paren_tree_overhead_arbol_minus_infija": 10,
       "row_key_overhead_filas_minus_infija": 4341,
-      "graph_overhead_exp08_minus_exp04": 458,
+      "graph_overhead_exp08_minus_exp04": 462,
       "combined_ai_first_savings_infija_to_exp09": 814,
       "combined_ai_first_savings_pct": 28.2,
-      "exp09_vs_python_delta": -308,
-      "exp09_vs_python_pct": -12.94,
+      "exp09_vs_python_delta": -650,
+      "exp09_vs_python_pct": -23.87,
       "exp09_vs_rust_delta": -1459,
       "exp09_vs_rust_pct": -41.31
     },
@@ -4122,11 +4293,11 @@
       "ternary_seq_delta_exp04_minus_exp05": 149,
       "paren_tree_overhead_arbol_minus_infija": 696,
       "row_key_overhead_filas_minus_infija": 6475,
-      "graph_overhead_exp08_minus_exp04": 1076,
+      "graph_overhead_exp08_minus_exp04": 1082,
       "combined_ai_first_savings_infija_to_exp09": 1199,
       "combined_ai_first_savings_pct": 34.23,
-      "exp09_vs_python_delta": -687,
-      "exp09_vs_python_pct": -22.97,
+      "exp09_vs_python_delta": -1128,
+      "exp09_vs_python_pct": -32.87,
       "exp09_vs_rust_delta": -2383,
       "exp09_vs_rust_pct": -50.84
     }
@@ -4149,7 +4320,7 @@
         "exp07_fixed_arity_prefix": 109,
         "exp08_semantic_graph": 156,
         "exp09_context_dependent": 135,
-        "python": 151,
+        "python": 195,
         "rust": 264
       },
       "full_rewrite_output_sums": {
@@ -4167,7 +4338,7 @@
         "exp07_fixed_arity_prefix": 125,
         "exp08_semantic_graph": 187,
         "exp09_context_dependent": 160,
-        "python": 173,
+        "python": 217,
         "rust": 293
       },
       "fn_only_rewrite_output_sums": {
@@ -4185,7 +4356,7 @@
         "exp07_fixed_arity_prefix": 99,
         "exp08_semantic_graph": 143,
         "exp09_context_dependent": 116,
-        "python": 127,
+        "python": 171,
         "rust": 193
       },
       "localized_target_fn_output_sums": {
@@ -4203,14 +4374,202 @@
         "exp07_fixed_arity_prefix": 85,
         "exp08_semantic_graph": 125,
         "exp09_context_dependent": 101,
-        "python": 111,
+        "python": 133,
         "rust": 166
       },
       "exp10_patch_output_sum": 97,
       "exp10_patch_guide_tokens": 68,
       "exp10_savings_vs_infija_full_pct": 56.89,
-      "exp10_savings_vs_python_full_pct": 43.93,
+      "exp10_savings_vs_python_full_pct": 55.3,
       "exp10_savings_vs_rust_full_pct": 66.89,
+      "matched_context_edit_comparison": {
+        "infija": {
+          "input_base_plus_instruction_tokens": 227,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 159,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 461,
+              "repeated_cached_total_tokens": 401
+            },
+            "localized_fn_replace": {
+              "output_tokens": 136,
+              "format_guide_tokens": 17,
+              "cold_total_tokens": 448,
+              "repeated_cached_total_tokens": 380
+            },
+            "search_replace_hunk": {
+              "output_tokens": 282,
+              "format_guide_tokens": 31,
+              "cold_total_tokens": 664,
+              "repeated_cached_total_tokens": 540
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 298,
+              "format_guide_tokens": 29,
+              "cold_total_tokens": 670,
+              "repeated_cached_total_tokens": 554
+            },
+            "exp10_structural_patch": {
+              "output_tokens": 97,
+              "format_guide_tokens": 68,
+              "cold_total_tokens": 664,
+              "repeated_cached_total_tokens": 392
+            }
+          }
+        },
+        "exp04_type_inferred": {
+          "input_base_plus_instruction_tokens": 193,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 123,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 391,
+              "repeated_cached_total_tokens": 331
+            },
+            "localized_fn_replace": {
+              "output_tokens": 106,
+              "format_guide_tokens": 17,
+              "cold_total_tokens": 384,
+              "repeated_cached_total_tokens": 316
+            },
+            "search_replace_hunk": {
+              "output_tokens": 224,
+              "format_guide_tokens": 31,
+              "cold_total_tokens": 572,
+              "repeated_cached_total_tokens": 448
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 240,
+              "format_guide_tokens": 29,
+              "cold_total_tokens": 578,
+              "repeated_cached_total_tokens": 462
+            }
+          }
+        },
+        "exp05_tokenizer_aware_ops": {
+          "input_base_plus_instruction_tokens": 191,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 115,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 381,
+              "repeated_cached_total_tokens": 321
+            },
+            "localized_fn_replace": {
+              "output_tokens": 98,
+              "format_guide_tokens": 17,
+              "cold_total_tokens": 374,
+              "repeated_cached_total_tokens": 306
+            },
+            "search_replace_hunk": {
+              "output_tokens": 214,
+              "format_guide_tokens": 31,
+              "cold_total_tokens": 560,
+              "repeated_cached_total_tokens": 436
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 230,
+              "format_guide_tokens": 29,
+              "cold_total_tokens": 566,
+              "repeated_cached_total_tokens": 450
+            },
+            "exp10_structural_patch": {
+              "output_tokens": 97,
+              "format_guide_tokens": 68,
+              "cold_total_tokens": 628,
+              "repeated_cached_total_tokens": 356
+            }
+          }
+        },
+        "exp07_fixed_arity_prefix": {
+          "input_base_plus_instruction_tokens": 181,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 99,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 355,
+              "repeated_cached_total_tokens": 295
+            },
+            "localized_fn_replace": {
+              "output_tokens": 85,
+              "format_guide_tokens": 17,
+              "cold_total_tokens": 351,
+              "repeated_cached_total_tokens": 283
+            },
+            "search_replace_hunk": {
+              "output_tokens": 194,
+              "format_guide_tokens": 31,
+              "cold_total_tokens": 530,
+              "repeated_cached_total_tokens": 406
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 210,
+              "format_guide_tokens": 29,
+              "cold_total_tokens": 536,
+              "repeated_cached_total_tokens": 420
+            }
+          }
+        },
+        "python": {
+          "input_base_plus_instruction_tokens": 247,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 171,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 493,
+              "repeated_cached_total_tokens": 433
+            },
+            "localized_fn_replace": {
+              "output_tokens": 133,
+              "format_guide_tokens": 17,
+              "cold_total_tokens": 465,
+              "repeated_cached_total_tokens": 397
+            },
+            "search_replace_hunk": {
+              "output_tokens": 242,
+              "format_guide_tokens": 31,
+              "cold_total_tokens": 644,
+              "repeated_cached_total_tokens": 520
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 258,
+              "format_guide_tokens": 29,
+              "cold_total_tokens": 650,
+              "repeated_cached_total_tokens": 534
+            }
+          }
+        },
+        "rust": {
+          "input_base_plus_instruction_tokens": 262,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 193,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 530,
+              "repeated_cached_total_tokens": 470
+            },
+            "localized_fn_replace": {
+              "output_tokens": 166,
+              "format_guide_tokens": 17,
+              "cold_total_tokens": 513,
+              "repeated_cached_total_tokens": 445
+            },
+            "search_replace_hunk": {
+              "output_tokens": 343,
+              "format_guide_tokens": 31,
+              "cold_total_tokens": 760,
+              "repeated_cached_total_tokens": 636
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 359,
+              "format_guide_tokens": 29,
+              "cold_total_tokens": 766,
+              "repeated_cached_total_tokens": 650
+            }
+          }
+        }
+      },
       "phase0_precedence_edit_case": {
         "base_infija": 12,
         "mod_infija": 15,
@@ -4304,7 +4663,7 @@
             "exp07_fixed_arity_prefix": 20,
             "exp08_semantic_graph": 29,
             "exp09_context_dependent": 22,
-            "python": 29,
+            "python": 73,
             "rust": 46
           },
           "fn_only_rewrite_tokens": {
@@ -4322,7 +4681,7 @@
             "exp07_fixed_arity_prefix": 14,
             "exp08_semantic_graph": 20,
             "exp09_context_dependent": 14,
-            "python": 20,
+            "python": 64,
             "rust": 27
           },
           "localized_target_fn_tokens": {
@@ -4340,7 +4699,7 @@
             "exp07_fixed_arity_prefix": 14,
             "exp08_semantic_graph": 20,
             "exp09_context_dependent": 14,
-            "python": 20,
+            "python": 42,
             "rust": 27
           }
         },
@@ -4547,7 +4906,7 @@
         "exp07_fixed_arity_prefix": 106,
         "exp08_semantic_graph": 146,
         "exp09_context_dependent": 120,
-        "python": 120,
+        "python": 153,
         "rust": 189
       },
       "full_rewrite_output_sums": {
@@ -4565,7 +4924,7 @@
         "exp07_fixed_arity_prefix": 123,
         "exp08_semantic_graph": 174,
         "exp09_context_dependent": 139,
-        "python": 137,
+        "python": 170,
         "rust": 210
       },
       "fn_only_rewrite_output_sums": {
@@ -4583,7 +4942,7 @@
         "exp07_fixed_arity_prefix": 92,
         "exp08_semantic_graph": 128,
         "exp09_context_dependent": 103,
-        "python": 103,
+        "python": 136,
         "rust": 139
       },
       "localized_target_fn_output_sums": {
@@ -4601,14 +4960,202 @@
         "exp07_fixed_arity_prefix": 81,
         "exp08_semantic_graph": 114,
         "exp09_context_dependent": 90,
-        "python": 91,
+        "python": 105,
         "rust": 121
       },
       "exp10_patch_output_sum": 85,
       "exp10_patch_guide_tokens": 60,
       "exp10_savings_vs_infija_full_pct": 47.53,
-      "exp10_savings_vs_python_full_pct": 37.96,
+      "exp10_savings_vs_python_full_pct": 50.0,
       "exp10_savings_vs_rust_full_pct": 59.52,
+      "matched_context_edit_comparison": {
+        "infija": {
+          "input_base_plus_instruction_tokens": 183,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 108,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 366,
+              "repeated_cached_total_tokens": 306
+            },
+            "localized_fn_replace": {
+              "output_tokens": 95,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 353,
+              "repeated_cached_total_tokens": 293
+            },
+            "search_replace_hunk": {
+              "output_tokens": 192,
+              "format_guide_tokens": 27,
+              "cold_total_tokens": 510,
+              "repeated_cached_total_tokens": 402
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 214,
+              "format_guide_tokens": 25,
+              "cold_total_tokens": 522,
+              "repeated_cached_total_tokens": 422
+            },
+            "exp10_structural_patch": {
+              "output_tokens": 85,
+              "format_guide_tokens": 60,
+              "cold_total_tokens": 568,
+              "repeated_cached_total_tokens": 328
+            }
+          }
+        },
+        "exp04_type_inferred": {
+          "input_base_plus_instruction_tokens": 161,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 84,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 320,
+              "repeated_cached_total_tokens": 260
+            },
+            "localized_fn_replace": {
+              "output_tokens": 75,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 311,
+              "repeated_cached_total_tokens": 251
+            },
+            "search_replace_hunk": {
+              "output_tokens": 154,
+              "format_guide_tokens": 27,
+              "cold_total_tokens": 450,
+              "repeated_cached_total_tokens": 342
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 176,
+              "format_guide_tokens": 25,
+              "cold_total_tokens": 462,
+              "repeated_cached_total_tokens": 362
+            }
+          }
+        },
+        "exp05_tokenizer_aware_ops": {
+          "input_base_plus_instruction_tokens": 160,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 80,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 315,
+              "repeated_cached_total_tokens": 255
+            },
+            "localized_fn_replace": {
+              "output_tokens": 70,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 305,
+              "repeated_cached_total_tokens": 245
+            },
+            "search_replace_hunk": {
+              "output_tokens": 150,
+              "format_guide_tokens": 27,
+              "cold_total_tokens": 445,
+              "repeated_cached_total_tokens": 337
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 170,
+              "format_guide_tokens": 25,
+              "cold_total_tokens": 455,
+              "repeated_cached_total_tokens": 355
+            },
+            "exp10_structural_patch": {
+              "output_tokens": 85,
+              "format_guide_tokens": 60,
+              "cold_total_tokens": 545,
+              "repeated_cached_total_tokens": 305
+            }
+          }
+        },
+        "exp07_fixed_arity_prefix": {
+          "input_base_plus_instruction_tokens": 170,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 92,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 337,
+              "repeated_cached_total_tokens": 277
+            },
+            "localized_fn_replace": {
+              "output_tokens": 81,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 326,
+              "repeated_cached_total_tokens": 266
+            },
+            "search_replace_hunk": {
+              "output_tokens": 175,
+              "format_guide_tokens": 27,
+              "cold_total_tokens": 480,
+              "repeated_cached_total_tokens": 372
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 192,
+              "format_guide_tokens": 25,
+              "cold_total_tokens": 487,
+              "repeated_cached_total_tokens": 387
+            }
+          }
+        },
+        "python": {
+          "input_base_plus_instruction_tokens": 213,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 136,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 424,
+              "repeated_cached_total_tokens": 364
+            },
+            "localized_fn_replace": {
+              "output_tokens": 105,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 393,
+              "repeated_cached_total_tokens": 333
+            },
+            "search_replace_hunk": {
+              "output_tokens": 189,
+              "format_guide_tokens": 27,
+              "cold_total_tokens": 537,
+              "repeated_cached_total_tokens": 429
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 208,
+              "format_guide_tokens": 25,
+              "cold_total_tokens": 546,
+              "repeated_cached_total_tokens": 446
+            }
+          }
+        },
+        "rust": {
+          "input_base_plus_instruction_tokens": 213,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 139,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 427,
+              "repeated_cached_total_tokens": 367
+            },
+            "localized_fn_replace": {
+              "output_tokens": 121,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 409,
+              "repeated_cached_total_tokens": 349
+            },
+            "search_replace_hunk": {
+              "output_tokens": 243,
+              "format_guide_tokens": 27,
+              "cold_total_tokens": 591,
+              "repeated_cached_total_tokens": 483
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 268,
+              "format_guide_tokens": 25,
+              "cold_total_tokens": 606,
+              "repeated_cached_total_tokens": 506
+            }
+          }
+        }
+      },
       "phase0_precedence_edit_case": {
         "base_infija": 12,
         "mod_infija": 14,
@@ -4702,7 +5249,7 @@
             "exp07_fixed_arity_prefix": 21,
             "exp08_semantic_graph": 28,
             "exp09_context_dependent": 21,
-            "python": 25,
+            "python": 58,
             "rust": 34
           },
           "fn_only_rewrite_tokens": {
@@ -4720,7 +5267,7 @@
             "exp07_fixed_arity_prefix": 15,
             "exp08_semantic_graph": 19,
             "exp09_context_dependent": 14,
-            "python": 18,
+            "python": 51,
             "rust": 21
           },
           "localized_target_fn_tokens": {
@@ -4738,7 +5285,7 @@
             "exp07_fixed_arity_prefix": 15,
             "exp08_semantic_graph": 19,
             "exp09_context_dependent": 14,
-            "python": 18,
+            "python": 32,
             "rust": 21
           }
         },
@@ -4945,7 +5492,7 @@
         "exp07_fixed_arity_prefix": 106,
         "exp08_semantic_graph": 142,
         "exp09_context_dependent": 121,
-        "python": 120,
+        "python": 153,
         "rust": 190
       },
       "full_rewrite_output_sums": {
@@ -4963,7 +5510,7 @@
         "exp07_fixed_arity_prefix": 123,
         "exp08_semantic_graph": 170,
         "exp09_context_dependent": 140,
-        "python": 137,
+        "python": 170,
         "rust": 211
       },
       "fn_only_rewrite_output_sums": {
@@ -4981,7 +5528,7 @@
         "exp07_fixed_arity_prefix": 92,
         "exp08_semantic_graph": 124,
         "exp09_context_dependent": 104,
-        "python": 103,
+        "python": 136,
         "rust": 140
       },
       "localized_target_fn_output_sums": {
@@ -4999,14 +5546,202 @@
         "exp07_fixed_arity_prefix": 81,
         "exp08_semantic_graph": 110,
         "exp09_context_dependent": 91,
-        "python": 91,
+        "python": 105,
         "rust": 122
       },
       "exp10_patch_output_sum": 85,
       "exp10_patch_guide_tokens": 60,
       "exp10_savings_vs_infija_full_pct": 47.53,
-      "exp10_savings_vs_python_full_pct": 37.96,
+      "exp10_savings_vs_python_full_pct": 50.0,
       "exp10_savings_vs_rust_full_pct": 59.72,
+      "matched_context_edit_comparison": {
+        "infija": {
+          "input_base_plus_instruction_tokens": 183,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 108,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 366,
+              "repeated_cached_total_tokens": 306
+            },
+            "localized_fn_replace": {
+              "output_tokens": 95,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 353,
+              "repeated_cached_total_tokens": 293
+            },
+            "search_replace_hunk": {
+              "output_tokens": 192,
+              "format_guide_tokens": 27,
+              "cold_total_tokens": 510,
+              "repeated_cached_total_tokens": 402
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 220,
+              "format_guide_tokens": 26,
+              "cold_total_tokens": 533,
+              "repeated_cached_total_tokens": 429
+            },
+            "exp10_structural_patch": {
+              "output_tokens": 85,
+              "format_guide_tokens": 60,
+              "cold_total_tokens": 568,
+              "repeated_cached_total_tokens": 328
+            }
+          }
+        },
+        "exp04_type_inferred": {
+          "input_base_plus_instruction_tokens": 161,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 84,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 320,
+              "repeated_cached_total_tokens": 260
+            },
+            "localized_fn_replace": {
+              "output_tokens": 75,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 311,
+              "repeated_cached_total_tokens": 251
+            },
+            "search_replace_hunk": {
+              "output_tokens": 154,
+              "format_guide_tokens": 27,
+              "cold_total_tokens": 450,
+              "repeated_cached_total_tokens": 342
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 182,
+              "format_guide_tokens": 26,
+              "cold_total_tokens": 473,
+              "repeated_cached_total_tokens": 369
+            }
+          }
+        },
+        "exp05_tokenizer_aware_ops": {
+          "input_base_plus_instruction_tokens": 160,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 80,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 315,
+              "repeated_cached_total_tokens": 255
+            },
+            "localized_fn_replace": {
+              "output_tokens": 70,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 305,
+              "repeated_cached_total_tokens": 245
+            },
+            "search_replace_hunk": {
+              "output_tokens": 150,
+              "format_guide_tokens": 27,
+              "cold_total_tokens": 445,
+              "repeated_cached_total_tokens": 337
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 176,
+              "format_guide_tokens": 26,
+              "cold_total_tokens": 466,
+              "repeated_cached_total_tokens": 362
+            },
+            "exp10_structural_patch": {
+              "output_tokens": 85,
+              "format_guide_tokens": 60,
+              "cold_total_tokens": 545,
+              "repeated_cached_total_tokens": 305
+            }
+          }
+        },
+        "exp07_fixed_arity_prefix": {
+          "input_base_plus_instruction_tokens": 170,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 92,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 337,
+              "repeated_cached_total_tokens": 277
+            },
+            "localized_fn_replace": {
+              "output_tokens": 81,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 326,
+              "repeated_cached_total_tokens": 266
+            },
+            "search_replace_hunk": {
+              "output_tokens": 175,
+              "format_guide_tokens": 27,
+              "cold_total_tokens": 480,
+              "repeated_cached_total_tokens": 372
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 198,
+              "format_guide_tokens": 26,
+              "cold_total_tokens": 498,
+              "repeated_cached_total_tokens": 394
+            }
+          }
+        },
+        "python": {
+          "input_base_plus_instruction_tokens": 213,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 136,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 424,
+              "repeated_cached_total_tokens": 364
+            },
+            "localized_fn_replace": {
+              "output_tokens": 105,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 393,
+              "repeated_cached_total_tokens": 333
+            },
+            "search_replace_hunk": {
+              "output_tokens": 189,
+              "format_guide_tokens": 27,
+              "cold_total_tokens": 537,
+              "repeated_cached_total_tokens": 429
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 213,
+              "format_guide_tokens": 26,
+              "cold_total_tokens": 556,
+              "repeated_cached_total_tokens": 452
+            }
+          }
+        },
+        "rust": {
+          "input_base_plus_instruction_tokens": 214,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 140,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 429,
+              "repeated_cached_total_tokens": 369
+            },
+            "localized_fn_replace": {
+              "output_tokens": 122,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 411,
+              "repeated_cached_total_tokens": 351
+            },
+            "search_replace_hunk": {
+              "output_tokens": 245,
+              "format_guide_tokens": 27,
+              "cold_total_tokens": 594,
+              "repeated_cached_total_tokens": 486
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 275,
+              "format_guide_tokens": 26,
+              "cold_total_tokens": 619,
+              "repeated_cached_total_tokens": 515
+            }
+          }
+        }
+      },
       "phase0_precedence_edit_case": {
         "base_infija": 12,
         "mod_infija": 14,
@@ -5100,7 +5835,7 @@
             "exp07_fixed_arity_prefix": 21,
             "exp08_semantic_graph": 28,
             "exp09_context_dependent": 21,
-            "python": 25,
+            "python": 58,
             "rust": 34
           },
           "fn_only_rewrite_tokens": {
@@ -5118,7 +5853,7 @@
             "exp07_fixed_arity_prefix": 15,
             "exp08_semantic_graph": 19,
             "exp09_context_dependent": 14,
-            "python": 18,
+            "python": 51,
             "rust": 21
           },
           "localized_target_fn_tokens": {
@@ -5136,7 +5871,7 @@
             "exp07_fixed_arity_prefix": 15,
             "exp08_semantic_graph": 19,
             "exp09_context_dependent": 14,
-            "python": 18,
+            "python": 32,
             "rust": 21
           }
         },
@@ -5343,7 +6078,7 @@
         "exp07_fixed_arity_prefix": 108,
         "exp08_semantic_graph": 148,
         "exp09_context_dependent": 122,
-        "python": 122,
+        "python": 155,
         "rust": 215
       },
       "full_rewrite_output_sums": {
@@ -5361,7 +6096,7 @@
         "exp07_fixed_arity_prefix": 125,
         "exp08_semantic_graph": 176,
         "exp09_context_dependent": 141,
-        "python": 139,
+        "python": 172,
         "rust": 237
       },
       "fn_only_rewrite_output_sums": {
@@ -5379,7 +6114,7 @@
         "exp07_fixed_arity_prefix": 94,
         "exp08_semantic_graph": 130,
         "exp09_context_dependent": 105,
-        "python": 105,
+        "python": 138,
         "rust": 159
       },
       "localized_target_fn_output_sums": {
@@ -5397,14 +6132,202 @@
         "exp07_fixed_arity_prefix": 83,
         "exp08_semantic_graph": 116,
         "exp09_context_dependent": 92,
-        "python": 93,
+        "python": 105,
         "rust": 138
       },
       "exp10_patch_output_sum": 85,
       "exp10_patch_guide_tokens": 61,
       "exp10_savings_vs_infija_full_pct": 48.17,
-      "exp10_savings_vs_python_full_pct": 38.85,
+      "exp10_savings_vs_python_full_pct": 50.58,
       "exp10_savings_vs_rust_full_pct": 64.14,
+      "matched_context_edit_comparison": {
+        "infija": {
+          "input_base_plus_instruction_tokens": 187,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 110,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 372,
+              "repeated_cached_total_tokens": 312
+            },
+            "localized_fn_replace": {
+              "output_tokens": 97,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 359,
+              "repeated_cached_total_tokens": 299
+            },
+            "search_replace_hunk": {
+              "output_tokens": 196,
+              "format_guide_tokens": 27,
+              "cold_total_tokens": 518,
+              "repeated_cached_total_tokens": 410
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 218,
+              "format_guide_tokens": 25,
+              "cold_total_tokens": 530,
+              "repeated_cached_total_tokens": 430
+            },
+            "exp10_structural_patch": {
+              "output_tokens": 85,
+              "format_guide_tokens": 61,
+              "cold_total_tokens": 577,
+              "repeated_cached_total_tokens": 333
+            }
+          }
+        },
+        "exp04_type_inferred": {
+          "input_base_plus_instruction_tokens": 165,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 86,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 326,
+              "repeated_cached_total_tokens": 266
+            },
+            "localized_fn_replace": {
+              "output_tokens": 77,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 317,
+              "repeated_cached_total_tokens": 257
+            },
+            "search_replace_hunk": {
+              "output_tokens": 158,
+              "format_guide_tokens": 27,
+              "cold_total_tokens": 458,
+              "repeated_cached_total_tokens": 350
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 180,
+              "format_guide_tokens": 25,
+              "cold_total_tokens": 470,
+              "repeated_cached_total_tokens": 370
+            }
+          }
+        },
+        "exp05_tokenizer_aware_ops": {
+          "input_base_plus_instruction_tokens": 164,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 82,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 321,
+              "repeated_cached_total_tokens": 261
+            },
+            "localized_fn_replace": {
+              "output_tokens": 72,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 311,
+              "repeated_cached_total_tokens": 251
+            },
+            "search_replace_hunk": {
+              "output_tokens": 154,
+              "format_guide_tokens": 27,
+              "cold_total_tokens": 453,
+              "repeated_cached_total_tokens": 345
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 174,
+              "format_guide_tokens": 25,
+              "cold_total_tokens": 463,
+              "repeated_cached_total_tokens": 363
+            },
+            "exp10_structural_patch": {
+              "output_tokens": 85,
+              "format_guide_tokens": 61,
+              "cold_total_tokens": 554,
+              "repeated_cached_total_tokens": 310
+            }
+          }
+        },
+        "exp07_fixed_arity_prefix": {
+          "input_base_plus_instruction_tokens": 174,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 94,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 343,
+              "repeated_cached_total_tokens": 283
+            },
+            "localized_fn_replace": {
+              "output_tokens": 83,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 332,
+              "repeated_cached_total_tokens": 272
+            },
+            "search_replace_hunk": {
+              "output_tokens": 179,
+              "format_guide_tokens": 27,
+              "cold_total_tokens": 488,
+              "repeated_cached_total_tokens": 380
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 196,
+              "format_guide_tokens": 25,
+              "cold_total_tokens": 495,
+              "repeated_cached_total_tokens": 395
+            }
+          }
+        },
+        "python": {
+          "input_base_plus_instruction_tokens": 217,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 138,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 430,
+              "repeated_cached_total_tokens": 370
+            },
+            "localized_fn_replace": {
+              "output_tokens": 105,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 397,
+              "repeated_cached_total_tokens": 337
+            },
+            "search_replace_hunk": {
+              "output_tokens": 193,
+              "format_guide_tokens": 27,
+              "cold_total_tokens": 545,
+              "repeated_cached_total_tokens": 437
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 212,
+              "format_guide_tokens": 25,
+              "cold_total_tokens": 554,
+              "repeated_cached_total_tokens": 454
+            }
+          }
+        },
+        "rust": {
+          "input_base_plus_instruction_tokens": 234,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 159,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 468,
+              "repeated_cached_total_tokens": 408
+            },
+            "localized_fn_replace": {
+              "output_tokens": 138,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 447,
+              "repeated_cached_total_tokens": 387
+            },
+            "search_replace_hunk": {
+              "output_tokens": 276,
+              "format_guide_tokens": 27,
+              "cold_total_tokens": 645,
+              "repeated_cached_total_tokens": 537
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 301,
+              "format_guide_tokens": 25,
+              "cold_total_tokens": 660,
+              "repeated_cached_total_tokens": 560
+            }
+          }
+        }
+      },
       "phase0_precedence_edit_case": {
         "base_infija": 12,
         "mod_infija": 14,
@@ -5498,7 +6421,7 @@
             "exp07_fixed_arity_prefix": 23,
             "exp08_semantic_graph": 30,
             "exp09_context_dependent": 23,
-            "python": 27,
+            "python": 60,
             "rust": 39
           },
           "fn_only_rewrite_tokens": {
@@ -5516,7 +6439,7 @@
             "exp07_fixed_arity_prefix": 17,
             "exp08_semantic_graph": 21,
             "exp09_context_dependent": 16,
-            "python": 20,
+            "python": 53,
             "rust": 25
           },
           "localized_target_fn_tokens": {
@@ -5534,7 +6457,7 @@
             "exp07_fixed_arity_prefix": 17,
             "exp08_semantic_graph": 21,
             "exp09_context_dependent": 16,
-            "python": 20,
+            "python": 32,
             "rust": 25
           }
         },
@@ -5741,7 +6664,7 @@
         "exp07_fixed_arity_prefix": 110,
         "exp08_semantic_graph": 153,
         "exp09_context_dependent": 122,
-        "python": 124,
+        "python": 157,
         "rust": 201
       },
       "full_rewrite_output_sums": {
@@ -5759,7 +6682,7 @@
         "exp07_fixed_arity_prefix": 127,
         "exp08_semantic_graph": 183,
         "exp09_context_dependent": 142,
-        "python": 141,
+        "python": 174,
         "rust": 219
       },
       "fn_only_rewrite_output_sums": {
@@ -5777,7 +6700,7 @@
         "exp07_fixed_arity_prefix": 95,
         "exp08_semantic_graph": 135,
         "exp09_context_dependent": 106,
-        "python": 104,
+        "python": 137,
         "rust": 137
       },
       "localized_target_fn_output_sums": {
@@ -5795,14 +6718,202 @@
         "exp07_fixed_arity_prefix": 83,
         "exp08_semantic_graph": 119,
         "exp09_context_dependent": 93,
-        "python": 92,
+        "python": 105,
         "rust": 118
       },
       "exp10_patch_output_sum": 82,
       "exp10_patch_guide_tokens": 62,
       "exp10_savings_vs_infija_full_pct": 51.48,
-      "exp10_savings_vs_python_full_pct": 41.84,
+      "exp10_savings_vs_python_full_pct": 52.87,
       "exp10_savings_vs_rust_full_pct": 62.56,
+      "matched_context_edit_comparison": {
+        "infija": {
+          "input_base_plus_instruction_tokens": 187,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 112,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 374,
+              "repeated_cached_total_tokens": 314
+            },
+            "localized_fn_replace": {
+              "output_tokens": 97,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 359,
+              "repeated_cached_total_tokens": 299
+            },
+            "search_replace_hunk": {
+              "output_tokens": 201,
+              "format_guide_tokens": 28,
+              "cold_total_tokens": 528,
+              "repeated_cached_total_tokens": 416
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 223,
+              "format_guide_tokens": 27,
+              "cold_total_tokens": 545,
+              "repeated_cached_total_tokens": 437
+            },
+            "exp10_structural_patch": {
+              "output_tokens": 82,
+              "format_guide_tokens": 62,
+              "cold_total_tokens": 579,
+              "repeated_cached_total_tokens": 331
+            }
+          }
+        },
+        "exp04_type_inferred": {
+          "input_base_plus_instruction_tokens": 165,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 88,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 328,
+              "repeated_cached_total_tokens": 268
+            },
+            "localized_fn_replace": {
+              "output_tokens": 77,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 317,
+              "repeated_cached_total_tokens": 257
+            },
+            "search_replace_hunk": {
+              "output_tokens": 163,
+              "format_guide_tokens": 28,
+              "cold_total_tokens": 468,
+              "repeated_cached_total_tokens": 356
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 185,
+              "format_guide_tokens": 27,
+              "cold_total_tokens": 485,
+              "repeated_cached_total_tokens": 377
+            }
+          }
+        },
+        "exp05_tokenizer_aware_ops": {
+          "input_base_plus_instruction_tokens": 164,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 84,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 323,
+              "repeated_cached_total_tokens": 263
+            },
+            "localized_fn_replace": {
+              "output_tokens": 72,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 311,
+              "repeated_cached_total_tokens": 251
+            },
+            "search_replace_hunk": {
+              "output_tokens": 159,
+              "format_guide_tokens": 28,
+              "cold_total_tokens": 463,
+              "repeated_cached_total_tokens": 351
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 179,
+              "format_guide_tokens": 27,
+              "cold_total_tokens": 478,
+              "repeated_cached_total_tokens": 370
+            },
+            "exp10_structural_patch": {
+              "output_tokens": 82,
+              "format_guide_tokens": 62,
+              "cold_total_tokens": 556,
+              "repeated_cached_total_tokens": 308
+            }
+          }
+        },
+        "exp07_fixed_arity_prefix": {
+          "input_base_plus_instruction_tokens": 173,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 95,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 343,
+              "repeated_cached_total_tokens": 283
+            },
+            "localized_fn_replace": {
+              "output_tokens": 83,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 331,
+              "repeated_cached_total_tokens": 271
+            },
+            "search_replace_hunk": {
+              "output_tokens": 184,
+              "format_guide_tokens": 28,
+              "cold_total_tokens": 497,
+              "repeated_cached_total_tokens": 385
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 201,
+              "format_guide_tokens": 27,
+              "cold_total_tokens": 509,
+              "repeated_cached_total_tokens": 401
+            }
+          }
+        },
+        "python": {
+          "input_base_plus_instruction_tokens": 214,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 137,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 426,
+              "repeated_cached_total_tokens": 366
+            },
+            "localized_fn_replace": {
+              "output_tokens": 105,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 394,
+              "repeated_cached_total_tokens": 334
+            },
+            "search_replace_hunk": {
+              "output_tokens": 196,
+              "format_guide_tokens": 28,
+              "cold_total_tokens": 550,
+              "repeated_cached_total_tokens": 438
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 215,
+              "format_guide_tokens": 27,
+              "cold_total_tokens": 564,
+              "repeated_cached_total_tokens": 456
+            }
+          }
+        },
+        "rust": {
+          "input_base_plus_instruction_tokens": 214,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 137,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 426,
+              "repeated_cached_total_tokens": 366
+            },
+            "localized_fn_replace": {
+              "output_tokens": 118,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 407,
+              "repeated_cached_total_tokens": 347
+            },
+            "search_replace_hunk": {
+              "output_tokens": 243,
+              "format_guide_tokens": 28,
+              "cold_total_tokens": 597,
+              "repeated_cached_total_tokens": 485
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 269,
+              "format_guide_tokens": 27,
+              "cold_total_tokens": 618,
+              "repeated_cached_total_tokens": 510
+            }
+          }
+        }
+      },
       "phase0_precedence_edit_case": {
         "base_infija": 12,
         "mod_infija": 14,
@@ -5896,7 +7007,7 @@
             "exp07_fixed_arity_prefix": 23,
             "exp08_semantic_graph": 31,
             "exp09_context_dependent": 21,
-            "python": 27,
+            "python": 60,
             "rust": 37
           },
           "fn_only_rewrite_tokens": {
@@ -5914,7 +7025,7 @@
             "exp07_fixed_arity_prefix": 16,
             "exp08_semantic_graph": 21,
             "exp09_context_dependent": 14,
-            "python": 19,
+            "python": 52,
             "rust": 21
           },
           "localized_target_fn_tokens": {
@@ -5932,7 +7043,7 @@
             "exp07_fixed_arity_prefix": 16,
             "exp08_semantic_graph": 21,
             "exp09_context_dependent": 14,
-            "python": 19,
+            "python": 32,
             "rust": 21
           }
         },
@@ -6139,7 +7250,7 @@
         "exp07_fixed_arity_prefix": 123,
         "exp08_semantic_graph": 164,
         "exp09_context_dependent": 132,
-        "python": 151,
+        "python": 191,
         "rust": 256
       },
       "full_rewrite_output_sums": {
@@ -6157,7 +7268,7 @@
         "exp07_fixed_arity_prefix": 141,
         "exp08_semantic_graph": 195,
         "exp09_context_dependent": 152,
-        "python": 173,
+        "python": 213,
         "rust": 286
       },
       "fn_only_rewrite_output_sums": {
@@ -6175,7 +7286,7 @@
         "exp07_fixed_arity_prefix": 108,
         "exp08_semantic_graph": 147,
         "exp09_context_dependent": 108,
-        "python": 130,
+        "python": 170,
         "rust": 202
       },
       "localized_target_fn_output_sums": {
@@ -6193,14 +7304,202 @@
         "exp07_fixed_arity_prefix": 95,
         "exp08_semantic_graph": 131,
         "exp09_context_dependent": 94,
-        "python": 114,
+        "python": 129,
         "rust": 174
       },
       "exp10_patch_output_sum": 94,
       "exp10_patch_guide_tokens": 62,
       "exp10_savings_vs_infija_full_pct": 56.68,
-      "exp10_savings_vs_python_full_pct": 45.66,
+      "exp10_savings_vs_python_full_pct": 55.87,
       "exp10_savings_vs_rust_full_pct": 67.13,
+      "matched_context_edit_comparison": {
+        "infija": {
+          "input_base_plus_instruction_tokens": 232,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 154,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 461,
+              "repeated_cached_total_tokens": 401
+            },
+            "localized_fn_replace": {
+              "output_tokens": 134,
+              "format_guide_tokens": 17,
+              "cold_total_tokens": 451,
+              "repeated_cached_total_tokens": 383
+            },
+            "search_replace_hunk": {
+              "output_tokens": 274,
+              "format_guide_tokens": 29,
+              "cold_total_tokens": 651,
+              "repeated_cached_total_tokens": 535
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 295,
+              "format_guide_tokens": 25,
+              "cold_total_tokens": 652,
+              "repeated_cached_total_tokens": 552
+            },
+            "exp10_structural_patch": {
+              "output_tokens": 94,
+              "format_guide_tokens": 62,
+              "cold_total_tokens": 636,
+              "repeated_cached_total_tokens": 388
+            }
+          }
+        },
+        "exp04_type_inferred": {
+          "input_base_plus_instruction_tokens": 198,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 118,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 391,
+              "repeated_cached_total_tokens": 331
+            },
+            "localized_fn_replace": {
+              "output_tokens": 104,
+              "format_guide_tokens": 17,
+              "cold_total_tokens": 387,
+              "repeated_cached_total_tokens": 319
+            },
+            "search_replace_hunk": {
+              "output_tokens": 216,
+              "format_guide_tokens": 29,
+              "cold_total_tokens": 559,
+              "repeated_cached_total_tokens": 443
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 237,
+              "format_guide_tokens": 25,
+              "cold_total_tokens": 560,
+              "repeated_cached_total_tokens": 460
+            }
+          }
+        },
+        "exp05_tokenizer_aware_ops": {
+          "input_base_plus_instruction_tokens": 196,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 110,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 381,
+              "repeated_cached_total_tokens": 321
+            },
+            "localized_fn_replace": {
+              "output_tokens": 96,
+              "format_guide_tokens": 17,
+              "cold_total_tokens": 377,
+              "repeated_cached_total_tokens": 309
+            },
+            "search_replace_hunk": {
+              "output_tokens": 206,
+              "format_guide_tokens": 29,
+              "cold_total_tokens": 547,
+              "repeated_cached_total_tokens": 431
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 227,
+              "format_guide_tokens": 25,
+              "cold_total_tokens": 548,
+              "repeated_cached_total_tokens": 448
+            },
+            "exp10_structural_patch": {
+              "output_tokens": 94,
+              "format_guide_tokens": 62,
+              "cold_total_tokens": 600,
+              "repeated_cached_total_tokens": 352
+            }
+          }
+        },
+        "exp07_fixed_arity_prefix": {
+          "input_base_plus_instruction_tokens": 197,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 108,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 380,
+              "repeated_cached_total_tokens": 320
+            },
+            "localized_fn_replace": {
+              "output_tokens": 95,
+              "format_guide_tokens": 17,
+              "cold_total_tokens": 377,
+              "repeated_cached_total_tokens": 309
+            },
+            "search_replace_hunk": {
+              "output_tokens": 207,
+              "format_guide_tokens": 29,
+              "cold_total_tokens": 549,
+              "repeated_cached_total_tokens": 433
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 228,
+              "format_guide_tokens": 25,
+              "cold_total_tokens": 550,
+              "repeated_cached_total_tokens": 450
+            }
+          }
+        },
+        "python": {
+          "input_base_plus_instruction_tokens": 255,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 170,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 500,
+              "repeated_cached_total_tokens": 440
+            },
+            "localized_fn_replace": {
+              "output_tokens": 129,
+              "format_guide_tokens": 17,
+              "cold_total_tokens": 469,
+              "repeated_cached_total_tokens": 401
+            },
+            "search_replace_hunk": {
+              "output_tokens": 243,
+              "format_guide_tokens": 29,
+              "cold_total_tokens": 643,
+              "repeated_cached_total_tokens": 527
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 264,
+              "format_guide_tokens": 25,
+              "cold_total_tokens": 644,
+              "repeated_cached_total_tokens": 544
+            }
+          }
+        },
+        "rust": {
+          "input_base_plus_instruction_tokens": 279,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 202,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 556,
+              "repeated_cached_total_tokens": 496
+            },
+            "localized_fn_replace": {
+              "output_tokens": 174,
+              "format_guide_tokens": 17,
+              "cold_total_tokens": 538,
+              "repeated_cached_total_tokens": 470
+            },
+            "search_replace_hunk": {
+              "output_tokens": 353,
+              "format_guide_tokens": 29,
+              "cold_total_tokens": 777,
+              "repeated_cached_total_tokens": 661
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 374,
+              "format_guide_tokens": 25,
+              "cold_total_tokens": 778,
+              "repeated_cached_total_tokens": 678
+            }
+          }
+        }
+      },
       "phase0_precedence_edit_case": {
         "base_infija": 12,
         "mod_infija": 14,
@@ -6294,7 +7593,7 @@
             "exp07_fixed_arity_prefix": 26,
             "exp08_semantic_graph": 34,
             "exp09_context_dependent": 24,
-            "python": 32,
+            "python": 72,
             "rust": 46
           },
           "fn_only_rewrite_tokens": {
@@ -6312,7 +7611,7 @@
             "exp07_fixed_arity_prefix": 19,
             "exp08_semantic_graph": 24,
             "exp09_context_dependent": 16,
-            "python": 23,
+            "python": 63,
             "rust": 30
           },
           "localized_target_fn_tokens": {
@@ -6330,7 +7629,7 @@
             "exp07_fixed_arity_prefix": 19,
             "exp08_semantic_graph": 24,
             "exp09_context_dependent": 16,
-            "python": 23,
+            "python": 38,
             "rust": 30
           }
         },
@@ -6537,7 +7836,7 @@
         "exp07_fixed_arity_prefix": 124,
         "exp08_semantic_graph": 168,
         "exp09_context_dependent": 132,
-        "python": 152,
+        "python": 194,
         "rust": 269
       },
       "full_rewrite_output_sums": {
@@ -6555,7 +7854,7 @@
         "exp07_fixed_arity_prefix": 142,
         "exp08_semantic_graph": 201,
         "exp09_context_dependent": 154,
-        "python": 174,
+        "python": 216,
         "rust": 298
       },
       "fn_only_rewrite_output_sums": {
@@ -6573,7 +7872,7 @@
         "exp07_fixed_arity_prefix": 109,
         "exp08_semantic_graph": 152,
         "exp09_context_dependent": 110,
-        "python": 130,
+        "python": 172,
         "rust": 203
       },
       "localized_target_fn_output_sums": {
@@ -6591,14 +7890,202 @@
         "exp07_fixed_arity_prefix": 95,
         "exp08_semantic_graph": 134,
         "exp09_context_dependent": 96,
-        "python": 114,
+        "python": 131,
         "rust": 174
       },
       "exp10_patch_output_sum": 97,
       "exp10_patch_guide_tokens": 69,
       "exp10_savings_vs_infija_full_pct": 55.91,
-      "exp10_savings_vs_python_full_pct": 44.25,
+      "exp10_savings_vs_python_full_pct": 55.09,
       "exp10_savings_vs_rust_full_pct": 67.45,
+      "matched_context_edit_comparison": {
+        "infija": {
+          "input_base_plus_instruction_tokens": 236,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 156,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 467,
+              "repeated_cached_total_tokens": 407
+            },
+            "localized_fn_replace": {
+              "output_tokens": 134,
+              "format_guide_tokens": 18,
+              "cold_total_tokens": 460,
+              "repeated_cached_total_tokens": 388
+            },
+            "search_replace_hunk": {
+              "output_tokens": 286,
+              "format_guide_tokens": 30,
+              "cold_total_tokens": 672,
+              "repeated_cached_total_tokens": 552
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 307,
+              "format_guide_tokens": 28,
+              "cold_total_tokens": 683,
+              "repeated_cached_total_tokens": 571
+            },
+            "exp10_structural_patch": {
+              "output_tokens": 97,
+              "format_guide_tokens": 69,
+              "cold_total_tokens": 678,
+              "repeated_cached_total_tokens": 402
+            }
+          }
+        },
+        "exp04_type_inferred": {
+          "input_base_plus_instruction_tokens": 202,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 120,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 397,
+              "repeated_cached_total_tokens": 337
+            },
+            "localized_fn_replace": {
+              "output_tokens": 104,
+              "format_guide_tokens": 18,
+              "cold_total_tokens": 396,
+              "repeated_cached_total_tokens": 324
+            },
+            "search_replace_hunk": {
+              "output_tokens": 228,
+              "format_guide_tokens": 30,
+              "cold_total_tokens": 580,
+              "repeated_cached_total_tokens": 460
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 249,
+              "format_guide_tokens": 28,
+              "cold_total_tokens": 591,
+              "repeated_cached_total_tokens": 479
+            }
+          }
+        },
+        "exp05_tokenizer_aware_ops": {
+          "input_base_plus_instruction_tokens": 200,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 112,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 387,
+              "repeated_cached_total_tokens": 327
+            },
+            "localized_fn_replace": {
+              "output_tokens": 96,
+              "format_guide_tokens": 18,
+              "cold_total_tokens": 386,
+              "repeated_cached_total_tokens": 314
+            },
+            "search_replace_hunk": {
+              "output_tokens": 218,
+              "format_guide_tokens": 30,
+              "cold_total_tokens": 568,
+              "repeated_cached_total_tokens": 448
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 239,
+              "format_guide_tokens": 28,
+              "cold_total_tokens": 579,
+              "repeated_cached_total_tokens": 467
+            },
+            "exp10_structural_patch": {
+              "output_tokens": 97,
+              "format_guide_tokens": 69,
+              "cold_total_tokens": 642,
+              "repeated_cached_total_tokens": 366
+            }
+          }
+        },
+        "exp07_fixed_arity_prefix": {
+          "input_base_plus_instruction_tokens": 200,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 109,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 384,
+              "repeated_cached_total_tokens": 324
+            },
+            "localized_fn_replace": {
+              "output_tokens": 95,
+              "format_guide_tokens": 18,
+              "cold_total_tokens": 385,
+              "repeated_cached_total_tokens": 313
+            },
+            "search_replace_hunk": {
+              "output_tokens": 219,
+              "format_guide_tokens": 30,
+              "cold_total_tokens": 569,
+              "repeated_cached_total_tokens": 449
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 240,
+              "format_guide_tokens": 28,
+              "cold_total_tokens": 580,
+              "repeated_cached_total_tokens": 468
+            }
+          }
+        },
+        "python": {
+          "input_base_plus_instruction_tokens": 259,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 172,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 506,
+              "repeated_cached_total_tokens": 446
+            },
+            "localized_fn_replace": {
+              "output_tokens": 131,
+              "format_guide_tokens": 18,
+              "cold_total_tokens": 480,
+              "repeated_cached_total_tokens": 408
+            },
+            "search_replace_hunk": {
+              "output_tokens": 253,
+              "format_guide_tokens": 30,
+              "cold_total_tokens": 662,
+              "repeated_cached_total_tokens": 542
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 274,
+              "format_guide_tokens": 28,
+              "cold_total_tokens": 673,
+              "repeated_cached_total_tokens": 561
+            }
+          }
+        },
+        "rust": {
+          "input_base_plus_instruction_tokens": 283,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 203,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 561,
+              "repeated_cached_total_tokens": 501
+            },
+            "localized_fn_replace": {
+              "output_tokens": 174,
+              "format_guide_tokens": 18,
+              "cold_total_tokens": 547,
+              "repeated_cached_total_tokens": 475
+            },
+            "search_replace_hunk": {
+              "output_tokens": 364,
+              "format_guide_tokens": 30,
+              "cold_total_tokens": 797,
+              "repeated_cached_total_tokens": 677
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 385,
+              "format_guide_tokens": 28,
+              "cold_total_tokens": 808,
+              "repeated_cached_total_tokens": 696
+            }
+          }
+        }
+      },
       "phase0_precedence_edit_case": {
         "base_infija": 12,
         "mod_infija": 14,
@@ -6692,7 +8179,7 @@
             "exp07_fixed_arity_prefix": 26,
             "exp08_semantic_graph": 35,
             "exp09_context_dependent": 24,
-            "python": 32,
+            "python": 74,
             "rust": 48
           },
           "fn_only_rewrite_tokens": {
@@ -6710,7 +8197,7 @@
             "exp07_fixed_arity_prefix": 19,
             "exp08_semantic_graph": 25,
             "exp09_context_dependent": 16,
-            "python": 23,
+            "python": 65,
             "rust": 30
           },
           "localized_target_fn_tokens": {
@@ -6728,7 +8215,7 @@
             "exp07_fixed_arity_prefix": 19,
             "exp08_semantic_graph": 25,
             "exp09_context_dependent": 16,
-            "python": 23,
+            "python": 40,
             "rust": 30
           }
         },
@@ -6935,7 +8422,7 @@
         "exp07_fixed_arity_prefix": 105,
         "exp08_semantic_graph": 146,
         "exp09_context_dependent": 131,
-        "python": 147,
+        "python": 187,
         "rust": 240
       },
       "full_rewrite_output_sums": {
@@ -6953,7 +8440,7 @@
         "exp07_fixed_arity_prefix": 121,
         "exp08_semantic_graph": 176,
         "exp09_context_dependent": 153,
-        "python": 168,
+        "python": 208,
         "rust": 269
       },
       "fn_only_rewrite_output_sums": {
@@ -6971,7 +8458,7 @@
         "exp07_fixed_arity_prefix": 95,
         "exp08_semantic_graph": 135,
         "exp09_context_dependent": 109,
-        "python": 125,
+        "python": 165,
         "rust": 182
       },
       "localized_target_fn_output_sums": {
@@ -6989,14 +8476,202 @@
         "exp07_fixed_arity_prefix": 83,
         "exp08_semantic_graph": 120,
         "exp09_context_dependent": 95,
-        "python": 109,
+        "python": 127,
         "rust": 157
       },
       "exp10_patch_output_sum": 94,
       "exp10_patch_guide_tokens": 64,
       "exp10_savings_vs_infija_full_pct": 56.28,
-      "exp10_savings_vs_python_full_pct": 44.05,
+      "exp10_savings_vs_python_full_pct": 54.81,
       "exp10_savings_vs_rust_full_pct": 65.06,
+      "matched_context_edit_comparison": {
+        "infija": {
+          "input_base_plus_instruction_tokens": 220,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 152,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 447,
+              "repeated_cached_total_tokens": 387
+            },
+            "localized_fn_replace": {
+              "output_tokens": 132,
+              "format_guide_tokens": 17,
+              "cold_total_tokens": 437,
+              "repeated_cached_total_tokens": 369
+            },
+            "search_replace_hunk": {
+              "output_tokens": 275,
+              "format_guide_tokens": 30,
+              "cold_total_tokens": 645,
+              "repeated_cached_total_tokens": 525
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 291,
+              "format_guide_tokens": 26,
+              "cold_total_tokens": 641,
+              "repeated_cached_total_tokens": 537
+            },
+            "exp10_structural_patch": {
+              "output_tokens": 94,
+              "format_guide_tokens": 64,
+              "cold_total_tokens": 634,
+              "repeated_cached_total_tokens": 378
+            }
+          }
+        },
+        "exp04_type_inferred": {
+          "input_base_plus_instruction_tokens": 186,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 116,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 377,
+              "repeated_cached_total_tokens": 317
+            },
+            "localized_fn_replace": {
+              "output_tokens": 102,
+              "format_guide_tokens": 17,
+              "cold_total_tokens": 373,
+              "repeated_cached_total_tokens": 305
+            },
+            "search_replace_hunk": {
+              "output_tokens": 217,
+              "format_guide_tokens": 30,
+              "cold_total_tokens": 553,
+              "repeated_cached_total_tokens": 433
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 233,
+              "format_guide_tokens": 26,
+              "cold_total_tokens": 549,
+              "repeated_cached_total_tokens": 445
+            }
+          }
+        },
+        "exp05_tokenizer_aware_ops": {
+          "input_base_plus_instruction_tokens": 184,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 108,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 367,
+              "repeated_cached_total_tokens": 307
+            },
+            "localized_fn_replace": {
+              "output_tokens": 94,
+              "format_guide_tokens": 17,
+              "cold_total_tokens": 363,
+              "repeated_cached_total_tokens": 295
+            },
+            "search_replace_hunk": {
+              "output_tokens": 207,
+              "format_guide_tokens": 30,
+              "cold_total_tokens": 541,
+              "repeated_cached_total_tokens": 421
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 223,
+              "format_guide_tokens": 26,
+              "cold_total_tokens": 537,
+              "repeated_cached_total_tokens": 433
+            },
+            "exp10_structural_patch": {
+              "output_tokens": 94,
+              "format_guide_tokens": 64,
+              "cold_total_tokens": 598,
+              "repeated_cached_total_tokens": 342
+            }
+          }
+        },
+        "exp07_fixed_arity_prefix": {
+          "input_base_plus_instruction_tokens": 176,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 95,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 346,
+              "repeated_cached_total_tokens": 286
+            },
+            "localized_fn_replace": {
+              "output_tokens": 83,
+              "format_guide_tokens": 17,
+              "cold_total_tokens": 344,
+              "repeated_cached_total_tokens": 276
+            },
+            "search_replace_hunk": {
+              "output_tokens": 190,
+              "format_guide_tokens": 30,
+              "cold_total_tokens": 516,
+              "repeated_cached_total_tokens": 396
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 206,
+              "format_guide_tokens": 26,
+              "cold_total_tokens": 512,
+              "repeated_cached_total_tokens": 408
+            }
+          }
+        },
+        "python": {
+          "input_base_plus_instruction_tokens": 241,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 165,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 481,
+              "repeated_cached_total_tokens": 421
+            },
+            "localized_fn_replace": {
+              "output_tokens": 127,
+              "format_guide_tokens": 17,
+              "cold_total_tokens": 453,
+              "repeated_cached_total_tokens": 385
+            },
+            "search_replace_hunk": {
+              "output_tokens": 239,
+              "format_guide_tokens": 30,
+              "cold_total_tokens": 630,
+              "repeated_cached_total_tokens": 510
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 255,
+              "format_guide_tokens": 26,
+              "cold_total_tokens": 626,
+              "repeated_cached_total_tokens": 522
+            }
+          }
+        },
+        "rust": {
+          "input_base_plus_instruction_tokens": 250,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 182,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 507,
+              "repeated_cached_total_tokens": 447
+            },
+            "localized_fn_replace": {
+              "output_tokens": 157,
+              "format_guide_tokens": 17,
+              "cold_total_tokens": 492,
+              "repeated_cached_total_tokens": 424
+            },
+            "search_replace_hunk": {
+              "output_tokens": 325,
+              "format_guide_tokens": 30,
+              "cold_total_tokens": 725,
+              "repeated_cached_total_tokens": 605
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 341,
+              "format_guide_tokens": 26,
+              "cold_total_tokens": 721,
+              "repeated_cached_total_tokens": 617
+            }
+          }
+        }
+      },
       "phase0_precedence_edit_case": {
         "base_infija": 12,
         "mod_infija": 14,
@@ -7090,7 +8765,7 @@
             "exp07_fixed_arity_prefix": 20,
             "exp08_semantic_graph": 28,
             "exp09_context_dependent": 22,
-            "python": 29,
+            "python": 69,
             "rust": 43
           },
           "fn_only_rewrite_tokens": {
@@ -7108,7 +8783,7 @@
             "exp07_fixed_arity_prefix": 14,
             "exp08_semantic_graph": 19,
             "exp09_context_dependent": 14,
-            "python": 20,
+            "python": 60,
             "rust": 26
           },
           "localized_target_fn_tokens": {
@@ -7126,7 +8801,7 @@
             "exp07_fixed_arity_prefix": 14,
             "exp08_semantic_graph": 19,
             "exp09_context_dependent": 14,
-            "python": 20,
+            "python": 38,
             "rust": 26
           }
         },
@@ -7333,7 +9008,7 @@
         "exp07_fixed_arity_prefix": 126,
         "exp08_semantic_graph": 181,
         "exp09_context_dependent": 127,
-        "python": 168,
+        "python": 221,
         "rust": 305
       },
       "full_rewrite_output_sums": {
@@ -7351,7 +9026,7 @@
         "exp07_fixed_arity_prefix": 153,
         "exp08_semantic_graph": 226,
         "exp09_context_dependent": 152,
-        "python": 196,
+        "python": 249,
         "rust": 339
       },
       "fn_only_rewrite_output_sums": {
@@ -7369,7 +9044,7 @@
         "exp07_fixed_arity_prefix": 130,
         "exp08_semantic_graph": 183,
         "exp09_context_dependent": 118,
-        "python": 161,
+        "python": 214,
         "rust": 215
       },
       "localized_target_fn_output_sums": {
@@ -7387,14 +9062,202 @@
         "exp07_fixed_arity_prefix": 116,
         "exp08_semantic_graph": 164,
         "exp09_context_dependent": 104,
-        "python": 142,
+        "python": 165,
         "rust": 186
       },
       "exp10_patch_output_sum": 128,
       "exp10_patch_guide_tokens": 92,
       "exp10_savings_vs_infija_full_pct": 46.89,
-      "exp10_savings_vs_python_full_pct": 34.69,
+      "exp10_savings_vs_python_full_pct": 48.59,
       "exp10_savings_vs_rust_full_pct": 62.24,
+      "matched_context_edit_comparison": {
+        "infija": {
+          "input_base_plus_instruction_tokens": 263,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 181,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 519,
+              "repeated_cached_total_tokens": 459
+            },
+            "localized_fn_replace": {
+              "output_tokens": 156,
+              "format_guide_tokens": 17,
+              "cold_total_tokens": 504,
+              "repeated_cached_total_tokens": 436
+            },
+            "search_replace_hunk": {
+              "output_tokens": 316,
+              "format_guide_tokens": 34,
+              "cold_total_tokens": 749,
+              "repeated_cached_total_tokens": 613
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 343,
+              "format_guide_tokens": 38,
+              "cold_total_tokens": 796,
+              "repeated_cached_total_tokens": 644
+            },
+            "exp10_structural_patch": {
+              "output_tokens": 128,
+              "format_guide_tokens": 92,
+              "cold_total_tokens": 851,
+              "repeated_cached_total_tokens": 483
+            }
+          }
+        },
+        "exp04_type_inferred": {
+          "input_base_plus_instruction_tokens": 212,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 127,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 414,
+              "repeated_cached_total_tokens": 354
+            },
+            "localized_fn_replace": {
+              "output_tokens": 111,
+              "format_guide_tokens": 17,
+              "cold_total_tokens": 408,
+              "repeated_cached_total_tokens": 340
+            },
+            "search_replace_hunk": {
+              "output_tokens": 229,
+              "format_guide_tokens": 34,
+              "cold_total_tokens": 611,
+              "repeated_cached_total_tokens": 475
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 256,
+              "format_guide_tokens": 38,
+              "cold_total_tokens": 658,
+              "repeated_cached_total_tokens": 506
+            }
+          }
+        },
+        "exp05_tokenizer_aware_ops": {
+          "input_base_plus_instruction_tokens": 209,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 118,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 402,
+              "repeated_cached_total_tokens": 342
+            },
+            "localized_fn_replace": {
+              "output_tokens": 102,
+              "format_guide_tokens": 17,
+              "cold_total_tokens": 396,
+              "repeated_cached_total_tokens": 328
+            },
+            "search_replace_hunk": {
+              "output_tokens": 217,
+              "format_guide_tokens": 34,
+              "cold_total_tokens": 596,
+              "repeated_cached_total_tokens": 460
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 244,
+              "format_guide_tokens": 38,
+              "cold_total_tokens": 643,
+              "repeated_cached_total_tokens": 491
+            },
+            "exp10_structural_patch": {
+              "output_tokens": 128,
+              "format_guide_tokens": 92,
+              "cold_total_tokens": 797,
+              "repeated_cached_total_tokens": 429
+            }
+          }
+        },
+        "exp07_fixed_arity_prefix": {
+          "input_base_plus_instruction_tokens": 216,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 130,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 421,
+              "repeated_cached_total_tokens": 361
+            },
+            "localized_fn_replace": {
+              "output_tokens": 116,
+              "format_guide_tokens": 17,
+              "cold_total_tokens": 417,
+              "repeated_cached_total_tokens": 349
+            },
+            "search_replace_hunk": {
+              "output_tokens": 240,
+              "format_guide_tokens": 34,
+              "cold_total_tokens": 626,
+              "repeated_cached_total_tokens": 490
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 267,
+              "format_guide_tokens": 38,
+              "cold_total_tokens": 673,
+              "repeated_cached_total_tokens": 521
+            }
+          }
+        },
+        "python": {
+          "input_base_plus_instruction_tokens": 299,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 214,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 588,
+              "repeated_cached_total_tokens": 528
+            },
+            "localized_fn_replace": {
+              "output_tokens": 165,
+              "format_guide_tokens": 17,
+              "cold_total_tokens": 549,
+              "repeated_cached_total_tokens": 481
+            },
+            "search_replace_hunk": {
+              "output_tokens": 293,
+              "format_guide_tokens": 34,
+              "cold_total_tokens": 762,
+              "repeated_cached_total_tokens": 626
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 320,
+              "format_guide_tokens": 38,
+              "cold_total_tokens": 809,
+              "repeated_cached_total_tokens": 657
+            }
+          }
+        },
+        "rust": {
+          "input_base_plus_instruction_tokens": 294,
+          "strategies": {
+            "full_fn_rewrite": {
+              "output_tokens": 215,
+              "format_guide_tokens": 15,
+              "cold_total_tokens": 584,
+              "repeated_cached_total_tokens": 524
+            },
+            "localized_fn_replace": {
+              "output_tokens": 186,
+              "format_guide_tokens": 17,
+              "cold_total_tokens": 565,
+              "repeated_cached_total_tokens": 497
+            },
+            "search_replace_hunk": {
+              "output_tokens": 373,
+              "format_guide_tokens": 34,
+              "cold_total_tokens": 837,
+              "repeated_cached_total_tokens": 701
+            },
+            "unified_diff_hunk": {
+              "output_tokens": 388,
+              "format_guide_tokens": 38,
+              "cold_total_tokens": 872,
+              "repeated_cached_total_tokens": 720
+            }
+          }
+        }
+      },
       "phase0_precedence_edit_case": {
         "base_infija": 12,
         "mod_infija": 16,
@@ -7488,7 +9351,7 @@
             "exp07_fixed_arity_prefix": 28,
             "exp08_semantic_graph": 39,
             "exp09_context_dependent": 23,
-            "python": 37,
+            "python": 90,
             "rust": 58
           },
           "fn_only_rewrite_tokens": {
@@ -7506,7 +9369,7 @@
             "exp07_fixed_arity_prefix": 22,
             "exp08_semantic_graph": 29,
             "exp09_context_dependent": 17,
-            "python": 29,
+            "python": 82,
             "rust": 33
           },
           "localized_target_fn_tokens": {
@@ -7524,7 +9387,7 @@
             "exp07_fixed_arity_prefix": 22,
             "exp08_semantic_graph": 29,
             "exp09_context_dependent": 17,
-            "python": 29,
+            "python": 52,
             "rust": 33
           }
         },
@@ -8734,7 +10597,7 @@
       ]
     }
   },
-  "bytes_vs_tokens_anomalies_count": 577,
+  "bytes_vs_tokens_anomalies_count": 565,
   "bytes_vs_tokens_top_anomalies": [
     {
       "task_id": "algo_is_prime",
@@ -8907,7 +10770,7 @@
         "exp07_fixed_arity_prefix": 47,
         "exp08_semantic_graph": 59,
         "exp09_context_dependent": 37,
-        "python": 63,
+        "python": 138,
         "rust": 93
       },
       "tokens_o200k": {
@@ -8925,7 +10788,7 @@
         "exp07_fixed_arity_prefix": 23,
         "exp08_semantic_graph": 32,
         "exp09_context_dependent": 26,
-        "python": 27,
+        "python": 60,
         "rust": 42
       }
     },
@@ -9030,7 +10893,7 @@
         "exp07_fixed_arity_prefix": 33,
         "exp08_semantic_graph": 39,
         "exp09_context_dependent": 30,
-        "python": 49,
+        "python": 122,
         "rust": 76
       },
       "tokens_o200k": {
@@ -9048,7 +10911,7 @@
         "exp07_fixed_arity_prefix": 17,
         "exp08_semantic_graph": 22,
         "exp09_context_dependent": 20,
-        "python": 20,
+        "python": 52,
         "rust": 34
       }
     },
@@ -9071,7 +10934,7 @@
         "exp07_fixed_arity_prefix": 40,
         "exp08_semantic_graph": 49,
         "exp09_context_dependent": 28,
-        "python": 52,
+        "python": 127,
         "rust": 72
       },
       "tokens_o200k": {
@@ -9089,7 +10952,7 @@
         "exp07_fixed_arity_prefix": 22,
         "exp08_semantic_graph": 29,
         "exp09_context_dependent": 19,
-        "python": 23,
+        "python": 56,
         "rust": 33
       }
     },
@@ -10299,14 +12162,14 @@
         "exp05_tokenizer_aware_ops": 77,
         "exp06_compact_fn_refs": 72,
         "exp07_fixed_arity_prefix": 98,
-        "exp08_semantic_graph": 125,
+        "exp08_semantic_graph": 131,
         "exp09_context_dependent": 68,
         "python": 111,
         "rust": 142
       },
       "tokens_o200k": {
         "infija": 51,
-        "arbol": 65,
+        "arbol": 66,
         "prefija": 55,
         "posfija": 53,
         "filas": 194,
@@ -10317,7 +12180,7 @@
         "exp05_tokenizer_aware_ops": 39,
         "exp06_compact_fn_refs": 41,
         "exp07_fixed_arity_prefix": 45,
-        "exp08_semantic_graph": 70,
+        "exp08_semantic_graph": 74,
         "exp09_context_dependent": 46,
         "python": 46,
         "rust": 64
@@ -10465,7 +12328,7 @@
         "exp07_fixed_arity_prefix": 71,
         "exp08_semantic_graph": 83,
         "exp09_context_dependent": 38,
-        "python": 84,
+        "python": 159,
         "rust": 116
       },
       "tokens_o200k": {
@@ -10483,7 +12346,7 @@
         "exp07_fixed_arity_prefix": 29,
         "exp08_semantic_graph": 40,
         "exp09_context_dependent": 26,
-        "python": 32,
+        "python": 65,
         "rust": 48
       }
     },
@@ -10506,7 +12369,7 @@
         "exp07_fixed_arity_prefix": 98,
         "exp08_semantic_graph": 119,
         "exp09_context_dependent": 72,
-        "python": 172,
+        "python": 191,
         "rust": 134
       },
       "tokens_o200k": {
@@ -10524,7 +12387,7 @@
         "exp07_fixed_arity_prefix": 42,
         "exp08_semantic_graph": 61,
         "exp09_context_dependent": 41,
-        "python": 76,
+        "python": 79,
         "rust": 60
       }
     },
@@ -10547,7 +12410,7 @@
         "exp07_fixed_arity_prefix": 53,
         "exp08_semantic_graph": 62,
         "exp09_context_dependent": 36,
-        "python": 97,
+        "python": 199,
         "rust": 97
       },
       "tokens_o200k": {
@@ -10565,7 +12428,7 @@
         "exp07_fixed_arity_prefix": 19,
         "exp08_semantic_graph": 27,
         "exp09_context_dependent": 22,
-        "python": 31,
+        "python": 73,
         "rust": 33
       }
     },
@@ -10588,7 +12451,7 @@
         "exp07_fixed_arity_prefix": 111,
         "exp08_semantic_graph": 135,
         "exp09_context_dependent": 82,
-        "python": 115,
+        "python": 191,
         "rust": 164
       },
       "tokens_o200k": {
@@ -10606,7 +12469,7 @@
         "exp07_fixed_arity_prefix": 47,
         "exp08_semantic_graph": 68,
         "exp09_context_dependent": 43,
-        "python": 48,
+        "python": 82,
         "rust": 68
       }
     },
@@ -10629,7 +12492,7 @@
         "exp07_fixed_arity_prefix": 62,
         "exp08_semantic_graph": 74,
         "exp09_context_dependent": 47,
-        "python": 75,
+        "python": 150,
         "rust": 101
       },
       "tokens_o200k": {
@@ -10647,7 +12510,7 @@
         "exp07_fixed_arity_prefix": 26,
         "exp08_semantic_graph": 36,
         "exp09_context_dependent": 27,
-        "python": 27,
+        "python": 60,
         "rust": 42
       }
     },
@@ -10957,7 +12820,7 @@
         "exp07_fixed_arity_prefix": 48,
         "exp08_semantic_graph": 57,
         "exp09_context_dependent": 32,
-        "python": 67,
+        "python": 142,
         "rust": 88
       },
       "tokens_o200k": {
@@ -10975,7 +12838,7 @@
         "exp07_fixed_arity_prefix": 21,
         "exp08_semantic_graph": 28,
         "exp09_context_dependent": 21,
-        "python": 25,
+        "python": 58,
         "rust": 34
       }
     },
