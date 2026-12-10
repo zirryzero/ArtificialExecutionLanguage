@@ -40,5 +40,8 @@ jobs:
       - run: AXL_DATA_BIN=../target/release/axl-data node phase5c/large-files.mjs
       - run: cargo build --manifest-path ../Cargo.toml --locked --release -p axl-frontend --example code_scale
       - run: AXL_CODE_BIN=../target/release/examples/code_scale node code-scale/measure.mjs
+      - run: cargo build --manifest-path ../Cargo.toml --locked --release --bin axl --bin axl-stream
+      - run: AXL_BIN=../target/release/axl node exp21/measure.mjs
+      - run: AXL_STREAM_BIN=../target/release/axl-stream python3 exp20/measure.py
       - run: git fetch --depth=1 origin 3c3895f231695220b6272e8c91295807d2ce02c5
       - run: node import-gemini.mjs --verify

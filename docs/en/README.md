@@ -38,3 +38,5 @@ The original technical specifications and reports remain available in their orig
 - [Scalable packed and compact editing](scalable-exp-alpha.md)
 
 - [Direct typed graph construction (exp14)](exp14-alpha.md)
+
+- [Bounded prototypes exp19–exp24](exp19-24-alpha.md)

@@ -5,6 +5,7 @@ import {mkdtempSync,writeFileSync,readFileSync,rmSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join,resolve} from "node:path";
 import {getEncoding} from "js-tiktoken";
+import {select} from "../exp21/select.mjs";
 const J=JSON.stringify, pkg=JSON.parse(readFileSync(new URL("../node_modules/js-tiktoken/package.json",import.meta.url),"utf8"));
 assert.equal(pkg.version,"1.0.21");
 assert.ok(process.env.AXL_CODE_BIN,"Set AXL_CODE_BIN to built benchmark example");
@@ -170,6 +171,8 @@ for(const name of ["o200k_base","cl100k_base","p50k_base"]){
  const enc=getEncoding(name),count=s=>{const ids=enc.encode(s);assert.equal(enc.decode(ids),s);return ids.length;};
  output.encodings[name]=cases.map((c,i)=>{
   const actual=native[i],source=Object.fromEntries(Object.entries(c.sources).map(([lang,s])=>[lang,{tokens:count(s),bytes:Buffer.byteLength(s),lines:s.trimEnd().split("\n").length}]));
+  const adaptive=select(Object.fromEntries(Object.entries(c.sources).filter(([lang])=>actual.surfaces.includes(lang))),name);
+  assert.equal(adaptive.selected.tokens,source[adaptive.selected.surface].tokens);
   const patch={};
   for(const lang of Object.keys(c.sources)){
    const before=c.sources[lang].split("\n"),after=c.changed[lang].split("\n");
@@ -178,7 +181,7 @@ for(const name of ["o200k_base","cl100k_base","p50k_base"]){
    const [oldLine,newLine]=changes[0];
    patch[lang]={full_rewrite:count(c.changed[lang]),function_replacement:count(newLine),search_replace:count(J({old:oldLine,new:newLine})),minimal_literal:count("7777->7778")};
   }
-  return {id:c.id,group:c.group,n:c.n,nodes:actual.nodes,source,patch,agent:{surface:actual.surface,edit_request:count(actual.edit_request),edit_reply:count(actual.edit_reply),inspection_request:actual.inspection_requests.reduce((s,x)=>s+count(x),0),inspection_reply:actual.inspection_replies.reduce((s,x)=>s+count(x),0),inspection_calls:actual.inspection_requests.length,compact_find_exchange:actual.find_exchange.reduce((s,x)=>s+count(x),0),compact_path_exchange:actual.path_exchange.reduce((s,x)=>s+count(x),0),compact_direct_path:actual.direct_path_exchange.reduce((s,x)=>s+count(x),0),full_repair_exchange:[...actual.inspection_requests,...actual.inspection_replies,actual.edit_request,actual.edit_reply].reduce((s,x)=>s+count(x),0)}};
+  return {id:c.id,group:c.group,n:c.n,nodes:actual.nodes,source,adaptive,patch,agent:{surface:actual.surface,edit_request:count(actual.edit_request),edit_reply:count(actual.edit_reply),inspection_request:actual.inspection_requests.reduce((s,x)=>s+count(x),0),inspection_reply:actual.inspection_replies.reduce((s,x)=>s+count(x),0),inspection_calls:actual.inspection_requests.length,compact_find_exchange:actual.find_exchange.reduce((s,x)=>s+count(x),0),compact_path_exchange:actual.path_exchange.reduce((s,x)=>s+count(x),0),compact_direct_path:actual.direct_path_exchange.reduce((s,x)=>s+count(x),0),full_repair_exchange:[...actual.inspection_requests,...actual.inspection_replies,actual.edit_request,actual.edit_reply].reduce((s,x)=>s+count(x),0)}};
  });
 }
 console.log(JSON.stringify(output,null,2));
