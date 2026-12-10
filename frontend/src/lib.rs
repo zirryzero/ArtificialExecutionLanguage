@@ -2,6 +2,8 @@
 //! Reference and experimental frontends; the core has no dependency on this crate.
 pub mod agent;
 pub mod graph;
+pub mod modules;
+pub mod templates;
 mod infer;
 mod lex;
 mod lower;
@@ -221,6 +223,7 @@ pub fn surface(name: &str) -> Result<&'static dyn Frontend> {
         "exp07" | EXP07_SURFACE_VERSION => Ok(&Exp07),
         "arbol" | ARBOL_SURFACE_VERSION => Ok(&Arbol),
         "exp14" | graph::VERSION => Ok(&graph::Exp14),
+        "exp19" | templates::VERSION => Ok(&templates::Exp19),
         _ => Err(Error::new(
             "config",
             "F_SURFACE",

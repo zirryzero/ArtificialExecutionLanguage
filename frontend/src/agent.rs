@@ -117,6 +117,9 @@ pub fn command(session: &mut EditSession, request: &str, profile: Profile) -> Js
             reply["compact_edit_protocol"] = json!(compact::VERSION);
             reply["packed_v2"] = json!(crate::packed::VERSION_V2);
             reply["graph"] = json!(crate::graph::VERSION);
+            reply["template"] = json!(crate::templates::VERSION);
+            reply["modules"] = json!(crate::modules::VERSION);
+            reply["context"] = json!(compact::CONTEXT_VERSION);
             reply
         }
         "d" => {

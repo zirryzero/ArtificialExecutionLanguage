@@ -2,6 +2,8 @@
 //! No host file access, network access, or arbitrary code evaluation.
 pub mod compact;
 mod csv;
+pub mod stream;
+mod intent;
 use serde_json::{Value as Json, json};
 
 pub const VERSION: &str = "axl-data@1-alpha";
@@ -127,6 +129,7 @@ fn nonempty(v: &Json) -> Result<&str> {
 
 fn apply(op: &str, args: &[Json]) -> Result<Json> {
     let value = match (op, args) {
+        ("sum_by" | "count_by" | "min_by" | "max_by", _) => intent::aggregate(op, args)?,
         ("parse" | "json.parse", [v]) => parse(text(v)?)?,
         ("stringify" | "json.stringify", [v]) => Json::String(v.to_string()),
         ("get" | "json.get", [v, path]) => get(v, pointer(path)?)?.clone(),
@@ -242,7 +245,11 @@ fn apply(op: &str, args: &[Json]) -> Result<Json> {
 fn known(op: &str) -> bool {
     matches!(
         op,
-        "parse"
+        "sum_by"
+            | "count_by"
+            | "min_by"
+            | "max_by"
+            | "parse"
             | "json.parse"
             | "stringify"
             | "json.stringify"

@@ -69,7 +69,8 @@ fn decode(raw: &str) -> Result<Json> {
     let args = args.as_array().ok_or_else(|| error("D_ARITY"))?;
     let arity = match op {
         "get" | "select" | "split" | "join" | "contains" | "assert" | "exists" => 1,
-        "set" | "filter" | "replace" => 2,
+        "set" | "filter" | "replace" | "count_by" => 2,
+        "sum_by" | "min_by" | "max_by" => 3,
         _ => 0,
     };
     if args.len() != arity {
