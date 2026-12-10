@@ -38,3 +38,5 @@ Las especificaciones técnicas y los informes originales permanecen disponibles 
 - [Packed escalable y edición compacta](scalable-exp-alpha.md)
 
 - [Construcción directa de grafos tipados (exp14)](exp14-alpha.md)
+
+- [Prototipos acotados exp19–exp24](exp19-24-alpha.md)

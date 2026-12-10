@@ -7,6 +7,7 @@ use axl::{
 use serde_json::{Value as Json, json};
 
 pub const VERSION: &str = "exp18@1-alpha";
+pub const CONTEXT_VERSION: &str = "exp24@1-alpha";
 const MAX_PATH: usize = 48;
 
 fn error(code: &str) -> String {
@@ -105,6 +106,57 @@ fn find_literal(session: &EditSession, raw: &str) -> String {
     }
 }
 
+// Read-only bounded breadth-first context. No hidden model or semantic guesswork.
+fn context(session: &mut EditSession, raw: &str, profile: Profile) -> String {
+    let parts: Vec<_> = raw.split_ascii_whitespace().collect();
+    let [rev, id, depth, count] = parts.as_slice() else {
+        return error("A_COMMAND");
+    };
+    if rev.parse::<u64>().ok() != Some(session.revision()) {
+        return error("E_STALE");
+    }
+    let (Ok(id), Ok(depth), Ok(count)) = (
+        id.parse::<usize>(),
+        depth.parse::<usize>(),
+        count.parse::<usize>(),
+    ) else {
+        return error("A_COMMAND");
+    };
+    if depth > 8 || count == 0 || count > 64 {
+        return error("E_CONTEXT_LIMIT");
+    }
+    if session.inspect(EditNodeId(id)).is_none() {
+        return error("E_NODE");
+    }
+    let mut queue = std::collections::VecDeque::from([(EditNodeId(id), 0usize)]);
+    let mut rows = Vec::new();
+    let mut truncated = false;
+    while let Some((id, level)) = queue.pop_front() {
+        if rows.len() == count {
+            truncated = true;
+            break;
+        }
+        let view = session.inspect(id).expect("verified occurrence");
+        let row = inspect(session, id, profile);
+        let Ok(value) = serde_json::from_str::<Json>(row.strip_prefix('=').unwrap_or("")) else {
+            return error("A_COMMAND");
+        };
+        rows.push(value);
+        // Reserve room for revision and truncation flag; budget is UTF-8 bytes.
+        if success(json!([session.revision().to_string(), true, rows])).len() > 4096 {
+            rows.pop();
+            truncated = true;
+            break;
+        }
+        if level < depth {
+            queue.extend(view.children.into_iter().map(|id| (id, level + 1)));
+        } else if !view.children.is_empty() {
+            truncated = true;
+        }
+    }
+    success(json!([session.revision().to_string(), truncated, rows]))
+}
+
 fn mutation(session: &mut EditSession, request: &str, profile: Profile) -> String {
     let r = legacy(session, request, profile);
     if r["status"] == "ok" {
@@ -132,6 +184,9 @@ pub fn command(session: &mut EditSession, request: &str, profile: Profile) -> St
             session.revision().to_string(),
             session.node_count()
         ]));
+    }
+    if let Some(raw) = body.strip_prefix("ctx ") {
+        return context(session, raw, profile);
     }
     if let Some(raw) = body.strip_prefix("find ") {
         return find_literal(session, raw);

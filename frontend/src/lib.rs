@@ -5,8 +5,10 @@ pub mod graph;
 mod infer;
 mod lex;
 mod lower;
+pub mod modules;
 pub mod packed;
 mod parse;
+pub mod templates;
 pub mod wire;
 use axl::{Type, VerifiedModule};
 use serde_json::{Value, json};
@@ -221,6 +223,7 @@ pub fn surface(name: &str) -> Result<&'static dyn Frontend> {
         "exp07" | EXP07_SURFACE_VERSION => Ok(&Exp07),
         "arbol" | ARBOL_SURFACE_VERSION => Ok(&Arbol),
         "exp14" | graph::VERSION => Ok(&graph::Exp14),
+        "exp19" | templates::VERSION => Ok(&templates::Exp19),
         _ => Err(Error::new(
             "config",
             "F_SURFACE",
