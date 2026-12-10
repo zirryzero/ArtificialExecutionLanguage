@@ -19,6 +19,7 @@ The bilingual documentation describes the current implementation and the researc
 - [Incremental execution](incremental-alpha.md)
 - [Native data microtasks](data-microtasks-alpha.md)
 - [exp17 compact data and retained handles](exp17-alpha.md)
+- [Authorized file snapshots and editable data plans](data-plans-alpha.md)
 
 ## Normative references and historical records
 
