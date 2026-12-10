@@ -5,7 +5,7 @@ use axl::edit::{EditError, EditNodeId, EditSession, NodeChange, NodeKind, Patch}
 use axl::{Binary, FunctionId, Profile, Unary, Value};
 use serde_json::{Value as Json, json};
 
-pub const VERSION: &str = "exp15@3-alpha";
+pub const VERSION: &str = "exp15@4-alpha";
 pub const MAX_COMMAND_BYTES: usize = 65_536;
 
 fn error(session: &EditSession, code: &str) -> Json {
@@ -111,6 +111,12 @@ pub fn command(session: &mut EditSession, request: &str, profile: Profile) -> Js
             let mut reply = success(session);
             reply["protocol"] = json!(VERSION);
             reply["nodes"] = json!(session.node_count());
+            reply["data_protocol"] = json!(axl::data::VERSION);
+            reply
+        }
+        "d" => {
+            let mut reply = axl::data::reply(request.strip_prefix("d ").unwrap_or(""));
+            reply["rev"] = json!(session.revision().to_string());
             reply
         }
         "c" if request == "c" => {
