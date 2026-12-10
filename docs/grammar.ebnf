@@ -6,6 +6,14 @@
    Los espacios dentro de las cadenas forman parte del valor. *)
 
 program       = function, { newline, function }, [newline] ;
+(* Entrada de producción adicional, exclusivamente infija@1.
+   Tras ignorar líneas vacías, se admite una de estas dos formas.
+   Con funciones explícitas debe existir main():unit. Con una expresión final
+   se sintetiza main():unit; su coexistencia con un main escrito es un error. *)
+infix_v1_program = infix_v1_named | infix_v1_implicit ;
+infix_v1_named = infix_v1_function, {newline, infix_v1_function}, [newline] ;
+infix_v1_implicit = {infix_v1_function, newline}, infix, [newline] ;
+infix_v1_function = signature, "=", infix ;
 function      = signature, "=", body ;
 signature     = id, "(", [param, {",", param}], ")", ":", type ;
 param         = id, ":", type ;
