@@ -50,8 +50,7 @@ fn expand_version(source: &[u8], limits: Limits, v2: bool) -> Result<String> {
         let mut parameter_count = 0;
         if let Some((header, rest)) = line.split_once('=')
             && let Some((name, count)) = header.split_once('/')
-            && ((name.len() == 1 && alias(name.as_bytes()[0]))
-                || (v2 && indexed(name.as_bytes())))
+            && ((name.len() == 1 && alias(name.as_bytes()[0])) || (v2 && indexed(name.as_bytes())))
             && !count.is_empty()
             && count.bytes().all(|b| b.is_ascii_digit())
         {
@@ -91,12 +90,9 @@ fn expand_version(source: &[u8], limits: Limits, v2: bool) -> Result<String> {
             let start = i;
             let token = match b[i] {
                 b'@' if v2 => {
-                    let name = b
-                        .get(i..i + 5)
-                        .filter(|s| indexed(s))
-                        .ok_or_else(|| {
-                            fail("L_PACKED_TOKEN", "Indexed alias requires four ASCII digits")
-                        })?;
+                    let name = b.get(i..i + 5).filter(|s| indexed(s)).ok_or_else(|| {
+                        fail("L_PACKED_TOKEN", "Indexed alias requires four ASCII digits")
+                    })?;
                     output.push_str(" f");
                     output.push_str(std::str::from_utf8(&name[1..]).expect("ASCII digits"));
                     i += 5;

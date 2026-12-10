@@ -64,8 +64,7 @@ fn inspect(session: &mut EditSession, id: EditNodeId, profile: Profile) -> Strin
 
 fn find_literal(session: &EditSession, raw: &str) -> String {
     let mut fields = raw.splitn(3, ' ');
-    let (Some(rev), Some(name), Some(payload)) =
-        (fields.next(), fields.next(), fields.next())
+    let (Some(rev), Some(name), Some(payload)) = (fields.next(), fields.next(), fields.next())
     else {
         return error("A_COMMAND");
     };
