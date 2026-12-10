@@ -12,7 +12,11 @@ fn twenty_original_fixtures_match_legacy_and_compact() {
         let legacy = case["legacy"].as_str().unwrap();
         let compact = case["compact"].as_str().unwrap();
         assert_eq!(data::execute(legacy).unwrap(), case["expected"], "{case}");
-        assert_eq!(session.execute(compact).unwrap(), case["expected"], "{case}");
+        assert_eq!(
+            session.execute(compact).unwrap(),
+            case["expected"],
+            "{case}"
+        );
         assert_eq!(
             session.reply(compact),
             format!("={}", case["expected"]),

@@ -29,8 +29,8 @@ fn standalone_compact_mode_keeps_handles() {
 
 #[test]
 fn agent_compact_commands_do_not_change_code_revision() {
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../examples/packed_repair.axl");
+    let path =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../examples/packed_repair.axl");
     let stdout = drive(
         Command::new(env!("CARGO_BIN_EXE_axl-agent")).arg(path),
         "d17 put [10,20,30]\nd17 @1;+\nv\nd sum [[1,2]]\nd17 @1;#\nq\n",
