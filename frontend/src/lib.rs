@@ -1,11 +1,11 @@
 #![forbid(unsafe_code)]
 //! Reference and experimental frontends; the core has no dependency on this crate.
+pub mod agent;
 mod infer;
 mod lex;
 mod lower;
-mod parse;
-pub mod agent;
 pub mod packed;
+mod parse;
 pub mod wire;
 use axl::{Type, VerifiedModule};
 use serde_json::{Value, json};

@@ -23,8 +23,8 @@ pub fn expand(source: &[u8], limits: Limits) -> Result<String> {
     if source.len() > limits.source_bytes {
         return Err(fail("F_SOURCE_BYTES", "Packed source exceeds byte limit"));
     }
-    let source = std::str::from_utf8(source)
-        .map_err(|_| fail("L_UTF8", "Packed source is not UTF-8"))?;
+    let source =
+        std::str::from_utf8(source).map_err(|_| fail("L_UTF8", "Packed source is not UTF-8"))?;
     let mut output = String::new();
     let mut tokens = 0usize;
     for line in source.lines() {
@@ -111,8 +111,7 @@ pub fn expand(source: &[u8], limits: Limits) -> Result<String> {
                     continue;
                 }
                 b'0'..=b'9' | b'-'
-                    if b[i].is_ascii_digit()
-                        || b.get(i + 1).is_some_and(u8::is_ascii_digit) =>
+                    if b[i].is_ascii_digit() || b.get(i + 1).is_some_and(u8::is_ascii_digit) =>
                 {
                     i += 1;
                     while b.get(i).is_some_and(u8::is_ascii_digit) {
