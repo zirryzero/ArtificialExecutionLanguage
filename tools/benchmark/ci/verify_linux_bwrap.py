@@ -131,11 +131,12 @@ def main() -> int:
         assert r_stdin.timed_out and dt < 3.5
 
         # 2g. CPU limit (SIGXCPU) classified as timed_out=True, cpu_limit_exceeded=True
+        # Use generous wall_timeout_s (10s) so RLIMIT_CPU (1s) always beats wall-clock under shared CI CPU contention.
         r_cpu = run_isolated_command(
             [py_bin, "-I", "-S", "-c", "while True: pass"],
             cwd=td_path,
             cfg=SandboxConfig(
-                wall_timeout_s=3.0,
+                wall_timeout_s=10.0,
                 cpu_timeout_s=1.0,
                 memory_limit_bytes=256 * 1024 * 1024,
                 require_approved_sandbox=True,
@@ -151,8 +152,9 @@ def main() -> int:
             ret_type="int",
             vectors=[{"args": [1], "expected": 1}],
             cfg=SandboxConfig(
-                wall_timeout_s=1.5,
-                cpu_timeout_s=1.5,
+                wall_timeout_s=2.0,
+                cpu_timeout_s=2.0,
+                memory_limit_bytes=256 * 1024 * 1024,
                 max_output_bytes=4096,
                 require_approved_sandbox=True,
             ),
