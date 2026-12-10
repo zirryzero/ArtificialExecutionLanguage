@@ -1,0 +1,62 @@
+[
+  {
+    "id": "arith_weighted_let",
+    "packed": "f/3=l:d++a b c-+*d2*a3c\np f3 4 5",
+    "renamed_exp05": "f(a,b,c)=d=a+b+c;d*2+a*3-c\nprint(f(3,4,5))",
+    "expected": "28\n"
+  },
+  {
+    "id": "bool_leap_year",
+    "packed": "f/1=||&&==%a4 0!=%a100 0==%a400 0\np f2024",
+    "renamed_exp05": "f(a)=a%4==0&&a%100!=0||a%400==0\nprint(f(2024))",
+    "expected": "true\n"
+  },
+  {
+    "id": "cond_grade_band",
+    "packed": "f/1=?>=a90\"A\"?>=a80\"B\"?>=a70\"C\"?>=a60\"D\"\"F\"\np f84",
+    "renamed_exp05": "f(a)=a>=90?\"A\":a>=80?\"B\":a>=70?\"C\":a>=60?\"D\":\"F\"\nprint(f(84))",
+    "expected": "B\n"
+  },
+  {
+    "id": "fn_max3_composed",
+    "packed": "f/2=?>a b a b\ng/3=f f a b c\np g4 9 7",
+    "renamed_exp05": "f(a,b)=a>b?a:b\ng(a,b,c)=f(f(a,b),c)\nprint(g(4,9,7))",
+    "expected": "9\n"
+  },
+  {
+    "id": "rec_factorial",
+    "packed": "f/1=?<=a1 1*a f-a1\np f6",
+    "renamed_exp05": "f(a)=a<=1?1:a*f(a-1)\nprint(f(6))",
+    "expected": "720\n"
+  },
+  {
+    "id": "rec_mutual_even_odd",
+    "packed": "f/1=?==a0true g-a1\ng/1=?==a0false f-a1\np f8",
+    "renamed_exp05": "f(a)=a==0?true:g(a-1)\ng(a)=a==0?false:f(a-1)\nprint(f(8))",
+    "expected": "true\n"
+  },
+  {
+    "id": "str_http_status_label",
+    "packed": "f/1=?==a200\"ok\"?==a404\"not_found\"?==a500\"error\"\"other\"\np f404",
+    "renamed_exp05": "f(a)=a==200?\"ok\":a==404?\"not_found\":a==500?\"error\":\"other\"\nprint(f(404))",
+    "expected": "not_found\n"
+  },
+  {
+    "id": "algo_gcd_euclid",
+    "packed": "f/2=?==b0a f b%a b\np f48 18",
+    "renamed_exp05": "f(a,b)=b==0?a:f(b,a%b)\nprint(f(48,18))",
+    "expected": "6\n"
+  },
+  {
+    "id": "err_safe_div_sentinel",
+    "packed": "f/3=?||==b0&&==a-9223372036854775808==b-1c/a b\np f10 0-1",
+    "renamed_exp05": "f(a,b,c)=b==0||a==-9223372036854775808&&b==-1?c:a/b\nprint(f(10,0,-1))",
+    "expected": "-1\n"
+  },
+  {
+    "id": "mod_signature_add_param",
+    "packed": "f/2=*a b\ng/2=+f a b f+a1b\np g4 3",
+    "renamed_exp05": "f(a,b)=a*b\ng(a,b)=f(a,b)+f(a+1,b)\nprint(g(4,3))",
+    "expected": "27\n"
+  }
+]
