@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 //! Reference and experimental frontends; the core has no dependency on this crate.
 pub mod agent;
+pub mod graph;
 mod infer;
 mod lex;
 mod lower;
@@ -219,6 +220,7 @@ pub fn surface(name: &str) -> Result<&'static dyn Frontend> {
         "exp05" | EXP05_SURFACE_VERSION => Ok(&Exp05),
         "exp07" | EXP07_SURFACE_VERSION => Ok(&Exp07),
         "arbol" | ARBOL_SURFACE_VERSION => Ok(&Arbol),
+        "exp14" | graph::VERSION => Ok(&graph::Exp14),
         _ => Err(Error::new(
             "config",
             "F_SURFACE",

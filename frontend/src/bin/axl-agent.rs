@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 //! One compact source document, one bounded in-memory session, JSONL replies.
 use axl::{Profile, edit::EditSession};
-use axl_frontend::{Limits, agent, packed};
+use axl_frontend::{Limits, agent, graph, packed};
 use serde_json::json;
 use std::{
     env,
@@ -13,13 +13,14 @@ use std::{
 fn run() -> io::Result<u8> {
     let mut args = env::args_os().skip(1);
     let Some(first) = args.next() else {
-        eprintln!("usage: axl-agent [--packed2] <packed-source.axl>");
+        eprintln!("usage: axl-agent [--packed2 | --graph] <packed-source.axl>");
         return Ok(4);
     };
     let v2 = first == "--packed2";
-    let path = if v2 {
+    let direct = first == "--graph";
+    let path = if v2 || direct {
         let Some(path) = args.next() else {
-            eprintln!("usage: axl-agent [--packed2] <packed-source.axl>");
+            eprintln!("usage: axl-agent [--packed2 | --graph] <packed-source.axl>");
             return Ok(4);
         };
         path
@@ -27,7 +28,7 @@ fn run() -> io::Result<u8> {
         first
     };
     if args.next().is_some() {
-        eprintln!("usage: axl-agent [--packed2] <packed-source.axl>");
+        eprintln!("usage: axl-agent [--packed2 | --graph] <packed-source.axl>");
         return Ok(4);
     }
     let limits = Limits::default();
@@ -35,7 +36,9 @@ fn run() -> io::Result<u8> {
     File::open(path)?
         .take(limits.source_bytes as u64 + 1)
         .read_to_end(&mut source)?;
-    let compiled = if v2 {
+    let compiled = if direct {
+        graph::compile(&source, limits)
+    } else if v2 {
         packed::compile_v2(&source, limits)
     } else {
         packed::compile(&source, limits)
@@ -43,7 +46,9 @@ fn run() -> io::Result<u8> {
     let module = match compiled {
         Ok(module) => module,
         Err(e) => {
-            let label = if v2 {
+            let label = if direct {
+                "<exp14-graph>"
+            } else if v2 {
                 "<packed-v2-expanded>"
             } else {
                 "<packed-expanded>"

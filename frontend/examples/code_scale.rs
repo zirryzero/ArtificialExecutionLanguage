@@ -1,6 +1,6 @@
 //! Benchmark-only driver: compile actual AXL sources and apply actual agent edits.
 use axl::{Profile, edit::EditSession};
-use axl_frontend::{Exp05, Exp07, Frontend, Limits, agent, packed};
+use axl_frontend::{Exp05, Exp07, Frontend, Limits, agent, graph, packed};
 use serde_json::{Value as Json, json};
 use std::{env, fs};
 
@@ -10,6 +10,7 @@ fn compile(surface: &str, source: &str) -> axl::VerifiedModule {
         "exp05" => Exp05.compile(source.as_bytes(), "benchmark", limits),
         "exp07" => Exp07.compile(source.as_bytes(), "benchmark", limits),
         "packed" => packed::compile(source.as_bytes(), limits),
+        "graph" => graph::compile(source.as_bytes(), Limits { tokens: 300_000, ..limits }),
         "indexed" | "positional" => packed::compile_v2(source.as_bytes(), limits),
         _ => panic!("unknown surface"),
     };
@@ -38,7 +39,7 @@ fn main() {
             "exp05"
         };
         let mut session = None;
-        for surface in ["exp05", "exp07", "packed", "indexed", "positional"] {
+        for surface in ["exp05", "exp07", "packed", "indexed", "positional", "graph"] {
             let Some(source) = c["sources"][surface].as_str() else {
                 continue;
             };

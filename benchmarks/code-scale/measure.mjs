@@ -65,10 +65,27 @@ function pack(tokens){
  }
  return s;
 }
+function graphFunction(name,t,entry=false){
+ const rows=[];
+ function emit(t){
+  let row;
+  if("v" in t)row=t.v==="a"?["i","r","a"]:["i","l",t.v];
+  else{
+   const kids=t.k.map(emit);
+   row=[t.op===">"||t.op==="=="?"b":"i",t.op==="if"?"?":t.op==="call"?"c":t.op,...(t.op==="call"?[t.f]:[]),...kids];
+  }
+  rows.push(row);
+  return rows.length-1;
+ }
+ let root=emit(t);
+ if(entry){rows.push(["u","p",root]);root=rows.length-1;}
+ return J([name,entry?[]:[["a","i"]],entry?"u":"i",root,rows]);
+}
 function program(fs,entry,lang){
  const lines=[];
  for(const [name,t] of fs){
-  if(lang==="packed")lines.push(name+"/1="+pack(prefix(t,true)));
+  if(lang==="graph")lines.push(graphFunction(name,t));
+  else if(lang==="packed")lines.push(name+"/1="+pack(prefix(t,true)));
   else if(lang==="indexed"||lang==="positional")lines.push(indexedName(name)+"/1="+pack(prefix(t,true,true,lang==="positional")));
   else if(lang==="exp07")lines.push(name+"(a)="+prefix(t).join(" "));
   else if(lang==="exp05")lines.push(name+"(a)="+infix(t,lang));
@@ -76,7 +93,8 @@ function program(fs,entry,lang){
   else if(lang==="rust")lines.push("fn "+name+"(a:i64)->i64{"+infix(t,lang)+"}");
   else throw Error(lang);
  }
- if(lang==="packed")lines.push(pack(["p",...prefix(entry,true)]));
+ if(lang==="graph")lines.push(graphFunction("main",entry,true));
+ else if(lang==="packed")lines.push(pack(["p",...prefix(entry,true)]));
  else if(lang==="indexed"||lang==="positional")lines.push(pack(["p",...prefix(entry,true,true,lang==="positional")]));
  else if(lang==="exp07")lines.push("print "+prefix(entry).join(" "));
  else if(lang==="rust")lines.push('fn main(){println!("{}",'+infix(entry,lang)+");}");
@@ -89,7 +107,7 @@ function add(id,group,n,fs,entry,target){
  assert.notEqual(path,null);
  const edited=new Map(fs);
  edited.set(target,replace(fs.get(target),path,7778));
- const langs=["exp05","exp07","python","rust","indexed","positional",...(group==="dense"?["packed"]:[])];
+ const langs=["exp05","exp07","python","rust","indexed","positional","graph",...(group==="dense"?["packed"]:[])];
  const sources={},changed={};
  for(const lang of langs){sources[lang]=program(fs,entry,lang);changed[lang]=program(edited,entry,lang);}
  const before=evaluate(entry,0,fs),after=evaluate(entry,0,edited);
@@ -138,7 +156,7 @@ try{
   }
  }
 }finally{rmSync(dir,{recursive:true,force:true});}
-const output={schema:1,base:"43271b3ed89e157ef4b3937aebd5a38625cea8e4",scope:"Deterministic generated code, actual native AXL/Python/Rust execution before and after edit. No model inference, no guide or tool framing tokens.",tokenizer:pkg.version,cases:cases.length,native_validated:native.map(r=>({id:r.id,nodes:r.nodes,surfaces:r.surfaces,before:r.before,after:r.after})),encodings:{}};
+const output={schema:1,base:"ce814ec8eae8fcf57d9d056b0b597dd2ba311c18",scope:"Deterministic generated code, actual native AXL/Python/Rust execution before and after edit. No model inference, no guide or tool framing tokens.",tokenizer:pkg.version,graph_lexical_limit:300000,cases:cases.length,native_validated:native.map(r=>({id:r.id,nodes:r.nodes,surfaces:r.surfaces,before:r.before,after:r.after})),encodings:{}};
 for(const name of ["o200k_base","cl100k_base","p50k_base"]){
  const enc=getEncoding(name),count=s=>{const ids=enc.encode(s);assert.equal(enc.decode(ids),s);return ids.length;};
  output.encodings[name]=cases.map((c,i)=>{
