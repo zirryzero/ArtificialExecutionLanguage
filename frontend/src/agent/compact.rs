@@ -115,7 +115,11 @@ fn context(session: &mut EditSession, raw: &str, profile: Profile) -> String {
     if rev.parse::<u64>().ok() != Some(session.revision()) {
         return error("E_STALE");
     }
-    let (Ok(id), Ok(depth), Ok(count)) = (id.parse::<usize>(), depth.parse::<usize>(), count.parse::<usize>()) else {
+    let (Ok(id), Ok(depth), Ok(count)) = (
+        id.parse::<usize>(),
+        depth.parse::<usize>(),
+        count.parse::<usize>(),
+    ) else {
         return error("A_COMMAND");
     };
     if depth > 8 || count == 0 || count > 64 {

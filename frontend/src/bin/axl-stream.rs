@@ -26,7 +26,9 @@ fn run() -> io::Result<u8> {
     let mut line = Vec::new();
     loop {
         line.clear();
-        let size = (&mut input).take(data::MAX_BYTES as u64 + 1).read_until(b'\n', &mut line)?;
+        let size = (&mut input)
+            .take(data::MAX_BYTES as u64 + 1)
+            .read_until(b'\n', &mut line)?;
         if size == 0 {
             return Ok(0);
         }

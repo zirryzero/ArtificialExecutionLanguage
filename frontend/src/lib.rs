@@ -2,13 +2,13 @@
 //! Reference and experimental frontends; the core has no dependency on this crate.
 pub mod agent;
 pub mod graph;
-pub mod modules;
-pub mod templates;
 mod infer;
 mod lex;
 mod lower;
+pub mod modules;
 pub mod packed;
 mod parse;
+pub mod templates;
 pub mod wire;
 use axl::{Type, VerifiedModule};
 use serde_json::{Value, json};

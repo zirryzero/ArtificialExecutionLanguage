@@ -5,7 +5,9 @@ use serde_json::{Value as Json, json};
 pub(super) fn aggregate(op: &str, args: &[Json]) -> Result<Json> {
     let (rows, predicate, expected, field) = match (op, args) {
         ("count_by", [rows, predicate, expected]) => (rows, predicate, expected, None),
-        ("sum_by" | "min_by" | "max_by", [rows, predicate, expected, field]) => (rows, predicate, expected, Some(pointer(field)?)),
+        ("sum_by" | "min_by" | "max_by", [rows, predicate, expected, field]) => {
+            (rows, predicate, expected, Some(pointer(field)?))
+        }
         _ => return Err(error("D_ARITY")),
     };
     let predicate = pointer(predicate)?;
@@ -19,7 +21,10 @@ pub(super) fn aggregate(op: &str, args: &[Json]) -> Result<Json> {
         if let Some(field) = field {
             let n = integer(get(row, field)?)?;
             result = Some(match op {
-                "sum_by" => result.unwrap_or(0).checked_add(n).ok_or_else(|| error("D_OVERFLOW"))?,
+                "sum_by" => result
+                    .unwrap_or(0)
+                    .checked_add(n)
+                    .ok_or_else(|| error("D_OVERFLOW"))?,
                 "min_by" => result.map_or(n, |old| old.min(n)),
                 "max_by" => result.map_or(n, |old| old.max(n)),
                 _ => unreachable!(),

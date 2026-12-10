@@ -7,7 +7,12 @@ pub const VERSION: &str = "exp19@1-alpha";
 pub struct Exp19;
 
 fn fail(code: &'static str) -> Error {
-    Error::new("template", code, None, "Invalid or oversized semantic template")
+    Error::new(
+        "template",
+        code,
+        None,
+        "Invalid or oversized semantic template",
+    )
 }
 
 fn append(out: &mut String, text: &str, cap: usize) -> Result<()> {
@@ -41,13 +46,20 @@ pub fn expand(source: &[u8], limits: Limits) -> Result<String> {
     let [count, start, step, arg, body] = fields.as_slice() else {
         return Err(fail("T_TEMPLATE"));
     };
-    let count = count.as_u64().and_then(|n| usize::try_from(n).ok()).ok_or_else(|| fail("T_TEMPLATE"))?;
+    let count = count
+        .as_u64()
+        .and_then(|n| usize::try_from(n).ok())
+        .ok_or_else(|| fail("T_TEMPLATE"))?;
     let start = start.as_i64().ok_or_else(|| fail("T_TEMPLATE"))?;
     let step = step.as_i64().ok_or_else(|| fail("T_TEMPLATE"))?;
     let arg = arg.as_i64().ok_or_else(|| fail("T_TEMPLATE"))?;
     let body = body.as_str().ok_or_else(|| fail("T_TEMPLATE"))?;
-    if count == 0 || count > 1023 || count >= limits.functions || body.len() > 4096
-        || body.contains(['\r', '\n', '"']) || body.is_empty()
+    if count == 0
+        || count > 1023
+        || count >= limits.functions
+        || body.len() > 4096
+        || body.contains(['\r', '\n', '"'])
+        || body.is_empty()
     {
         return Err(fail("T_TEMPLATE"));
     }
@@ -58,9 +70,18 @@ pub fn expand(source: &[u8], limits: Limits) -> Result<String> {
     }
     let mut out = String::new();
     for i in 0..count {
-        let k = step.checked_mul(i as i64).and_then(|n| start.checked_add(n)).ok_or_else(|| fail("T_OVERFLOW"))?;
-        let expr = body.replace("{i}", &format!("({i})")).replace("{k}", &format!("({k})"));
-        append(&mut out, &format!("f{i:04}(a)={expr}\n"), limits.source_bytes)?;
+        let k = step
+            .checked_mul(i as i64)
+            .and_then(|n| start.checked_add(n))
+            .ok_or_else(|| fail("T_OVERFLOW"))?;
+        let expr = body
+            .replace("{i}", &format!("({i})"))
+            .replace("{k}", &format!("({k})"));
+        append(
+            &mut out,
+            &format!("f{i:04}(a)={expr}\n"),
+            limits.source_bytes,
+        )?;
     }
     append(&mut out, "print(", limits.source_bytes)?;
     sum_calls(&mut out, 0, count, arg, limits.source_bytes)?;

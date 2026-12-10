@@ -2,8 +2,8 @@
 //! No host file access, network access, or arbitrary code evaluation.
 pub mod compact;
 mod csv;
-pub mod stream;
 mod intent;
+pub mod stream;
 use serde_json::{Value as Json, json};
 
 pub const VERSION: &str = "axl-data@1-alpha";

@@ -28,7 +28,12 @@ impl ModuleSet {
 
     /// Install one or more units atomically, only if the entire link verifies.
     /// The caller may retain the previous VerifiedModule if a link fails.
-    pub fn replace(&mut self, revision: u64, changes: &[(&str, &str)], limits: Limits) -> Result<VerifiedModule> {
+    pub fn replace(
+        &mut self,
+        revision: u64,
+        changes: &[(&str, &str)],
+        limits: Limits,
+    ) -> Result<VerifiedModule> {
         if revision != self.revision {
             return Err(fail("M_STALE"));
         }
@@ -38,8 +43,11 @@ impl ModuleSet {
         let mut candidate = self.units.clone();
         let mut seen = std::collections::BTreeSet::new();
         for &(name, source) in changes {
-            if name.is_empty() || name.len() > 64 || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
-                || !seen.insert(name) || source.len() > limits.source_bytes
+            if name.is_empty()
+                || name.len() > 64
+                || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                || !seen.insert(name)
+                || source.len() > limits.source_bytes
             {
                 return Err(fail("M_UNITS"));
             }
