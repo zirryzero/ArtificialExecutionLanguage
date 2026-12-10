@@ -46,6 +46,7 @@ function infix(t,lang,min=0){
  if(t.op==="if"){
   if(lang==="python")s=infix(b,lang,2)+" if "+infix(a,lang,2)+" else "+infix(c,lang,1);
   else if(lang==="rust")s="if "+infix(a,lang)+"{"+infix(b,lang)+"}else{"+infix(c,lang)+"}";
+  else if(lang==="infija"||lang==="exp04")s="if("+[a,b,c].map(k=>infix(k,lang)).join(",")+")";
   else s=infix(a,lang,2)+"?"+infix(b,lang,2)+":"+infix(c,lang,1);
  }else{
   s=infix(a,lang,p)+t.op+infix(b,lang,p+1);
@@ -64,6 +65,10 @@ function pack(tokens){
   s+=t;
  }
  return s;
+}
+function tree(t){
+ if("v" in t)return String(t.v);
+ return "("+(t.op==="call"?"@"+t.f:t.op)+" "+t.k.map(tree).join(" ")+")";
 }
 function graphFunction(name,t,entry=false){
  const rows=[];
@@ -85,6 +90,9 @@ function program(fs,entry,lang){
  const lines=[];
  for(const [name,t] of fs){
   if(lang==="graph")lines.push(graphFunction(name,t));
+  else if(lang==="arbol")lines.push(name+"(a:int):int="+tree(t));
+  else if(lang==="infija")lines.push(name+"(a:int):int="+infix(t,lang));
+  else if(lang==="exp04")lines.push(name+"(a)="+infix(t,lang));
   else if(lang==="packed")lines.push(name+"/1="+pack(prefix(t,true)));
   else if(lang==="indexed"||lang==="positional")lines.push(indexedName(name)+"/1="+pack(prefix(t,true,true,lang==="positional")));
   else if(lang==="exp07")lines.push(name+"(a)="+prefix(t).join(" "));
@@ -94,6 +102,7 @@ function program(fs,entry,lang){
   else throw Error(lang);
  }
  if(lang==="graph")lines.push(graphFunction("main",entry,true));
+ else if(lang==="arbol")lines.push("main():unit=(print "+tree(entry)+")");
  else if(lang==="packed")lines.push(pack(["p",...prefix(entry,true)]));
  else if(lang==="indexed"||lang==="positional")lines.push(pack(["p",...prefix(entry,true,true,lang==="positional")]));
  else if(lang==="exp07")lines.push("print "+prefix(entry).join(" "));
@@ -107,7 +116,7 @@ function add(id,group,n,fs,entry,target){
  assert.notEqual(path,null);
  const edited=new Map(fs);
  edited.set(target,replace(fs.get(target),path,7778));
- const langs=["exp05","exp07","python","rust","indexed","positional","graph",...(group==="dense"?["packed"]:[])];
+ const langs=["exp05","exp07","infija","exp04","arbol","python","rust","indexed","positional","graph",...(group==="dense"?["packed"]:[])];
  const sources={},changed={};
  for(const lang of langs){sources[lang]=program(fs,entry,lang);changed[lang]=program(edited,entry,lang);}
  const before=evaluate(entry,0,fs),after=evaluate(entry,0,edited);

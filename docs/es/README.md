@@ -36,3 +36,5 @@ Las especificaciones técnicas y los informes originales permanecen disponibles 
 - [Research lab / Laboratorio](../research/phase-1-gemini-report.md) · [Benchmark readiness / Preparación](../research/phase-2b-benchmark-readiness.md)
 
 - [Packed escalable y edición compacta](scalable-exp-alpha.md)
+
+- [Construcción directa de grafos tipados (exp14)](exp14-alpha.md)
