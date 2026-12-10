@@ -209,12 +209,12 @@ impl DataSession {
         self.plan.stats = None;
         for (index, stage) in plan.stages.iter().enumerate().skip(reused) {
             evaluated += 1;
-            let result = (|| {
+            let result = {
                 let args = stage.args.as_array().expect("validated stage");
                 let mut values = vec![current];
                 values.extend_from_slice(&args[1..]);
                 apply(args[0].as_str().expect("validated operation"), &values)
-            })();
+            };
             self.plan.stats = Some((evaluated, reused));
             current = result.map_err(|mut e: DataError| {
                 e.stage = Some(index);
