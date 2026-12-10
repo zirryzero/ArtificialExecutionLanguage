@@ -5,7 +5,7 @@ use axl::edit::{EditError, EditNodeId, EditSession, NodeChange, NodeKind, Patch}
 use axl::{Binary, FunctionId, Profile, Unary, Value};
 use serde_json::{Value as Json, json};
 
-pub const VERSION: &str = "exp15@2-alpha";
+pub const VERSION: &str = "exp15@3-alpha";
 pub const MAX_COMMAND_BYTES: usize = 65_536;
 
 fn error(session: &EditSession, code: &str) -> Json {
@@ -113,10 +113,25 @@ pub fn command(session: &mut EditSession, request: &str, profile: Profile) -> Js
             reply["nodes"] = json!(session.node_count());
             reply
         }
-        "r" if request == "r" => {
-            let out = session.module().run(profile);
+        "c" if request == "c" => {
+            session.clear_cache();
+            success(session)
+        }
+        "r" | "ri" if request == "r" || request == "ri" => {
+            let incremental = (request == "ri").then(|| session.run_incremental(profile));
+            let stats = incremental.as_ref().map(|result| result.stats);
+            let out = incremental.map_or_else(|| session.module().run(profile), |r| r.outcome);
             let mut reply = wire::observation(&out);
             reply["rev"] = json!(session.revision().to_string());
+            if let Some(stats) = stats {
+                reply["cache"] = json!({
+                    "hits":stats.hits.to_string(),
+                    "misses":stats.misses.to_string(),
+                    "evaluated_nodes":stats.evaluated_nodes.to_string(),
+                    "reused_nodes":stats.reused_nodes.to_string(),
+                    "entries":stats.entries
+                });
+            }
             if let Err(diagnostic) = &out.result {
                 reply["node"] = json!(session.diagnostic_node(diagnostic).map(|id| id.0));
                 reply["diagnostic"] = diagnostic.to_json();

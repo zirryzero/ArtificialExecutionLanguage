@@ -3,6 +3,7 @@
 //! IDs are scoped to one session, distinct from arena indices, and stable across
 //! edits, including explicit subtree reuse. They are not persisted to disk.
 mod structural;
+use crate::runtime::MemoCache;
 use crate::{
     Binary, Diagnostic, FunctionId, NodeId, Op, Program, Type, Unary, Value, VerifiedModule, verify,
 };
@@ -122,10 +123,11 @@ impl std::error::Error for EditError {
 
 /// One verified module and at most one prior verified snapshot.
 /// All edits use a private candidate and the existing independent verifier.
-/// This is not an incremental verifier, execution cache or OS sandbox.
+/// Full verification remains mandatory. The execution cache is not an OS sandbox.
 #[derive(Debug)]
 pub struct EditSession {
     current: VerifiedModule,
+    memo: MemoCache,
     previous: Option<Snapshot>,
     revision: Revision,
     locations: BTreeMap<EditNodeId, (FunctionId, NodeId)>,
@@ -158,6 +160,7 @@ impl EditSession {
         }
         Self {
             next_id: locations.len() + 1,
+            memo: MemoCache::new(&module),
             current: module,
             previous: None,
             revision: 0,
@@ -173,6 +176,24 @@ impl EditSession {
     /// Borrow the current verified revision for execution or canonical export.
     pub fn module(&self) -> &VerifiedModule {
         &self.current
+    }
+
+    /// Execute with a session-local, bounded cache of successful pure calls.
+    pub fn run_incremental(&mut self, profile: crate::Profile) -> crate::IncrementalOutcome {
+        self.invoke_incremental(&FunctionId::from("main"), &[], profile)
+    }
+
+    pub fn invoke_incremental(
+        &mut self,
+        function: &FunctionId,
+        args: &[Value],
+        profile: crate::Profile,
+    ) -> crate::IncrementalOutcome {
+        self.current.execute(function, args, profile, Some(&mut self.memo))
+    }
+
+    pub fn clear_cache(&mut self) {
+        self.memo.clear();
     }
 
     pub fn root(&self, function: &FunctionId) -> Option<EditNodeId> {
@@ -285,6 +306,7 @@ impl EditSession {
             node: self.diagnostic_node(&diagnostic),
             diagnostic,
         })?;
+        self.memo.reconcile(&verified);
         self.previous = Some(Snapshot {
             module: std::mem::replace(&mut self.current, verified),
             locations: self.locations.clone(),
@@ -299,6 +321,7 @@ impl EditSession {
     pub fn rollback(&mut self, base: Revision) -> Result<Revision, EditError> {
         let revision = self.next_revision(base)?;
         let previous = self.previous.take().ok_or(EditError::NoUndo)?;
+        self.memo.reconcile(&previous.module);
         self.current = previous.module;
         self.locations = previous.locations;
         self.ids = previous.ids;

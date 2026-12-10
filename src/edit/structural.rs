@@ -216,6 +216,7 @@ impl EditSession {
                 locations.insert(id, (fun.clone(), index));
             }
         }
+        self.memo.reconcile(&verified);
         self.previous = Some(Snapshot {
             module: std::mem::replace(&mut self.current, verified),
             locations: std::mem::replace(&mut self.locations, locations),
