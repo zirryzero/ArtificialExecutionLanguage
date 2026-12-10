@@ -33,6 +33,7 @@ fn run() -> io::Result<u8> {
         }
     };
     let mut session = EditSession::new(module);
+    let mut data_session = axl::data::compact::DataSession::new();
     let mut input = io::stdin().lock();
     let mut output = io::stdout().lock();
     let mut line = Vec::new();
@@ -63,6 +64,12 @@ fn run() -> io::Result<u8> {
         };
         if request == "q" {
             break;
+        }
+        // Explicit per-command opt-in; existing JSONL commands are unchanged.
+        if let Some(compact) = request.strip_prefix("d17 ") {
+            writeln!(output, "{}", data_session.reply(compact))?;
+            output.flush()?;
+            continue;
         }
         let reply = agent::command(&mut session, request, Profile::default());
         writeln!(output, "{reply}")?;
