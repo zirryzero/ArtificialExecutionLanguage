@@ -2,7 +2,7 @@
 
 - **Branch:** `gemini/phase-1-research` (independent Git worktree; `main` untouched)
 - **Role:** Research, Benchmark, Tooling, and Independent Verification Engineer
-- **Ownership compliance:** Zero modifications to `src/`, `Cargo.toml`, `docs/spec.md`, `docs/grammar.ebnf`, `docs/decisions.md`, or Phase 0 files (`benchmarks/corpus.json`, `benchmarks/results.json`, `benchmarks/measure.mjs`, `benchmarks/package*.json`).
+- **Ownership compliance:** Zero modifications to `src/`, `Cargo.toml`, `docs/spec.md`, `docs/grammar.ebnf`, `docs/decisions.md`, or Phase 0 files (`benchmarks/corpus.json`, `benchmarks/results.json`, `benchmarks/measure.mjs`, `benchmarks/package*.json`). `.github/workflows/benchmark-tooling.yml` promoted per explicit Phase 1B Final Hardening authorization.
 - **Paid API calls executed:** `0` (`generation.* = null` in all empirical datasets; live LLM experiments remain `unexecuted_pending_approval`).
 - **No definitive syntax selected:** Final selection awaits Phase 2 live model generation trials.
 
@@ -39,28 +39,61 @@ All 14 items from the Lead Architect's review of commit `370ff13` have been addr
 
 ---
 
+## 1B. Phase 1B Final Hardening (Post-`3c3895f` Security & Oracle Audit)
+
+All 12 hardening items from the review of commit `3c3895f` have been implemented and verified:
+
+| # | Requirement | Final Hardening Resolution & Verification |
+|---|---|---|
+| 1 | Isolate compilation AND execution of untrusted Rust | `_compile_rust_isolated` invokes direct toolchain `rustc --edition 2021 -C overflow-checks=on` inside `run_isolated_command` (clean credential-free env, CPU/memory/process/output/wall-clock limits, `#![forbid(unsafe_code)]`, plus pre-filter blocking `include_str!`/`include_bytes!`/`include!`/`env!`/`option_env!`/`#[path=...]`/`extern crate`). |
+| 2 | Enforce all 7 limits in every approved sandbox backend | Approved Linux backend (`linux_bwrap_unshare_all+prlimit+clean_env`) enforces CPU (`--cpu`), memory (`--as`), process (`--unshare-pid` + `--nproc`), filesystem (read-only empty `/tmp` + read-only `/work` + `--fsize=0` for execution), network (`--unshare-all`), output cap (4 KiB streaming kill), and wall-clock deadline. |
+| 3 | Fix Bubblewrap mount ordering, runtime paths, env & limits | `/tmp` is mounted **before** `/work` (read-only empty dir for execution, `--tmpfs /tmp` only for compilation), runtime dirs selectively `--ro-bind`-ed (never host `$HOME`), `--clearenv` + explicit `--setenv`, and `prlimit` applied inside the namespace. |
+| 4 | Never trust an environment variable as proof of kernel isolation | Removed `AXL_IN_ISOLATED_CONTAINER` completely. `get_sandbox_capabilities()` probes actual `bwrap --unshare-all` + `prlimit` execution; `require_approved_sandbox=True` fails closed otherwise (verified by adversarial test). |
+| 5 | Check Windows Job Object assignment & prevent pre-restriction execution | `_run_win32_suspended_in_job` spawns via `CreateProcessW(..., CREATE_SUSPENDED)` -> checked `_assign_win_job_or_abort` (terminates & raises `SandboxEnforcementError` on failure BEFORE resuming) -> `ResumeThread`. Verified by mocked assignment-failure test proving zero code execution. |
+| 6 | Separate trusted test oracles from candidate processes | Neither Python nor Rust candidate processes receive expected outputs or emit `"ok"` / `"ALL_PASS"`. Both emit single-line raw typed JSON observations (`status`, `type`, `value`, `stdout`, `trap`, `trap_msg`); ALL pass/fail comparisons execute in the trusted parent. |
+| 7 | Validate exact return types, stdout, and trap codes | Python rejects `bool` for `int` (`True != 1`) and `float` for `int` (`720.0 != 720`); Rust inspects exact panic payload (`R_ZERO`, `R_OVERFLOW`, `R_ASSERT`) and classifies arbitrary `panic!()` / out-of-bounds as rejected `R_PANIC_OTHER`. Non-`unit` functions must emit empty `stdout`. |
+| 8 | Ensure stdin handling cannot bypass wall-clock deadlines | Stdin is written concurrently in a daemon thread on both Windows and POSIX. Verified with 256 KiB payload to an infinite-looping child that never reads stdin (terminated cleanly in `1.01s` on Linux and `<2s` on Windows). |
+| 9 | Adversarial regression tests | Added 9 dedicated adversarial tests in [test_phase1_suite.py](../../tools/benchmark/test_phase1_suite.py) (`22/22` passing on Windows) + live Linux kernel checks in [verify_linux_bwrap.py](../../tools/benchmark/ci/verify_linux_bwrap.py). |
+| 10–11 | Least-privilege CI workflow with zero secrets | Promoted [.github/workflows/benchmark-tooling.yml](../../.github/workflows/benchmark-tooling.yml) with `permissions: contents: read`, `persist-credentials: false`, `AXL_ALLOW_PAID_API: "0"`, zero secrets, and dual `ubuntu-latest` + `windows-latest` jobs. |
+| 12 | Validate offline benchmarks on Linux and Windows & report backend limitations | Validated locally on **both** Windows (`ci/run_ci.py`, `22/22` pytests) and **WSL2 Ubuntu Linux** (`bwrap 0.11.1` + `prlimit`, `approved_for_untrusted_live=True`, all 7 kernel checks + `344/344` AST round-trips). See backend limitation table below. |
+
+### Coordinated Codex CLI Contract (`axl invoke`)
+
+- Specification documented at [axl-invoke-contract.md](../../research/axl-invoke-contract.md): `axl invoke --surface <SURFACE> --function <NAME> --args-json <JSON_ARRAY> <FILE.axl>` returning a single-line JSON observation on `stdout` (with candidate `Print` captured inside `"stdout"`).
+- Pre-wired in [verifiers.py](../../tools/benchmark/generation_framework/verifiers.py) (`_eval_axl_vectors_via_invoke`) and verified against a mock CLI contract test (`test_coordinated_axl_invoke_adapter_against_mock_contract`). Until Codex ships `axl invoke`, `verify_axl` strictly reports `public_tests_passed = None` and `hidden_tests_passed = None` (zero fabricated results).
+
+### Sandbox Backend Matrix & Limitations (Linux vs Windows)
+
+| Platform / Backend | Approved for Live Untrusted Code? | Enforced Limits | Documented Limitations |
+|---|---|---|---|
+| **Linux (`bwrap` + `prlimit`)** | **Yes** (`approved_for_untrusted_live = True`) | Kernel user/mount/pid/net/ipc namespaces (`--unshare-all`), RO `/tmp` + RO `/work` (exec), `--clearenv`, `prlimit` (`--cpu`, `--as`, `--fsize`, `--nofile`, `--nproc`), 4 KiB bounded output, threaded stdin, wall timeout. | Requires unprivileged user namespaces enabled on host kernel; `RLIMIT_NPROC` counts per real UID so ceiling is computed above active UID processes. Validated live on WSL2 Ubuntu (`bwrap 0.11.1`). |
+| **Windows (`CreateProcessW(CREATE_SUSPENDED)` + Win32 Job Object)** | **No** (`dev_partial_isolation`, `approved_for_untrusted_live = False`) | Pre-start suspended Job Object (`CPU`, `Memory`, `ActiveProcessLimit`, `KillOnJobClose`), clean env, threaded stdin, 4 KiB output cap, wall timeout, plus Python `sys.addaudithook` + safe `__import__` + removed `open`/`eval`/`exec`. | Native compiled binaries on Windows lack kernel network/filesystem namespace isolation without AppContainer/Hyper-V/Docker. Live Phase 2 runs enforce `require_approved_sandbox=True` on Linux. |
+| **Linux without `bwrap` (`rlimit` only)** | **No** (`approved_for_untrusted_live = False`) | `RLIMIT_CPU`, `RLIMIT_AS`, `RLIMIT_FSIZE`, `RLIMIT_NOFILE`, clean env, wall/output caps. | Lacks kernel network/mount namespace isolation; rejected when `require_approved_sandbox=True`. |
+
+---
+
 ## 2. Actual Commands & Test Evidence Executed
 
 All verification commands executed inside worktree `ArtificialExecutionLanguage-gemini-phase-1`:
 
 ```powershell
-# Single automated CI command covering Phase 0, Phase 1B parity, 8-surface round-trip, pytest & Cargo:
+# Windows: single automated CI command (Phase 0 + Phase 1B parity + 8-surface round-trip + 22 pytests + Cargo)
 Set-Location tools\benchmark
 .\.venv\Scripts\python.exe ci\run_ci.py
 
-# Multi-provider tokenization lab & generation framework planner/dry-run:
-.\.venv\Scripts\python.exe tokenization_lab.py
-.\.venv\Scripts\python.exe generation_framework\runner.py --plan-only --dry-run-sim
+# Linux (WSL2 Ubuntu): live Bubblewrap + prlimit kernel sandbox & 8-surface round-trip validation
+wsl -e bash -lc "cd /mnt/c/Users/harol/OneDrive/Documents/Code/ArtificialExecutionLanguage-gemini-phase-1/tools/benchmark && python3 ci/verify_linux_bwrap.py && python3 roundtrip_validator.py"
 ```
 
 ### Observed Verification Results
 
 - **Phase 0 Node `--verify`:** Exit `0` (`126/126` identical to `benchmarks/results.json`).
-- **Phase 0 independent Python `tiktoken 0.14.0`:** `126/126` checked, `0` discrepancies; Python `6/6` and Rust `6/6` match `expected_stdout`; `o200k_base` `infija` implicit entry confirmed `124 -> 100` (`-24`, `-19.35%`; `posfija` `124 -> 101`, `filas` `299 -> 281` due to BPE `=root` / `="` boundary merges).
+- **Phase 0 independent Python `tiktoken 0.14.0`:** `126/126` checked, `0` discrepancies; Python `6/6` and Rust `6/6` match `expected_stdout`; `o200k_base` `infija` implicit entry confirmed `124 -> 100`.
 - **Phase 1B 54-task corpus parity (isolated sandbox, `-C overflow-checks=on`):** Python **`260/260`**, Rust **`260/260`**, AXL v0.1 evaluator **`214/214`**.
 - **11 semantic primitive references (isolated sandbox):** Python **`23/23`**, Rust **`23/23`**.
-- **8-surface independent AST round-trip parser:** **`344/344` parses (`43` executable tasks × `8` surfaces), `0` mismatches**.
-- **Pytest regression & sandbox suite (`test_phase1_suite.py`):** **`13/13` passed** (verifying wrong/hardcoded rejection, alternative iterative pass, infinite-loop kill in both Python and Rust, FS/network/credential/output-flood blocking, AXL `None` functional flags even with mock `axl check`, mixed-status rejection, and dual paid-API block).
+- **8-surface independent AST round-trip parser (Windows & Linux WSL2):** **`344/344` parses (`43` executable tasks × `8` surfaces), `0` mismatches**.
+- **Linux WSL2 Ubuntu (`bwrap 0.11.1` + `prlimit`, `require_approved_sandbox=True`):** `approved_for_untrusted_live=True`, Python vector eval passed, `--clearenv` stripped secret (`None`), RO `/work` rejected write (`Errno 30`), RO `/tmp` + `--fsize=0` rejected write, `--unshare-all` blocked outbound socket, `--as=256MiB` killed 512 MiB allocation, 256 KiB stdin deadlock terminated in `1.01s`.
+- **Windows pytest regression & adversarial suite (`test_phase1_suite.py`):** **`22/22` passed** (including Rust/Python oracle spoofing, arbitrary Rust panic rejection, exact Python types, Rust compile-time `env!`/`include_str!`/`unsafe` blocking, 256 KiB stdin deadlock termination, env-var spoofing rejection, Win32 Job assignment failure aborting before execution, `bwrap` mount order + `prlimit`, and mock `axl invoke` contract).
 - **Rust workspace checks:** `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test` all **passed**.
 
 ---
@@ -111,19 +144,21 @@ Under identical `base_fn_only` + edit-instruction input context, **localized nom
 
 ## 5. Limitations & Remaining Blockers Before Phase 2 Live Trials
 
-1. **AXL runtime blocker (Codex dependency):** `verify_axl` cannot measure `public_tests_passed` or `hidden_tests_passed` until Codex delivers verified `axl check` + `axl run` support for `infija`, `arbol`, and promoted experimental frontends (`exp05`, `exp04`, `exp07`) with parameterized vector execution.
+1. **AXL runtime blocker (Codex dependency):** `verify_axl` cannot measure `public_tests_passed` or `hidden_tests_passed` until Codex delivers verified `axl check` + `axl invoke` support ([axl-invoke-contract.md](../../research/axl-invoke-contract.md)) for `infija`, `arbol`, and promoted experimental frontends (`exp05`, `exp04`, `exp07`).
 2. **Production round-trip equivalence blocker:** Our `344`-parse round-trip validation runs in Python research tooling; production compiler round-trip proof (`parse -> lower -> type-check -> verify -> canonical IR`) awaits Codex's Rust frontends.
-3. **OS container sandbox requirement for live untrusted LLM code:** On a Windows dev host, Win32 Job Objects enforce memory/CPU/process/tree-kill limits and Python audit hooks block FS/network/credentials for Python, but native Rust binaries lack kernel network/FS namespaces without a Linux `bwrap` or `--network=none --read-only` container. Phase 2 live runs enforce `require_os_container=True` on Linux/container runners.
+3. **Linux approved-sandbox execution requirement for live runs:** Live untrusted Phase 2 evaluations must run on Linux (`bwrap` + `prlimit`, `require_approved_sandbox=True`) rather than a Windows host, because Windows native binaries lack kernel network/FS namespace isolation.
 4. **Private holdout authoring blocker:** Public repository vectors are regression checks only. Before running confirmatory Phase 2 evaluations, an external private holdout bundle (`>=30` generation + `>=30` multi-function edit tasks) must be authored outside the public repository and loaded via `AXL_HOLDOUT_PATH`.
 5. **Unfinished remote provider SDKs & proprietary tokenizers:** `openai`, `google-genai`, and `anthropic` SDK transports are intentionally stubbed until Phase 2 budget sign-off; local tokenizers for Claude 3+ and Gemini 1.5/2.0/2.5 remain proprietary (`anthropic_legacy_claude2` covers Claude 1/2 only; `google_flan_t5_sp` is an open 32k Unigram baseline with `20.89%` round-trip fidelity).
-6. **CI workflow promotion (coordination with Lead Architect):** [proposed-github-workflow.yml](../../tools/benchmark/ci/proposed-github-workflow.yml) is ready for promotion into `.github/workflows/benchmark-tooling.yml` upon Lead Architect approval (not placed in `.github/` directly to respect Phase 1 ownership boundaries).
+6. **Live execution gate:** No paid API calls or real-model execution are permitted until the Lead Architect approves sandbox and oracle integrity.
 
 ---
 
 ## 6. Files Created / Updated on `gemini/phase-1-research`
 
-All files remain strictly inside `benchmarks/`, `research/`, `docs/research/`, and `tools/benchmark/`:
+All files remain strictly inside `benchmarks/`, `research/`, `docs/research/`, `tools/benchmark/`, and explicitly authorized `.github/workflows/benchmark-tooling.yml`:
 
+- **CI Workflow (authorized):**
+  - `.github/workflows/benchmark-tooling.yml`
 - **Benchmarks:**
   - `benchmarks/phase1/phase0_verification.json`
   - `benchmarks/phase1/corpus_phase1.json`
@@ -144,6 +179,7 @@ All files remain strictly inside `benchmarks/`, `research/`, `docs/research/`, a
   - `research/semantic_primitives.json`
   - `research/generation-benchmark-design.md`
   - `research/holdout-evaluation-protocol.md`
+  - `research/axl-invoke-contract.md`
 - **Benchmark Tooling & CI:**
   - `tools/benchmark/README.md`
   - `tools/benchmark/requirements.lock.txt`
@@ -158,5 +194,5 @@ All files remain strictly inside `benchmarks/`, `research/`, `docs/research/`, a
   - `tools/benchmark/tokenization_lab.py`
   - `tools/benchmark/test_phase1_suite.py`
   - `tools/benchmark/ci/run_ci.py`
-  - `tools/benchmark/ci/proposed-github-workflow.yml`
+  - `tools/benchmark/ci/verify_linux_bwrap.py`
   - `tools/benchmark/generation_framework/{__init__,schemas,sandbox,providers,verifiers,holdout,metrics,runner}.py`

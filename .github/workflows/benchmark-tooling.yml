@@ -1,0 +1,108 @@
+name: AXL Benchmark Tooling CI
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/benchmark-tooling.yml"
+      - "benchmarks/**"
+      - "research/**"
+      - "tools/benchmark/**"
+      - "docs/research/**"
+  push:
+    branches: ["main", "gemini/**"]
+
+# Strict least-privilege permissions (Item #11)
+permissions:
+  contents: read
+
+jobs:
+  benchmark-tooling-linux:
+    name: Offline Benchmarks & Hardened Sandbox (Linux bwrap+prlimit)
+    runs-on: ubuntu-latest
+    env:
+      # Explicitly zero API credentials and paid calls disabled
+      AXL_ALLOW_PAID_API: "0"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node 22.20.0
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.20.0"
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Install bubblewrap (bwrap) for kernel sandbox isolation
+        run: sudo apt-get update && sudo apt-get install -y bubblewrap util-linux
+
+      - name: Install Phase 0 Node dependencies
+        working-directory: benchmarks
+        run: npm ci --ignore-scripts
+
+      - name: Install Phase 1B benchmark Node & pinned Python dependencies
+        working-directory: tools/benchmark
+        run: |
+          npm ci --ignore-scripts
+          python -m pip install --upgrade pip
+          pip install --no-deps -r requirements.lock.txt
+
+      - name: Verify live Linux bwrap+prlimit kernel sandbox enforcement
+        working-directory: tools/benchmark
+        run: python ci/verify_linux_bwrap.py
+
+      - name: Run full offline benchmark tooling CI (no secrets)
+        run: python tools/benchmark/ci/run_ci.py
+
+  benchmark-tooling-windows:
+    name: Offline Benchmarks & Win32 Job Sandbox (Windows)
+    runs-on: windows-latest
+    env:
+      AXL_ALLOW_PAID_API: "0"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node 22.20.0
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.20.0"
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Install Phase 0 Node dependencies
+        working-directory: benchmarks
+        run: npm ci --ignore-scripts
+
+      - name: Install Phase 1B benchmark Node & pinned Python dependencies
+        working-directory: tools/benchmark
+        run: |
+          npm ci --ignore-scripts
+          python -m pip install --upgrade pip
+          pip install --no-deps -r requirements.lock.txt
+
+      - name: Report Windows sandbox capabilities & limitations
+        working-directory: tools/benchmark
+        run: |
+          python -c "import json; from generation_framework.sandbox import get_sandbox_capabilities; print(json.dumps(get_sandbox_capabilities(), indent=2))"
+
+      - name: Run full offline benchmark tooling CI (no secrets)
+        run: python tools/benchmark/ci/run_ci.py

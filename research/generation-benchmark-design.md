@@ -18,16 +18,17 @@ All artifacts live in physically separated directories, and `aggregate_attempts(
 
 - [sandbox.py](../tools/benchmark/generation_framework/sandbox.py):
   - **Zero in-process `exec()`** anywhere in `tools/benchmark/`.
-  - **Credential stripping:** Wipes environment variables (`OPENAI_API_KEY`, `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, `USERPROFILE`, etc.) before spawning isolated child processes.
+  - **Credential stripping:** Wipes environment variables (`OPENAI_API_KEY`, `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, `USERPROFILE`, etc.) before spawning isolated child processes. Never trusts any environment variable as proof of kernel isolation.
   - **OS resource limits:**
-    - Linux: `bubblewrap` (`bwrap --unshare-all --die-with-parent --ro-bind ... --tmpfs /tmp --clearenv`) or `resource.setrlimit` (`RLIMIT_AS`, `RLIMIT_CPU`, `RLIMIT_FSIZE=0`, `RLIMIT_NOFILE=32`).
-    - Windows dev host: Win32 Job Objects (`JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`, `JOB_OBJECT_LIMIT_ACTIVE_PROCESS=1`, `JOB_OBJECT_LIMIT_PROCESS_MEMORY`, `JOB_OBJECT_LIMIT_JOB_MEMORY`, `JOB_OBJECT_LIMIT_JOB_TIME`) + Python `sys.addaudithook` blocking `open()`, `socket.*`, `subprocess.*`, `os.*`, `ctypes.*`, and non-allowlisted imports.
-  - **Bounded I/O & wall-clock timeouts:** Incremental 4 KiB readers terminate processes exceeding `max_output_bytes` or `wall_timeout_s`.
-  - **Honest security boundary:** Native Rust binaries on Windows lack kernel network/FS namespaces without a container/VM; therefore `SandboxConfig(require_os_container=True)` is enforced in the Phase 2 manifest to fail closed unless Linux `bwrap` or a `--network=none --read-only` container is active.
+    - **Linux approved backend (`bwrap` + `prlimit`):** `bwrap --unshare-all --new-session --die-with-parent` with read-only empty `/tmp` (mounted **before** `/work`) and read-only `/work` for execution (`--tmpfs /tmp` + `--bind /work` only for compilation), selective `--ro-bind` runtime paths, `--clearenv`, and `prlimit` (`--cpu`, `--as`, `--fsize`, `--nofile`, `--nproc`).
+    - **Windows dev host (`dev_partial_isolation`, `approved_for_untrusted_live = False`):** Win32 `CreateProcessW(..., CREATE_SUSPENDED)` -> checked `AssignProcessToJobObject` (terminating on failure before first instruction) -> `ResumeThread`, enforcing CPU, memory, active-process limit, and kill-on-close, plus Python `sys.addaudithook` + safe `__import__` + removed `open`/`eval`/`exec`.
+  - **Bounded I/O, threaded stdin, & wall-clock timeouts:** Concurrent daemon stdin writer prevents full-pipe deadlocks from bypassing `wall_timeout_s`; 4 KiB streaming readers kill runaway output immediately.
+  - **Honest security boundary:** Native Rust binaries on Windows lack kernel network/FS namespaces; live Phase 2 untrusted runs enforce `SandboxConfig(require_approved_sandbox=True)` on Linux (`bwrap` + `prlimit`).
 - [verifiers.py](../tools/benchmark/generation_framework/verifiers.py):
-  - **Python:** `py_compile` + isolated sandboxed execution on public and evaluation vectors.
-  - **Rust:** Compiles candidate via `rustc --edition 2021 -C overflow-checks=on`, generates task-specific Rust drivers calling `entry_fn` directly, and executes public & evaluation drivers inside the sandbox. **Zero textual equality comparison against reference solutions.**
-  - **AXL:** Never derives `public_tests_passed` or `hidden_tests_passed` from `axl check` or text comparison. `axl check` may only populate `syntax_valid` / `semantic_valid`; functional test flags remain `None` (`null`) until Codex's verified `axl run` executes all applicable vectors.
+  - **Trusted parent-side oracle separation:** Candidate processes NEVER receive expected outputs and NEVER emit pass/fail verdicts (`"ok"`/`"ALL_PASS"`). Both Python and Rust emit raw typed JSON observations compared exclusively in the trusted parent.
+  - **Python:** `py_compile` + isolated sandboxed observation + exact parent-side type, stdout, and trap validation.
+  - **Rust:** BOTH compilation (`rustc --edition 2021 -C overflow-checks=on`, `#![forbid(unsafe_code)]`, compile-time macro pre-filter) AND execution run inside the isolated sandbox; parent validates exact return type, empty/exact stdout, and exact panic-payload trap classification (`R_ZERO`, `R_OVERFLOW`, `R_ASSERT` vs rejected `R_PANIC_OTHER`).
+  - **AXL:** Pre-wired for Codex's coordinated `axl invoke` contract ([axl-invoke-contract.md](axl-invoke-contract.md)). Never fabricates functional pass flags from `axl check` or text matching; leaves `public_tests_passed = None` and `hidden_tests_passed = None` until verified runtime exists.
 - [holdout.py](../tools/benchmark/generation_framework/holdout.py):
   - Loads external private holdout bundles outside this public repo (`AXL_HOLDOUT_PATH`) and provides seeded procedural vector generation (`AXL_EVAL_SEED`) including $>2^{53}$ and `i64::MIN / -1` boundary cases. See [holdout-evaluation-protocol.md](holdout-evaluation-protocol.md).
 - [providers.py](../tools/benchmark/generation_framework/providers.py):

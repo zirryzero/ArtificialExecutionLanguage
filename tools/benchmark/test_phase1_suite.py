@@ -20,6 +20,7 @@ import json
 import os
 import re
 import sys
+import time
 from pathlib import Path
 import pytest
 
@@ -27,7 +28,14 @@ from generation_framework.holdout import generate_procedural_holdout_vectors, lo
 from generation_framework.metrics import aggregate_attempts
 from generation_framework.providers import GuardedRemoteProviderAdapter, PaidApiBlockedError
 from generation_framework.runner import build_task_prompt
-from generation_framework.sandbox import SandboxConfig, run_isolated_command, run_isolated_python_vectors
+from generation_framework.sandbox import (
+    SandboxConfig,
+    SandboxEnforcementError,
+    _build_bwrap_command,
+    get_sandbox_capabilities,
+    run_isolated_command,
+    run_isolated_python_vectors,
+)
 from generation_framework.verifiers import verify_axl, verify_python, verify_rust
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -231,9 +239,14 @@ def test_axl_verifier_never_fabricates_functional_pass(tmp_path: Path, monkeypat
     assert res_none.public_tests_passed is None
     assert res_none.hidden_tests_passed is None
 
-    # Case B: Even with a mock `axl check` exiting 0, functional test flags MUST remain None!
+    # Case B: Even with a mock `axl check` exiting 0 (without `invoke`), functional flags MUST remain None!
     mock_script = tmp_path / ("mock_axl.cmd" if os.name == "nt" else "mock_axl.sh")
-    mock_script.write_text("@exit /b 0\n" if os.name == "nt" else "#!/bin/sh\nexit 0\n", encoding="utf-8")
+    mock_script.write_text(
+        "@if \"%1\"==\"--help\" (echo axl check ir run & exit /b 0)\n@exit /b 0\n"
+        if os.name == "nt"
+        else "#!/bin/sh\nif [ \"$1\" = \"--help\" ]; then echo 'axl check ir run'; fi\nexit 0\n",
+        encoding="utf-8",
+    )
     if os.name != "nt":
         mock_script.chmod(0o755)
     monkeypatch.setenv("AXL_BIN", str(mock_script))
@@ -242,6 +255,195 @@ def test_axl_verifier_never_fabricates_functional_pass(tmp_path: Path, monkeypat
     assert res_chk.semantic_valid is True
     assert res_chk.public_tests_passed is None
     assert res_chk.hidden_tests_passed is None
+
+
+# ---------------------------------------------------------------------------
+# Phase 1B Final Hardening: Adversarial Sandbox & Oracle Integrity Tests (#1-#9)
+# ---------------------------------------------------------------------------
+
+def test_adversarial_oracle_spoofing_rejected_in_rust_and_python() -> None:
+    task = _load_task("rec_factorial")
+    cfg = SandboxConfig(wall_timeout_s=2.0, cpu_timeout_s=2.0)
+
+    # 1. Rust candidate tries to spoof old "ALL_PASS" stdout + exit(0)
+    rust_spoof = 'fn fact(_n: i64) -> i64 { println!("ALL_PASS"); std::process::exit(0); }'
+    r1 = verify_rust(rust_spoof, task, sandbox_cfg=cfg)
+    assert r1.public_tests_passed is False
+    assert r1.hidden_tests_passed is False
+
+    # 2. Rust candidate tries to inject a fake stderr JSON line + exit(0) for public vector only
+    rust_spoof2 = 'fn fact(_n: i64) -> i64 { eprintln!(r#"{"idx":0,"status":"ok","type":"int","value":720,"trap":null,"trap_msg":null}"#); std::process::exit(0); }'
+    r2 = verify_rust(rust_spoof2, task, sandbox_cfg=cfg)
+    assert r2.hidden_tests_passed is False
+
+    # 3. Python candidate prints '{"ok": true}' to stdout trying to spoof pass
+    py_spoof = 'def fact(n):\n print(\'{"ok": true}\')\n return 720\n'
+    p1 = verify_python(py_spoof, task, sandbox_cfg=cfg)
+    assert p1.public_tests_passed is False
+    assert p1.hidden_tests_passed is False
+
+
+def test_adversarial_rust_arbitrary_panic_not_accepted_as_trap() -> None:
+    task = _load_task("err_partial_output_before_trap")
+    cfg = SandboxConfig(wall_timeout_s=2.0, cpu_timeout_s=2.0)
+
+    # Arbitrary panic!("fake") when b==0 or MIN/-1 MUST NOT match R_ZERO or R_OVERFLOW!
+    fake_trap = (
+        'fn div_trace(a: i64, b: i64) {\n'
+        '    println!("{}", a);\n'
+        '    if b == 0 || (a == i64::MIN && b == -1) { panic!("arbitrary unrelated panic"); }\n'
+        '    println!("{}", a / b);\n'
+        '}\n'
+    )
+    res = verify_rust(fake_trap, task, sandbox_cfg=cfg)
+    assert res.public_tests_passed is True
+    assert res.hidden_tests_passed is False
+
+
+def test_adversarial_python_exact_return_types() -> None:
+    task = _load_task("rec_factorial")
+    cfg = SandboxConfig(wall_timeout_s=2.0, cpu_timeout_s=2.0)
+
+    # Returning float 720.0 instead of int 720 must FAIL exact type validation
+    res_float = verify_python("def fact(n): return 720.0", task, sandbox_cfg=cfg)
+    assert res_float.public_tests_passed is False
+
+    # Returning bool True instead of int 1 (even though True == 1 in Python!) must FAIL
+    task_sign = _load_task("cond_signum")
+    res_bool = verify_python("def sign(x): return True if x > 0 else (-1 if x < 0 else 0)", task_sign, sandbox_cfg=cfg)
+    assert res_bool.hidden_tests_passed is False
+
+
+def test_adversarial_rust_compile_time_env_and_file_access_blocked(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("AXL_TEST_CREDENTIAL_SENTINEL", "secret-should-not-compile")
+    task = _load_task("rec_factorial")
+    cfg = SandboxConfig(wall_timeout_s=2.0, cpu_timeout_s=2.0)
+
+    res_env = verify_rust('fn fact(_n: i64) -> i64 { let _ = env!("AXL_TEST_CREDENTIAL_SENTINEL"); 720 }', task, sandbox_cfg=cfg)
+    assert res_env.semantic_valid is False
+    assert res_env.diagnostic_code == "RUST_FORBIDDEN_CONSTRUCT"
+
+    res_inc = verify_rust('fn fact(_n: i64) -> i64 { let _ = include_str!("Cargo.toml"); 720 }', task, sandbox_cfg=cfg)
+    assert res_inc.semantic_valid is False
+    assert res_inc.diagnostic_code == "RUST_FORBIDDEN_CONSTRUCT"
+
+    res_unsafe = verify_rust("fn fact(n: i64) -> i64 { unsafe { n } }", task, sandbox_cfg=cfg)
+    assert res_unsafe.semantic_valid is False
+    assert res_unsafe.diagnostic_code == "RUST_FORBIDDEN_CONSTRUCT"
+
+
+def test_adversarial_stdin_deadlock_cannot_bypass_wall_timeout(tmp_path: Path) -> None:
+    # 256 KiB payload > OS pipe buffer; child never reads stdin and loops forever!
+    big_stdin = b"X" * (256 * 1024)
+    cfg = SandboxConfig(wall_timeout_s=1.0, cpu_timeout_s=1.0)
+    t0 = time.perf_counter()
+    res = run_isolated_command(
+        [sys.executable, "-I", "-S", "-c", "while True: pass"],
+        cwd=tmp_path,
+        cfg=cfg,
+        stdin_bytes=big_stdin,
+    )
+    elapsed = time.perf_counter() - t0
+    assert res.timed_out is True
+    assert elapsed < 4.0, f"Stdin deadlock bypassed wall timeout ({elapsed:.2f}s)"
+
+
+def test_adversarial_env_var_cannot_spoof_approved_sandbox(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("AXL_IN_ISOLATED_CONTAINER", "1")
+    caps = get_sandbox_capabilities()
+    if not caps["approved_for_untrusted_live"]:
+        cfg = SandboxConfig(require_approved_sandbox=True)
+        with pytest.raises(SandboxEnforcementError):
+            run_isolated_command([sys.executable, "-I", "-S", "-c", "print(1)"], cwd=tmp_path, cfg=cfg)
+
+
+def test_bwrap_command_mount_ordering_and_prlimit_flags(tmp_path: Path) -> None:
+    cfg = SandboxConfig(
+        wall_timeout_s=2.0,
+        cpu_timeout_s=2.0,
+        memory_limit_bytes=128 * 1024 * 1024,
+        max_file_write_bytes=0,
+        writable_work_dir=False,
+    )
+    argv = _build_bwrap_command(
+        "/usr/bin/bwrap",
+        "/usr/bin/prlimit",
+        ["/usr/bin/python3", str(tmp_path / "prog.py")],
+        cwd=tmp_path,
+        cfg=cfg,
+        env={"PATH": "/usr/bin:/bin"},
+    )
+    assert "--unshare-all" in argv
+    assert "--new-session" in argv
+    assert "--die-with-parent" in argv
+    assert "--clearenv" in argv
+    # CRITICAL (Item #3): --tmpfs /tmp MUST precede --ro-bind <cwd> /work!
+    tmpfs_idx = argv.index("--tmpfs")
+    work_idx = argv.index("/work")
+    assert tmpfs_idx < work_idx
+    assert "--ro-bind" == argv[work_idx - 2]
+    assert "--cpu=2" in argv
+    assert f"--as={128 * 1024 * 1024}" in argv
+    assert "--fsize=0" in argv
+    assert any(a.startswith("--nproc=") for a in argv)
+    assert "/work/prog.py" in argv
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Win32 Job Object assignment check is Windows-specific")
+def test_windows_job_assignment_failure_aborts_before_execution(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from generation_framework import sandbox as sbx
+
+    marker = tmp_path / "should_never_exist.txt"
+
+    def _fail_assign(_job: int, _proc: int) -> int:
+        return 0
+
+    monkeypatch.setattr(sbx._kernel32, "AssignProcessToJobObject", _fail_assign)
+    with pytest.raises(SandboxEnforcementError, match="AssignProcessToJobObject failed"):
+        run_isolated_command(
+            [sys.executable, "-I", "-S", "-c", f"open({str(marker)!r}, 'w').write('RAN')"],
+            cwd=tmp_path,
+            cfg=SandboxConfig(wall_timeout_s=2.0),
+        )
+    # Process was spawned SUSPENDED and terminated on assignment failure -> marker MUST NOT exist!
+    assert not marker.exists()
+
+
+def test_coordinated_axl_invoke_adapter_against_mock_contract(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Verify the pre-wired `axl invoke` adapter parses Codex's JSON contract cleanly (never fabricating results)."""
+    task = _load_task("rec_factorial")
+    # Build a tiny local mock CLI implementing the exact `axl-invoke-contract.md` JSON protocol
+    py_mock = tmp_path / "mock_axl_invoke.py"
+    py_mock.write_text(
+        "import json, sys\n"
+        "if '--help' in sys.argv:\n"
+        "    print('axl check ir run invoke')\n"
+        "    sys.exit(0)\n"
+        "if sys.argv[1] == 'check':\n"
+        "    sys.exit(0)\n"
+        "if sys.argv[1] == 'invoke':\n"
+        "    aidx = sys.argv.index('--args-json') + 1\n"
+        "    n = json.loads(sys.argv[aidx])[0]\n"
+        "    r = 1\n"
+        "    for k in range(2, n + 1): r *= k\n"
+        "    print(json.dumps({'schema': 1, 'status': 'ok', 'return_type': 'int', 'value': r, 'stdout': '', 'trap': None, 'fuel_used': 10}))\n"
+        "    sys.exit(0)\n",
+        encoding="utf-8",
+    )
+    wrapper = tmp_path / ("mock_axl.cmd" if os.name == "nt" else "mock_axl.sh")
+    if os.name == "nt":
+        wrapper.write_text(f'@"{sys.executable}" -I -S "{py_mock}" %*\n', encoding="utf-8")
+    else:
+        wrapper.write_text(f'#!/bin/sh\nexec "{sys.executable}" -I -S "{py_mock}" "$@"\n', encoding="utf-8")
+        wrapper.chmod(0o755)
+
+    monkeypatch.setenv("AXL_BIN", str(wrapper))
+    cfg = SandboxConfig(wall_timeout_s=3.0, cpu_timeout_s=3.0, max_processes=4)
+    res = verify_axl(task["fn_only"]["infija"], "infija", task, sandbox_cfg=cfg)
+    assert res.syntax_valid is True
+    assert res.semantic_valid is True
+    assert res.public_tests_passed is True
+    assert res.hidden_tests_passed is True
 
 
 def test_metrics_forbids_mixing_execution_statuses() -> None:

@@ -7,7 +7,7 @@ This directory contains all Phase 1 / Phase 1B research, tokenization, isolated 
 - **Node.js:** `v22.20.0` (matches Phase 0 lockfile)
 - **Python:** `3.13.x`
 - **Rust:** stable `rustc` & `cargo` (edition 2021)
-- **Linux Phase 2 live runs:** `bubblewrap` (`bwrap`) or `--network=none --read-only` container (enforced when `SandboxConfig(require_os_container=True)` is set)
+- **Linux Phase 2 live runs:** `bubblewrap` (`bwrap`) + `prlimit` (`util-linux`), enforced fail-closed via `SandboxConfig(require_approved_sandbox=True)` (never trusting environment variables)
 
 ## Reproducible Setup
 

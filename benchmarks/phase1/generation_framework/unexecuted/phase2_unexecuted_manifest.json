@@ -2,7 +2,7 @@
   "experiment_id": "axl-phase2-generation-plan-v2",
   "schema": 2,
   "execution_status": "unexecuted_pending_approval",
-  "created_utc": "2026-12-10T02:24:10Z",
+  "created_utc": "2026-12-10T02:56:26Z",
   "corpus_path": "benchmarks/phase1/corpus_phase1.json",
   "corpus_sha256": "1adaec1f3fe3193c6e0b30a0a6f47e22f58460b570768e084f42070318102da9",
   "holdout_source": "external_private_holdout_required (AXL_HOLDOUT_PATH + seeded procedural generator)",
