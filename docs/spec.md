@@ -1,6 +1,6 @@
-# AXL 0.1 — borrador técnico para revisión
+# AXL 0.1 — contrato del núcleo semántico
 
-**Estado.** Propuesta de fase 0. El contrato siguiente permite discutir equivalencia, construir oráculos y estimar el coste de modificaciones. Las reglas de superficie se versionan por separado. El corpus usa la revisión experimental 0 de cada superficie.
+**Estado.** Semántica v1 implementada en Rust para IR construida directamente. Las cinco gramáticas conservan su revisión experimental 0. La resolución a partir de texto, los comandos de frontend y la edición incremental pertenecen a etapas posteriores.
 
 ## Unidad semántica
 
@@ -28,18 +28,18 @@ El tipo del cuerpo debe coincidir exactamente con el resultado declarado. Se com
 
 ## Valores y ejecución
 
-La máquina abstracta mantiene marcos de llamada, expresiones pendientes, entorno de enlaces, combustible y una secuencia de bytes de salida. Empieza evaluando el cuerpo de `main` con entorno vacío. Una llamada evalúa sus argumentos de izquierda a derecha, crea un marco con los valores obtenidos y devuelve el valor del cuerpo al llamador. La implementación prevista usa marcos y continuaciones explícitos en Rust.
+La máquina abstracta mantiene marcos de llamada, expresiones pendientes, entorno de enlaces, combustible y una secuencia de bytes de salida. Empieza evaluando el cuerpo de `main` con entorno vacío. Una llamada evalúa sus argumentos de izquierda a derecha, crea un marco con los valores obtenidos y devuelve el valor del cuerpo al llamador. La implementación usa marcos y continuaciones explícitos en Rust.
 
 - Un literal produce su valor. Una referencia recupera el valor ya calculado. `Let` evalúa el inicializador una sola vez y luego el cuerpo en el entorno extendido. `Seq` completa la primera expresión antes de comenzar la segunda.
 - `If` evalúa la condición y exactamente una rama. `&&` omite el operando derecho cuando el izquierdo es falso, `||` cuando es verdadero. Los demás operadores evalúan los operandos de izquierda a derecha. Las cinco notaciones respetan el orden de hijos de la IR, incluido el recorrido de un programa escrito en filas.
 - Cada operación entera se calcula en los enteros matemáticos y comprueba el intervalo [−2⁶³, 2⁶³−1]. La división trunca hacia cero. El resto es `a − trunc(a/b) × b` calculado matemáticamente. Así, `−7 % 3 = −1` y `MIN % −1 = 0`. `MIN / −1` y la negación de `MIN` producen `R_OVERFLOW`. División o resto con divisor cero producen `R_ZERO`. Un literal fuera del intervalo genera `T_LITERAL_RANGE` durante la comprobación. En infija el signo menos aplicado directamente a una magnitud literal forma el literal firmado antes de validar su rango.
 - Las cadenas contienen valores escalares Unicode. Se comparan por secuencia exacta, sin normalización. `Print` evalúa su argumento, añade su representación y un LF. Los enteros se escriben en decimal sin ceros iniciales, los booleanos como `true` o `false` y las cadenas por sus bytes UTF-8 decodificados. Una trampa detiene el programa y conserva la salida de impresiones anteriores.
-- Propuesta de perfil de referencia: 100 000 unidades de combustible, 256 marcos activos contando `main` y 1 MiB de salida. Cada entrada a un nodo de expresión consume una unidad antes de visitar hijos, incluidos literales y referencias. La entrada implícita en `main` no añade un nodo `Call`. Las ramas omitidas cuestan cero. Superar el límite de marcos se comprueba después de evaluar los argumentos y antes de entrar al cuerpo. Cada impresión reserva toda la línea después de evaluar el argumento, para que los errores de cuota no dejen líneas parciales. La ejecución produce `R_FUEL`, `R_DEPTH` o `R_OUTPUT` al intentar exceder el límite correspondiente. El perfil y la versión semántica forman parte de cada resultado.
+- El perfil de referencia asigna 100 000 unidades de combustible, 256 marcos activos contando `main` y 1 MiB de salida. Cada entrada a un nodo de expresión consume una unidad antes de visitar hijos, incluidos literales y referencias. La entrada implícita en `main` no añade un nodo `Call`. Las ramas omitidas cuestan cero. Superar el límite de marcos se comprueba después de evaluar los argumentos y antes de entrar al cuerpo. Cada impresión reserva toda la línea después de evaluar el argumento, para que los errores de cuota no dejen líneas parciales. La ejecución produce `R_FUEL`, `R_DEPTH` o `R_OUTPUT` al intentar exceder el límite correspondiente. El perfil y la versión semántica forman parte de cada resultado.
 - Para una IR verificada, mismo perfil y entrada vacía, el contrato observable es el par (bytes de salida, terminación normal o código de trampa). Reloj, aleatoriedad, entorno, archivos, red, orden de tablas hash y servicios de IA quedan fuera del modelo de ejecución. Los fallos del dispositivo de salida son fallos del anfitrión, diferenciados de las trampas del programa.
 
 ## Contrato entre componentes
 
-| Etapa Rust propuesta | Entrada → salida | Responsabilidad |
+| Etapa de arquitectura | Entrada → salida | Responsabilidad |
 |---|---|---|
 | Selector y frontend por superficie | (revisión explícita, UTF-8) → AST de superficie con rangos | Lexer y parser adecuados a cada gramática. Las formas de aridad implícita leen todas las cabeceras antes de segmentar cuerpos. |
 | Normalización | AST de superficie → árbol común sin tipos + mapa de procedencia | Traducir notación, agrupar por precedencia, reconstruir operandos y retirar etiquetas de filas. Conservar cada ocurrencia y el orden de los hijos. |
@@ -48,21 +48,23 @@ La máquina abstracta mantiene marcos de llamada, expresiones pendientes, entorn
 | Intérprete | Módulo verificado + perfil → observación | Implementar las reglas anteriores. |
 | CLI prevista | `axl check`, `axl ir`, `axl run` | Compartir la misma biblioteca. `ir` proyecta la IR en un formato canónico versionado. `run` entrega salida de programa por stdout y diagnósticos por stderr. |
 
-El identificador externo de una función será la tupla (`fn`, nombre) y el de un enlace (`bind`, función, nombre). La serialización usa componentes separados. Se pueden internar las tuplas en índices densos durante una sesión. Estos índices nunca salen como identidad persistente. Insertar otra función, añadir un hermano, reformatear o cambiar de superficie conserva los IDs existentes. Renombrar cambia la clave, por lo que una operación futura de renombrado deberá aportar una correspondencia explícita. Las etiquetas de filas identifican ocurrencias editables dentro de su función y revisión de superficie. El árbol compartido mantiene su procedencia en una tabla lateral.
+El identificador externo de una función es la tupla (`fn`, nombre) y el de un enlace (`bind`, función, nombre). La serialización usa componentes separados. Se pueden internar las tuplas en índices densos durante una sesión. Estos índices nunca salen como identidad persistente. Insertar otra función, añadir un hermano, reformatear o cambiar de superficie conserva los IDs existentes. Renombrar cambia la clave, por lo que una operación futura de renombrado deberá aportar una correspondencia explícita. Las etiquetas de filas identifican ocurrencias editables dentro de su función y revisión de superficie. El árbol compartido mantiene su procedencia en una tabla lateral.
 
 La serialización canónica ordena las funciones por nombre ASCII, conserva orden de parámetros y operandos y omite rangos, etiquetas de filas y trivia. Ejemplo de subárbol normalizado para el primer programa aritmético: `Print(Add(Int(2),Mul(Int(3),Int(4)))) : unit`. Las cinco variantes deben producir una serialización idéntica. Este criterio comprueba estructura además de salida y evita que una coincidencia fortuita del oráculo esconda una traducción incorrecta.
 
 ### Diagnósticos y edición localizada
 
-Rangos semiabiertos de bytes UTF-8, índices desde cero. Un error global puede tener rango nulo. Los consumidores usan códigos estables, fase, sujeto y tipos estructurados. Ejemplo propuesto para `print(true+1)` donde `true` ocupa los bytes [6,10) del fragmento:
+Rangos semiabiertos de bytes UTF-8, índices desde cero. Un error global puede tener rango nulo. Los consumidores usan códigos estables, fase, sujeto y tipos estructurados. Ejemplo para `print(true+1)` donde `true` ocupa los bytes [6,10) del fragmento:
 
 ~~~json
-{"schema":1,"severity":"error","phase":"type","code":"T_OPERAND","subject":["fn","main"],"span":{"start":6,"end":10},"expected":["int"],"actual":"bool","message":"El operando izquierdo debe ser int."}
+{"schema":1,"severity":"error","phase":"verify","category":"verification","code":"T_OPERAND","subject":["fn","main"],"span":{"source":"fragmento","start":6,"end":10},"expected":["int"],"actual":"bool","detail":{"node":0},"message":"Incompatible expression type"}
 ~~~
 
 La interfaz de edición propuesta identifica la entidad y la revisión base. Para reparar un cuerpo, un agente puede recibir su firma, las firmas de las funciones referenciadas, el cuerpo y los diagnósticos locales. Al cambiar una firma se vuelven a comprobar los llamadores; al cambiar únicamente un cuerpo con firma idéntica basta revalidar ese cuerpo para tipado y volver a ejecutar las pruebas afectadas para comportamiento. Un parche sobre revisión obsoleta falla antes de modificar el módulo. Son hipótesis de diseño que se evaluarán midiendo los tokens de contexto y la corrección después del cambio.
 
 ## Vectores de conformidad para la implementación
+
+Los vectores ampliados de fase 1 se fijaron antes de implementar el verificador. [Vectores](conformance.md)
 
 | Caso | Observación exigida |
 |---|---|
@@ -74,3 +76,13 @@ La interfaz de edición propuesta identifica la entidad y la revisión base. Par
 | Reordenar dos funciones mutuamente recursivas | Mismas firmas, IDs e IR canónica |
 | Evaluar con una unidad de combustible el cuerpo `print(1)` | `R_FUEL` antes del literal, salida vacía |
 | Recursión sin caso base bajo el perfil de referencia | Trampa de cuota, sin desbordar la pila del anfitrión |
+
+## API y formatos implementados en fase 1
+
+`verify(Program)` toma posesión de funciones con cuerpos previamente anotados. Valida IDs nominales ASCII no vacíos, unicidad, árbol completo, referencias por ID y ámbito léxico. La arena acepta índices en cualquier orden; cada ocurrencia tiene exactamente un padre salvo la raíz. Se rechazan ciclos, nodos compartidos, nodos huérfanos y procedencias para posiciones inexistentes. Los tipos de enlaces `let` se obtienen del inicializador; el verificador recalcula las restricciones de tipo independientemente de quien construyó la IR.
+
+`run(profile)` usa `main`. `invoke(id,args,profile)` exige una firma verificada y valores posicionales de tipo exacto. Una llamada externa inválida devuelve diagnóstico de anfitrión con combustible cero. Un perfil con profundidad cero rechaza el marco inicial con `R_DEPTH`. Las cuotas se aplican por invocación. `Outcome` conserva el valor o diagnóstico, la salida anterior al fallo, el perfil, la versión semántica y los nodos evaluados. `write_output` permite exportar la traza y detectar fallos del dispositivo.
+
+**IR canónica v1.** El documento JSON compacto UTF-8 contiene `schema`, `semantics` y `functions`. Las claves de objeto se ordenan lexicográficamente. Cada función contiene `id`, `params` ordenados, `result` y `nodes` en preorden desde la raíz (índice canónico cero). Un nodo se codifica como `[tipo,[operación,...metadatos],[índices_de_hijos]]`. Los enteros son números decimales exactos de 64 bits; un lector externo debe preservar esa precisión. Literales de tipo unit llevan `null`. Los metadatos identifican literal, enlace o destino de llamada. Identidad de declaración, posición en la arena y rango de fuente cumplen funciones distintas.
+
+**Diagnósticos v1.** `verify` falla con el primer error. El campo `category` distingue `verification`, `trap`, `resource` y `host`. El sujeto identifica la función; `detail` puede incluir nodo, enlace calificado, aridades, argumento o error del sistema operativo. `expected` es una lista vacía cuando el error no es de tipo y `actual` puede ser nulo. Los offsets son bytes validados contra el texto suministrado al crear `Origin`. Un fallo global o de anfitrión puede carecer de procedencia. El esquema enumera los códigos que emite esta versión. [Esquema JSON](diagnostic-v1.schema.json)

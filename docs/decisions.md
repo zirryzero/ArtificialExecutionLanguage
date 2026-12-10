@@ -41,3 +41,15 @@ Las pruebas del corpus fijo verifican el flujo de herramientas y los oráculos. 
 ## 010. Decidir con coste por solución y corrección funcional
 
 **Refina 005.** El primer ensayo aporta conteos reales sobre programas fijos. Antes de promover una superficie se medirán todos los intentos, incluidos errores, tokens de contexto y el tiempo hasta solución. Los umbrales, controles y criterios de no inferioridad constan en el [plan](plan.md). El empate de dos superficies con un vocabulario y la diferencia en otro motivan mantener abiertas las cinco candidatas.
+
+## 011. Frontera de confianza y formato de la IR
+
+**Implementada.** Las funciones contienen arenas planas. El verificador consume la IR, indexa las firmas, exige un árbol alcanzable por cuerpo y comprueba cada anotación contra sus hijos, la firma o el entorno léxico. Comprueba también las ramas omitidas por la ejecución. El módulo sellado posee los datos y expone métodos de solo lectura. El modelo plano admite construcción adversa, destrucción iterativa y cambios de disposición sin renumerar identidades públicas.
+
+## 012. Continuaciones y contabilidad
+
+**Implementada.** La máquina entra una vez por nodo evaluado y recuerda los efectos pendientes mediante continuaciones. Las comprobaciones de cuota se hacen en los puntos definidos en la especificación. La API anfitriona valida los parámetros y abre un primer marco sin consumir combustible adicional. Así pueden probarse funciones frente a múltiples entradas con la misma semántica que una llamada del programa.
+
+## 013. JSON versionado y reproducible
+
+**Implementada; actualiza ADR 001.** La única dependencia Rust directa es `serde_json`, fijada mediante `Cargo.lock`. Elimina la concatenación manual de JSON de los borradores. La proyección canónica numera nodos en preorden y ordena claves de objeto. La representación plana mantiene acotada la profundidad de anidación del JSON. La procedencia y los diagnósticos viajan fuera de la proyección semántica.
