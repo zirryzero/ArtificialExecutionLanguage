@@ -92,7 +92,12 @@ def _run_axl_cli(axl_bin: Path, args: list[str]) -> subprocess.CompletedProcess[
 
 def test_all_language_guide_examples_compile_and_execute_live(tmp_path: Path) -> None:
     axl_bin = _locate_real_axl_bin()
-    dev_cfg = SandboxConfig(wall_timeout_s=5.0, cpu_timeout_s=5.0, require_approved_sandbox=False)
+    dev_cfg = SandboxConfig(
+        wall_timeout_s=5.0,
+        cpu_timeout_s=5.0,
+        memory_limit_bytes=256 * 1024 * 1024,
+        require_approved_sandbox=False,
+    )
 
     # 1. All 5 AXL surfaces x 3 calibration examples = 15 live compiler+runtime verifications
     for surf in ("infija@1", "exp04@1", "exp05@1", "exp07@1", "arbol@1"):

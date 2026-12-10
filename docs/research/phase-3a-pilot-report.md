@@ -62,7 +62,7 @@ Audited every surface against `docs/grammar.ebnf`, `frontend/src/lex.rs`, and `f
 
 ## 2. Staged Pilot Execution Plan
 
-Frozen in `benchmarks/phase3a/pilot_manifest_v1.json` (`canonical_manifest_sha256: ba1fb03538d6c323...`):
+Frozen in `benchmarks/phase3a/pilot_manifest_v1.json` (`canonical_manifest_sha256: 02a2194c7bd257c5...`):
 
 | Stage | Scope | Context Mode (`llama.cpp`) | Replicas (`temp=0.0`) | Episodes (Max Attempts) | Gate / Purpose |
 |---|---|---|---:|---:|---|

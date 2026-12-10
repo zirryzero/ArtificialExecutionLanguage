@@ -7,10 +7,10 @@
   "execution_status": "unexecuted_pending_approval",
   "real_model_execution_authorized": false,
   "paid_api_calls_executed": false,
-  "created_utc": "2026-12-10T06:55:45Z",
+  "created_utc": "2026-12-10T07:03:50Z",
   "source_corpus": {
     "path": "benchmarks/phase1/corpus_phase1.json",
-    "sha256": "e85ff806d899bcdb0f738a769a5a48b4e1c63a73d56cf97a5ff68985a5bee78f",
+    "sha256": "8d3962701a464b827173d684d8c42b60610c40502d9e7f21a08a2fec5bd1cadf",
     "selected_task_count": 10,
     "total_public_vectors": 10,
     "total_evaluation_vectors": 40
@@ -861,7 +861,7 @@
       "python": "python",
       "rust": "rust"
     },
-    "compiler_git_commit": "3c10ac510482063ac8bd8d8a7f62ae01c0b30721",
+    "compiler_git_commit": "ff345461090da9dbda795324d80d0b8fb9abee7d",
     "freeze_host_compiler_binary_sha256": "82c14db022452982afc5e9862de67fd12cf542e3945a54612beaa75c6943b612",
     "host_sandbox_at_freeze_time": {
       "platform": "windows",
@@ -998,12 +998,12 @@
     "end_to_end_ms_per_solved": null
   },
   "manifest_integrity": {
-    "corpus_sha256": "e85ff806d899bcdb0f738a769a5a48b4e1c63a73d56cf97a5ff68985a5bee78f",
+    "corpus_sha256": "8d3962701a464b827173d684d8c42b60610c40502d9e7f21a08a2fec5bd1cadf",
     "guides_version": "guides@2",
     "guides_bundle_sha256": "32a2e567ba447887efa7ff12647ac8753b4b4ad05c7f8305d1ad599ded49c549",
     "stage_a_schedule_sha256": "b104949a2573c6a16d3562eca974724e3d44f40eef5a33df667a298df7b5dbe5",
     "stage_b_schedule_sha256": "9e730a70b36fc7d0ff2ff15aa258627bddf647ebd161e65885e73658cc316319",
     "axl_cli_version": "axl 0.1.0 infija@1 exp04@1 exp05@1 exp07@1 arbol@1 core@1",
-    "canonical_manifest_sha256": "ba1fb03538d6c32342b6fcf9ec653972a0ddd11e5a6682dfa6477ea2141e6e11"
+    "canonical_manifest_sha256": "02a2194c7bd257c5fb97b73601be1813e2cd4110fb6a4cdd61a76927235ba22f"
   }
 }

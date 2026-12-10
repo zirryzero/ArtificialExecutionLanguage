@@ -447,6 +447,11 @@ REQUIRED_METRICS_SCHEMA: dict[str, str] = {
 }
 
 
+def _canonical_json_file_sha256(path: Path) -> str:
+    """Platform-independent SHA-256 over LF-normalized UTF-8 JSON bytes (Windows CRLF == Linux LF)."""
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def _file_sha256(path: Path) -> str:
     h = hashlib.sha256()
     with path.open("rb") as f:
@@ -472,7 +477,7 @@ def _git_head_sha() -> str | None:
 
 def load_tasks_by_ids(task_ids: list[str], corpus_path: Path = CORPUS_PATH) -> tuple[list[dict[str, Any]], str]:
     raw = corpus_path.read_bytes()
-    corpus_sha = hashlib.sha256(raw).hexdigest()
+    corpus_sha = _canonical_json_file_sha256(corpus_path)
     corpus = json.loads(raw.decode("utf-8"))
     by_id = {t["id"]: t for t in corpus["tasks"]}
     selected: list[dict[str, Any]] = []
@@ -808,8 +813,8 @@ def validate_frozen_manifest(
     errors: list[str] = []
     integrity = manifest.get("manifest_integrity") or {}
 
-    # 1. Corpus SHA-256
-    actual_corpus_sha = _file_sha256(corpus_path)
+    # 1. Corpus SHA-256 (LF-normalized so Windows CRLF and Linux LF verify identically)
+    actual_corpus_sha = _canonical_json_file_sha256(corpus_path)
     expected_corpus_sha = manifest.get("source_corpus", {}).get("sha256")
     if actual_corpus_sha != expected_corpus_sha or actual_corpus_sha != integrity.get("corpus_sha256"):
         errors.append(
