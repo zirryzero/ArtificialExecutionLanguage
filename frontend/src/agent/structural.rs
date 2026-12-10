@@ -18,7 +18,9 @@ impl<'a> Parser<'a> {
     // JSON strings may contain spaces and escaped quotes. All other tokens
     // are whitespace-delimited. No heuristic splitting of adjacent operands.
     fn token(&mut self) -> Option<&'a str> {
-        let s = self.rest.trim_start_matches(|c: char| c.is_ascii_whitespace());
+        let s = self
+            .rest
+            .trim_start_matches(|c: char| c.is_ascii_whitespace());
         if s.is_empty() {
             return None;
         }
@@ -45,8 +47,7 @@ impl<'a> Parser<'a> {
             }
             end
         } else {
-            s.find(|c: char| c.is_ascii_whitespace())
-                .unwrap_or(s.len())
+            s.find(|c: char| c.is_ascii_whitespace()).unwrap_or(s.len())
         };
         self.rest = &s[end..];
         Some(&s[..end])

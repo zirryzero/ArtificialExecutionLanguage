@@ -3,7 +3,6 @@
 //! IDs are scoped to one session, distinct from arena indices, and stable across
 //! edits, including explicit subtree reuse. They are not persisted to disk.
 mod structural;
-pub use structural::{Dependencies, Fragment, FragmentNode};
 use crate::{
     Binary, Diagnostic, FunctionId, NodeId, Op, Program, Type, Unary, Value, VerifiedModule, verify,
 };
@@ -11,6 +10,7 @@ use std::{
     collections::{BTreeMap, BTreeSet},
     fmt,
 };
+pub use structural::{Dependencies, Fragment, FragmentNode};
 
 /// An opaque, session-local occurrence identity. Zero is never allocated.
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
