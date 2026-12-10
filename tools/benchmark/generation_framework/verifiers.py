@@ -640,15 +640,92 @@ def _probe_axl_version(axl_bin: str, cwd: Path, cfg: SandboxConfig | None) -> tu
     )
 
 
+# Canonical mapping from Phase 1/2 benchmark variant keys to Codex CLI surface family names
+_VARIANT_TO_SURFACE_BASE: dict[str, str] = {
+    "infija": "infija",
+    "arbol": "arbol",
+    "prefija": "prefija",
+    "posfija": "posfija",
+    "filas": "filas",
+    "exp04_type_inferred": "exp04",
+    "exp05_tokenizer_aware_ops": "exp05",
+    "exp07_fixed_arity_prefix": "exp07",
+    "exp04": "exp04",
+    "exp05": "exp05",
+    "exp07": "exp07",
+}
+
+
+def discover_axl_capabilities(
+    axl_bin: str | None = None,
+    *,
+    sandbox_cfg: SandboxConfig | None = None,
+) -> dict[str, Any]:
+    """
+    Runtime surface & capability discovery via Codex's authoritative `axl --version` contract.
+    Never relies on unsupported `--help`. Returns machine-readable discovery info including
+    available pinned surfaces (e.g. `infija@1`, `exp04@1`, `exp05@1`, `exp07@1`, `arbol@1`).
+    """
+    target = axl_bin or os.environ.get("AXL_BIN")
+    if not target or not Path(target).is_file():
+        return {
+            "available": False,
+            "axl_bin": target,
+            "raw_version": None,
+            "package_version": None,
+            "core_version": None,
+            "surfaces": [],
+            "supports_invoke": False,
+            "error": "AXL_BIN not configured or executable not found",
+        }
+    with tempfile.TemporaryDirectory(prefix="axl_discover_") as td:
+        v_ok, v_info, _sbx = _probe_axl_version(target, Path(td), sandbox_cfg)
+    if not v_ok:
+        return {
+            "available": False,
+            "axl_bin": str(Path(target).resolve()),
+            "raw_version": None,
+            "package_version": None,
+            "core_version": None,
+            "surfaces": [],
+            "supports_invoke": False,
+            "error": v_info.get("error"),
+        }
+    return {
+        "available": True,
+        "axl_bin": str(Path(target).resolve()),
+        "raw_version": v_info["raw"],
+        "package_version": v_info["package_version"],
+        "core_version": v_info["core_version"],
+        "surfaces": v_info["surfaces"],
+        "supports_invoke": v_info["supports_invoke"],
+        "error": None,
+    }
+
+
 def _resolve_surface_pin(variant: str, supported_surfaces: list[str]) -> str | None:
-    """Resolve a benchmark variant name to a pinned surface revision (using `infija@1` for `infija`)."""
+    """
+    Resolve a benchmark variant name to a pinned surface revision advertised by `axl --version`.
+    Supports exact pins (`infija@1`, `exp05@1`) as well as benchmark corpus keys
+    (`infija`, `arbol`, `exp04_type_inferred`, `exp05_tokenizer_aware_ops`, `exp07_fixed_arity_prefix`).
+    """
     supported = set(supported_surfaces)
-    if variant == "infija":
-        return "infija@1" if "infija@1" in supported else None
     if variant in supported:
         return variant
-    if f"{variant}@1" in supported:
-        return f"{variant}@1"
+    base = _VARIANT_TO_SURFACE_BASE.get(variant, variant)
+    if f"{base}@1" in supported:
+        return f"{base}@1"
+    # Fall back to highest advertised integer revision for the exact base surface name
+    matching: list[tuple[int, str]] = []
+    prefix = f"{base}@"
+    for s in supported_surfaces:
+        if s.startswith(prefix):
+            rev_str = s[len(prefix):]
+            if rev_str.isdigit():
+                matching.append((int(rev_str), s))
+    if matching:
+        matching.sort(reverse=True)
+        return matching[0][1]
     return None
 
 

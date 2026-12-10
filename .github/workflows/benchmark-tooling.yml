@@ -60,6 +60,11 @@ jobs:
         working-directory: tools/benchmark
         run: python ci/verify_linux_bwrap.py
 
+      - name: Build production AXL CLI and verify 214 public regression vectors in bwrap
+        run: |
+          cargo build --locked --release --bin axl
+          python tools/benchmark/verify_axl_cli.py --axl-bin "$PWD/target/release/axl" --source-commit "${{ github.sha }}" --out /tmp/axl_cli_linux_ci.json
+
       - name: Run full offline benchmark tooling CI (no secrets)
         run: python tools/benchmark/ci/run_ci.py
 
@@ -103,6 +108,12 @@ jobs:
         working-directory: tools/benchmark
         run: |
           python -c "import json; from generation_framework.sandbox import get_sandbox_capabilities; print(json.dumps(get_sandbox_capabilities(), indent=2))"
+
+      - name: Build production AXL CLI and verify 214 public regression vectors
+        shell: pwsh
+        run: |
+          cargo build --locked --release --bin axl
+          python tools/benchmark/verify_axl_cli.py --axl-bin "$PWD\target\release\axl.exe" --source-commit "${{ github.sha }}" --out "$env:TEMP\axl_cli_win_ci.json"
 
       - name: Run full offline benchmark tooling CI (no secrets)
         run: python tools/benchmark/ci/run_ci.py

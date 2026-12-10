@@ -35,7 +35,15 @@ if str(BENCH_DIR) not in sys.path:
     sys.path.insert(0, str(BENCH_DIR))
 
 from generation_framework.sandbox import SandboxConfig, get_sandbox_capabilities, run_isolated_command
-from generation_framework.verifiers import _probe_axl_version, verify_axl
+from generation_framework.verifiers import _resolve_surface_pin, discover_axl_capabilities, verify_axl
+
+TARGET_CORPUS_VARIANTS = (
+    "infija",
+    "exp04_type_inferred",
+    "exp05_tokenizer_aware_ops",
+    "exp07_fixed_arity_prefix",
+    "arbol",
+)
 
 
 def main() -> int:
@@ -57,12 +65,24 @@ def main() -> int:
     cfg = SandboxConfig(wall_timeout_s=5.0, cpu_timeout_s=5.0, max_processes=4)
     caps = get_sandbox_capabilities()
 
+    axl_caps = discover_axl_capabilities(os.environ["AXL_BIN"], sandbox_cfg=cfg)
+    if not axl_caps["available"]:
+        raise SystemExit(f"axl --version discovery failed: {axl_caps}")
+    v_info = {
+        "raw": axl_caps["raw_version"],
+        "package_version": axl_caps["package_version"],
+        "surfaces": axl_caps["surfaces"],
+        "core_version": axl_caps["core_version"],
+        "supports_invoke": axl_caps["supports_invoke"],
+    }
     with tempfile.TemporaryDirectory(prefix="axl_cli_probe_") as td:
-        v_ok, v_info, _ = _probe_axl_version(os.environ["AXL_BIN"], Path(td), cfg)
-        if not v_ok:
-            raise SystemExit(f"axl --version probe failed: {v_info}")
         # Also verify `--help` returns exit 4 C_USAGE (confirming version-based detection is required)
         help_res = run_isolated_command([os.environ["AXL_BIN"], "--help"], cwd=Path(td), cfg=cfg)
+
+    surface_matrix: dict[str, Any] = {}
+    for var in TARGET_CORPUS_VARIANTS:
+        pin = _resolve_surface_pin(var, axl_caps["surfaces"])
+        surface_matrix[var] = {"pinned_surface": pin, "supported": pin is not None}
 
     corpus = json.loads((P1_DIR / "corpus_phase1.json").read_text(encoding="utf-8"))
     executable_tasks = [t for t in corpus["tasks"] if t["status"] == "executable_v0_1"]
@@ -222,6 +242,7 @@ def main() -> int:
         "execution_status": "verified_reference_cli_execution",
         "paid_api_calls_executed": False,
         "surface_pinned": "infija@1",
+        "discovered_surface_matrix": surface_matrix,
         "wire_schema": 1,
         "axl_version": v_info,
         "axl_source_commit": args.source_commit,

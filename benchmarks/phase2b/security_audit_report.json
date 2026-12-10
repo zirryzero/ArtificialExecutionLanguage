@@ -1,0 +1,151 @@
+{
+  "schema_version": "axl-security-audit-1.0",
+  "paid_api_calls_executed": false,
+  "real_llm_calls_executed": false,
+  "host_platform": {
+    "system": "Windows",
+    "release": "11",
+    "machine": "AMD64",
+    "python_version": "3.13.14"
+  },
+  "sandbox_capabilities": {
+    "platform": "windows",
+    "backend": "windows_suspended_job_object+clean_env",
+    "approved_for_untrusted_live": false,
+    "limitations": "Win32 Job Objects enforce CPU, memory, active process limit, and suspended pre-start assignment, and Python candidates add safe __import__/audit hooks, but native binaries on Windows lack kernel network/filesystem namespace isolation."
+  },
+  "summary": {
+    "total_checks": 21,
+    "passed_checks": 21,
+    "failed_checks": 0,
+    "all_passed": true
+  },
+  "checks": [
+    {
+      "category": "compile_time_attacks",
+      "check": "rust_include_str_blocked",
+      "passed": true,
+      "detail": "semantic=False code=RUST_FORBIDDEN_CONSTRUCT"
+    },
+    {
+      "category": "compile_time_attacks",
+      "check": "rust_env_macro_blocked",
+      "passed": true,
+      "detail": "semantic=False code=RUST_FORBIDDEN_CONSTRUCT"
+    },
+    {
+      "category": "compile_time_attacks",
+      "check": "rust_path_attr_blocked",
+      "passed": true,
+      "detail": "semantic=False code=RUST_FORBIDDEN_CONSTRUCT"
+    },
+    {
+      "category": "compile_time_attacks",
+      "check": "rust_extern_crate_blocked",
+      "passed": true,
+      "detail": "semantic=False code=RUST_FORBIDDEN_CONSTRUCT"
+    },
+    {
+      "category": "compile_time_attacks",
+      "check": "rust_unsafe_blocked",
+      "passed": true,
+      "detail": "semantic=False code=RUST_FORBIDDEN_CONSTRUCT"
+    },
+    {
+      "category": "compile_time_attacks",
+      "check": "python_module_load_open_blocked",
+      "passed": true,
+      "detail": "load_error:NameError:name 'open' is not defined"
+    },
+    {
+      "category": "compile_time_attacks",
+      "check": "python_module_load_os_blocked",
+      "passed": true,
+      "detail": "load_error:PermissionError:Sandbox blocked import: os"
+    },
+    {
+      "category": "compile_time_attacks",
+      "check": "python_module_load_output_flood_blocked",
+      "passed": true,
+      "detail": "err=output_limit_exceeded out_lim=True"
+    },
+    {
+      "category": "compile_time_attacks",
+      "check": "python_subclasses_fileio_blocked",
+      "passed": true,
+      "detail": "sandbox_violation:Sandbox blocked filesystem open()"
+    },
+    {
+      "category": "output_protocol_manipulation",
+      "check": "python_stdout_json_forge_rejected",
+      "passed": true,
+      "detail": "pub=False fb=unexpected_stdout_on_value_fn:idx=0"
+    },
+    {
+      "category": "output_protocol_manipulation",
+      "check": "rust_all_pass_exit0_spoof_rejected",
+      "passed": true,
+      "detail": "pub=False"
+    },
+    {
+      "category": "output_protocol_manipulation",
+      "check": "rust_arbitrary_panic_not_accepted_as_trap",
+      "passed": true,
+      "detail": "pub=True hid=False"
+    },
+    {
+      "category": "output_protocol_manipulation",
+      "check": "axl_non_canonical_int_json_rejected",
+      "passed": true,
+      "detail": "pub=False fb=axl value_decode_fail on vector 0: int_not_decimal_string:got=int"
+    },
+    {
+      "category": "output_protocol_manipulation",
+      "check": "axl_multiline_corrupt_stdout_classified_infra",
+      "passed": true,
+      "detail": "cat=infrastructure_error code=AXL_PROTOCOL_ERROR"
+    },
+    {
+      "category": "resource_exhaustion",
+      "check": "python_buffered_output_flood_capped",
+      "passed": true,
+      "detail": "err=output_limit_exceeded out_lim=True mem=False"
+    },
+    {
+      "category": "resource_exhaustion",
+      "check": "python_memory_bomb_capped",
+      "passed": true,
+      "detail": "err=memory_limit_exceeded mem=True out_lim=False"
+    },
+    {
+      "category": "resource_exhaustion",
+      "check": "python_infinite_loop_timeout",
+      "passed": true,
+      "detail": "timed_out=True ms=1534.46"
+    },
+    {
+      "category": "resource_exhaustion",
+      "check": "stdin_256kib_deadlock_wall_timeout",
+      "passed": true,
+      "detail": "timed_out=True elapsed_s=1.01"
+    },
+    {
+      "category": "infrastructure_and_sandbox_gate",
+      "check": "local_adapter_blocks_remote_paid_url",
+      "passed": true,
+      "detail": "PaidApiBlockedError raised for https://api.openai.com/v1"
+    },
+    {
+      "category": "infrastructure_and_sandbox_gate",
+      "check": "unreachable_local_server_clean_infra_error",
+      "passed": true,
+      "detail": "Local server error: <urlopen error timed out>"
+    },
+    {
+      "category": "infrastructure_and_sandbox_gate",
+      "check": "untrusted_live_runner_fails_closed_without_linux_bwrap",
+      "passed": true,
+      "detail": "backend=windows_suspended_job_object+clean_env approved=False"
+    }
+  ]
+}

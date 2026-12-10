@@ -123,18 +123,59 @@ class GuardedRemoteProviderAdapter(ModelProviderAdapter):
 
 
 class LocalOpenAICompatibleAdapter(ModelProviderAdapter):
-    """Zero-API-cost HTTP adapter for local inference servers (Ollama, vLLM, llama.cpp)."""
+    """
+    Zero-API-cost HTTP adapter for local OpenAI-compatible inference servers:
+    - Ollama (`http://127.0.0.1:11434/v1` + `/api/show` revision/digest probe)
+    - llama.cpp `llama-server` (`http://127.0.0.1:8080/v1` + `/props` metadata & `timings.cache_n`)
+    - Generic OpenAI-compatible local servers (vLLM, LM Studio, LiteLLM local proxy)
+
+    Safety guardrails:
+    - Enforces loopback/private local URL check by default (`allow_non_loopback=False`) so a
+      local benchmark run can NEVER accidentally hit a remote paid API endpoint!
+    - Supports both streaming SSE (measuring real `ttft_ms`) and non-streaming JSON.
+    - Leaves every unavailable metric strictly `None` (`null`), never fabricating cached/reasoning counts.
+    """
 
     provider_name = "local_openai_compat"
     requires_paid_approval = False
     sdk_integration_status = "implemented_local_http"
 
-    def __init__(self, model_id: str, base_url: str = "http://127.0.0.1:11434/v1") -> None:
-        self.base_url = base_url.rstrip("/")
+    DEFAULT_ENDPOINTS: dict[str, str] = {
+        "ollama": "http://127.0.0.1:11434/v1",
+        "llama_cpp": "http://127.0.0.1:8080/v1",
+        "vllm": "http://127.0.0.1:8000/v1",
+        "generic": "http://127.0.0.1:8080/v1",
+    }
+
+    def __init__(
+        self,
+        model_id: str,
+        base_url: str | None = None,
+        *,
+        server_kind: str = "ollama",
+        timeout_s: float = 120.0,
+        stream: bool = True,
+        seed: int | None = 20260101,
+        extra_body: dict[str, Any] | None = None,
+        allow_non_loopback: bool = False,
+    ) -> None:
+        self.server_kind = server_kind
+        resolved_url = (base_url or self.DEFAULT_ENDPOINTS.get(server_kind, "http://127.0.0.1:11434/v1")).rstrip("/")
+        if not allow_non_loopback and not self._is_local_url(resolved_url):
+            raise PaidApiBlockedError(
+                f"Refusing non-loopback endpoint {resolved_url!r} in LocalOpenAICompatibleAdapter. "
+                "Local runner is restricted to loopback/WSL-host local inference endpoints."
+            )
+        self.base_url = resolved_url
+        self.timeout_s = timeout_s
+        self.stream = stream
+        self.seed = seed
+        self.extra_body = dict(extra_body or {})
+        self.model_revision: dict[str, Any] | None = None
         super().__init__(
             model_id=model_id,
             rate_card=ModelRateCard(
-                provider=self.provider_name,
+                provider=f"{self.provider_name}:{server_kind}",
                 model_id=model_id,
                 pricing_date=None,
                 input_usd_per_1m=0.0,
@@ -142,6 +183,123 @@ class LocalOpenAICompatibleAdapter(ModelProviderAdapter):
                 output_usd_per_1m=0.0,
             ),
         )
+
+    @staticmethod
+    def _is_local_url(url: str) -> bool:
+        import ipaddress
+        import urllib.parse
+
+        parsed = urllib.parse.urlparse(url)
+        if parsed.scheme not in {"http", "https"}:
+            return False
+        host = (parsed.hostname or "").lower()
+        if host in {"localhost", "host.docker.internal"}:
+            return True
+        try:
+            ip = ipaddress.ip_address(host)
+            return ip.is_loopback or ip.is_private
+        except ValueError:
+            return False
+
+    def _root_url(self) -> str:
+        return self.base_url[:-3] if self.base_url.endswith("/v1") else self.base_url
+
+    def probe_server_metadata(self, timeout_s: float = 5.0) -> dict[str, Any]:
+        """
+        Inspect live local server health and exact model revision metadata (digest, quantization,
+        parameter count, context window, server build) without running any generation.
+        """
+        import json
+        import urllib.request
+
+        meta: dict[str, Any] = {
+            "server_kind": self.server_kind,
+            "base_url": self.base_url,
+            "model_id": self.model_id,
+            "reachable": False,
+            "available_models": [],
+            "model_digest": None,
+            "quantization": None,
+            "parameter_size": None,
+            "context_length": None,
+            "server_build": None,
+            "probe_error": None,
+        }
+        try:
+            req = urllib.request.Request(f"{self.base_url}/models", method="GET")
+            with urllib.request.urlopen(req, timeout=timeout_s) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            meta["reachable"] = True
+            models = data.get("data") or []
+            meta["available_models"] = [m.get("id") for m in models if isinstance(m, dict) and m.get("id")]
+            for m in models:
+                if isinstance(m, dict) and m.get("id") == self.model_id:
+                    if m.get("meta") and isinstance(m["meta"], dict):
+                        meta["context_length"] = m["meta"].get("n_ctx_train")
+                    if m.get("created") is not None:
+                        meta["server_build"] = str(m.get("owned_by") or self.server_kind)
+        except Exception as exc:
+            meta["probe_error"] = f"GET /models failed: {exc}"
+            self.model_revision = meta
+            return meta
+
+        root = self._root_url()
+        # Ollama-specific exact digest & GGUF quantization metadata via POST /api/show
+        if self.server_kind == "ollama":
+            try:
+                body = json.dumps({"name": self.model_id}).encode("utf-8")
+                req = urllib.request.Request(
+                    f"{root}/api/show",
+                    data=body,
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with urllib.request.urlopen(req, timeout=timeout_s) as resp:
+                    info = json.loads(resp.read().decode("utf-8"))
+                details = info.get("details") or {}
+                meta["quantization"] = details.get("quantization_level")
+                meta["parameter_size"] = details.get("parameter_size")
+                meta["model_digest"] = info.get("digest") or info.get("model_info", {}).get("general.file_type")
+                mod_info = info.get("model_info") or {}
+                for k, v in mod_info.items():
+                    if k.endswith(".context_length") and isinstance(v, int):
+                        meta["context_length"] = v
+                        break
+            except Exception:
+                pass
+        # llama.cpp server-specific metadata via GET /props
+        elif self.server_kind == "llama_cpp":
+            try:
+                req = urllib.request.Request(f"{root}/props", method="GET")
+                with urllib.request.urlopen(req, timeout=timeout_s) as resp:
+                    props = json.loads(resp.read().decode("utf-8"))
+                meta["server_build"] = props.get("build_info")
+                gen_set = props.get("default_generation_settings") or {}
+                meta["context_length"] = gen_set.get("n_ctx") or props.get("n_ctx")
+                if props.get("model_path"):
+                    meta["model_digest"] = str(props["model_path"])
+            except Exception:
+                pass
+
+        self.model_revision = meta
+        return meta
+
+    def _parse_usage_and_timings(self, payload: dict[str, Any]) -> tuple[int | None, int | None, int | None, int | None]:
+        usage = payload.get("usage") or {}
+        timings = payload.get("timings") or {}
+        in_tok = usage.get("prompt_tokens")
+        out_tok = usage.get("completion_tokens")
+        prompt_details = usage.get("prompt_tokens_details") or {}
+        cached_tok = prompt_details.get("cached_tokens")
+        if cached_tok is None and isinstance(timings.get("cache_n"), int):
+            cached_tok = timings["cache_n"]
+        comp_details = usage.get("completion_tokens_details") or {}
+        reason_tok = comp_details.get("reasoning_tokens")
+        if in_tok is None and isinstance(timings.get("prompt_n"), int):
+            in_tok = timings["prompt_n"] + (timings.get("cache_n") or 0)
+        if out_tok is None and isinstance(timings.get("predicted_n"), int):
+            out_tok = timings["predicted_n"]
+        return in_tok, cached_tok, out_tok, reason_tok
 
     def generate(
         self,
@@ -156,21 +314,33 @@ class LocalOpenAICompatibleAdapter(ModelProviderAdapter):
         metadata: dict[str, Any] | None = None,
     ) -> GenerationResponse:
         import json
+        import socket
         import time
+        import urllib.error
         import urllib.request
 
-        body = json.dumps(
-            {
-                "model": self.model_id,
-                "messages": [
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_prompt},
-                ],
-                "temperature": temperature,
-                "top_p": top_p,
-                "max_tokens": max_output_tokens,
-            }
-        ).encode("utf-8")
+        req_payload: dict[str, Any] = {
+            "model": self.model_id,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            "temperature": temperature,
+            "top_p": top_p,
+            "max_tokens": max_output_tokens,
+            **self.extra_body,
+        }
+        if self.seed is not None:
+            req_payload["seed"] = self.seed
+        if self.server_kind == "llama_cpp" and context_mode == "repeated_context":
+            req_payload.setdefault("cache_prompt", True)
+        elif self.server_kind == "llama_cpp" and context_mode == "cold_context":
+            req_payload.setdefault("cache_prompt", False)
+        if self.stream:
+            req_payload["stream"] = True
+            req_payload["stream_options"] = {"include_usage": True}
+
+        body = json.dumps(req_payload).encode("utf-8")
         req = urllib.request.Request(
             f"{self.base_url}/chat/completions",
             data=body,
@@ -179,23 +349,78 @@ class LocalOpenAICompatibleAdapter(ModelProviderAdapter):
         )
         t0 = time.perf_counter()
         try:
-            with urllib.request.urlopen(req, timeout=60) as resp:
+            with urllib.request.urlopen(req, timeout=self.timeout_s) as resp:
+                ctype = (resp.headers.get("Content-Type") or "").lower()
+                if self.stream and "text/event-stream" in ctype:
+                    chunks: list[str] = []
+                    ttft_ms: float | None = None
+                    finish_reason: str | None = None
+                    last_payload: dict[str, Any] = {}
+                    for raw_line in resp:
+                        line = raw_line.decode("utf-8", errors="replace").strip()
+                        if not line or not line.startswith("data:"):
+                            continue
+                        data_str = line[5:].strip()
+                        if data_str == "[DONE]":
+                            break
+                        evt = json.loads(data_str)
+                        last_payload = evt
+                        choices = evt.get("choices") or []
+                        if choices:
+                            c0 = choices[0]
+                            delta = c0.get("delta") or {}
+                            piece = delta.get("content")
+                            if piece:
+                                if ttft_ms is None:
+                                    ttft_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+                                chunks.append(piece)
+                            if c0.get("finish_reason") is not None:
+                                finish_reason = c0["finish_reason"]
+                    elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+                    in_tok, cached_tok, out_tok, reason_tok = self._parse_usage_and_timings(last_payload)
+                    return GenerationResponse(
+                        text="".join(chunks),
+                        input_tokens=in_tok,
+                        cached_input_tokens=cached_tok,
+                        output_tokens=out_tok,
+                        reasoning_tokens=reason_tok,
+                        ttft_ms=ttft_ms,
+                        latency_ms=elapsed_ms,
+                        truncated=(finish_reason == "length") if finish_reason is not None else None,
+                        timed_out=False,
+                        infra_error=None,
+                        execution_status=ExecutionStatus.LIVE_MEASURED.value,
+                    )
+
                 data = json.loads(resp.read().decode("utf-8"))
-            elapsed_ms = (time.perf_counter() - t0) * 1000.0
-            choice = data["choices"][0]
-            usage = data.get("usage") or {}
-            comp_details = usage.get("completion_tokens_details") or {}
+                elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+                choice = data["choices"][0]
+                in_tok, cached_tok, out_tok, reason_tok = self._parse_usage_and_timings(data)
+                return GenerationResponse(
+                    text=choice["message"]["content"],
+                    input_tokens=in_tok,
+                    cached_input_tokens=cached_tok,
+                    output_tokens=out_tok,
+                    reasoning_tokens=reason_tok,
+                    ttft_ms=None,
+                    latency_ms=elapsed_ms,
+                    truncated=choice.get("finish_reason") == "length",
+                    timed_out=False,
+                    infra_error=None,
+                    execution_status=ExecutionStatus.LIVE_MEASURED.value,
+                )
+        except (TimeoutError, socket.timeout) as exc:
             return GenerationResponse(
-                text=choice["message"]["content"],
-                input_tokens=usage.get("prompt_tokens"),
-                cached_input_tokens=(usage.get("prompt_tokens_details") or {}).get("cached_tokens"),
-                output_tokens=usage.get("completion_tokens"),
-                reasoning_tokens=comp_details.get("reasoning_tokens"),
+                text=None,
+                input_tokens=None,
+                cached_input_tokens=None,
+                output_tokens=None,
+                reasoning_tokens=None,
                 ttft_ms=None,
-                latency_ms=round(elapsed_ms, 2),
-                truncated=choice.get("finish_reason") == "length",
-                timed_out=False,
-                infra_error=None,
+                latency_ms=round((time.perf_counter() - t0) * 1000.0, 2),
+                truncated=None,
+                timed_out=True,
+                infra_error=f"Local server timeout: {exc}",
                 execution_status=ExecutionStatus.LIVE_MEASURED.value,
             )
         except Exception as exc:
@@ -209,8 +434,8 @@ class LocalOpenAICompatibleAdapter(ModelProviderAdapter):
                 latency_ms=None,
                 truncated=None,
                 timed_out=False,
-                infra_error=f"Local server unreachable: {exc}",
-                execution_status=ExecutionStatus.UNEXECUTED_PENDING_APPROVAL.value,
+                infra_error=f"Local server error: {exc}",
+                execution_status=ExecutionStatus.LIVE_MEASURED.value,
             )
 
 

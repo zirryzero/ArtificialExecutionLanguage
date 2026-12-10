@@ -71,7 +71,7 @@ class ModelRateCard:
 @dataclass
 class ExperimentManifest:
     experiment_id: str
-    schema: int = 2
+    schema: int = 3
     execution_status: str = ExecutionStatus.UNEXECUTED_PENDING_APPROVAL.value
     created_utc: str = ""
     corpus_path: str = "benchmarks/phase1/corpus_phase1.json"
@@ -81,6 +81,10 @@ class ExperimentManifest:
     partition: str = "eval_private_holdout"
     variants: list[str] = field(default_factory=list)
     models: list[dict[str, Any]] = field(default_factory=list)
+    model_revisions: dict[str, Any] = field(default_factory=dict)
+    axl_cli_version: str | None = None
+    discovered_surfaces: list[str] = field(default_factory=list)
+    sandbox_capabilities: dict[str, Any] = field(default_factory=dict)
     context_modes: list[str] = field(default_factory=lambda: [ContextMode.COLD_CONTEXT.value, ContextMode.REPEATED_CONTEXT.value])
     familiarity_condition: str = FamiliarityCondition.C0_NATURAL_BASELINE.value
     replicas: int = 5
@@ -89,6 +93,9 @@ class ExperimentManifest:
     top_p: float = 1.0
     max_output_tokens: int = 1024
     random_seed: int = 20260101
+    bootstrap_resamples: int = 10_000
+    bootstrap_seed: int = 20260101
+    confidence_level: float = 0.95
     timeout_seconds: int = 60
     require_os_container_sandbox: bool = True
     paid_api_calls_executed: bool = False
@@ -130,6 +137,9 @@ class AttemptRecord:
     diagnostic_code: str | None
     cost_usd: float | None
     sandbox_backend: str | None = None
+    outcome_category: str | None = None
+    fuel_used_total: int | None = None
+    model_revision: str | None = None
     truncated: bool | None = None
     timed_out: bool | None = None
     infra_error: str | None = None
