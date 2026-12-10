@@ -1,0 +1,224 @@
+{
+  "schema_version": "axl-multi-surface-cli-verification-2.0",
+  "execution_status": "verified_reference_cli_execution",
+  "paid_api_calls_executed": false,
+  "surface_pinned": "infija@1",
+  "wire_schema": 1,
+  "axl_version": {
+    "raw": "axl 0.1.0 infija@1 exp04@1 exp05@1 exp07@1 arbol@1 core@1",
+    "package_version": "0.1.0",
+    "surfaces": [
+      "arbol@1",
+      "exp04@1",
+      "exp05@1",
+      "exp07@1",
+      "infija@1"
+    ],
+    "core_version": "core@1",
+    "supports_invoke": true
+  },
+  "discovered_surface_matrix": {
+    "infija": {
+      "pinned_surface": "infija@1",
+      "supported": true
+    },
+    "exp04_type_inferred": {
+      "pinned_surface": "exp04@1",
+      "supported": true
+    },
+    "exp05_tokenizer_aware_ops": {
+      "pinned_surface": "exp05@1",
+      "supported": true
+    },
+    "exp07_fixed_arity_prefix": {
+      "pinned_surface": "exp07@1",
+      "supported": true
+    },
+    "arbol": {
+      "pinned_surface": "arbol@1",
+      "supported": true
+    }
+  },
+  "axl_source_commit": "411801dc78e839194cb6e25b6f837f268ad08026",
+  "host_platform": {
+    "system": "Windows",
+    "release": "11",
+    "machine": "AMD64",
+    "python_version": "3.13.14"
+  },
+  "sandbox_capabilities": {
+    "platform": "windows",
+    "backend": "windows_suspended_job_object+clean_env",
+    "approved_for_untrusted_live": false,
+    "limitations": "Win32 Job Objects enforce CPU, memory, active process limit, and suspended pre-start assignment, and Python candidates add safe __import__/audit hooks, but native binaries on Windows lack kernel network/filesystem namespace isolation."
+  },
+  "summary": {
+    "surfaces_verified_count": 5,
+    "surfaces_verified": [
+      "infija@1",
+      "exp04@1",
+      "exp05@1",
+      "exp07@1",
+      "arbol@1"
+    ],
+    "executable_v0_1_tasks_total": 43,
+    "executable_v0_1_tasks_passed": 43,
+    "public_regression_vectors_total": 214,
+    "public_regression_vectors_passed": 214,
+    "total_cross_surface_invocations": 1070,
+    "total_cross_surface_invocations_passed": 1070,
+    "canonical_ir_identical_tasks": 43,
+    "canonical_ir_mismatches": [],
+    "exploratory_future_tasks_unmeasured": 11,
+    "total_elapsed_ms": 52258.08,
+    "all_negative_contract_probes_passed": true
+  },
+  "per_surface_summary": {
+    "infija@1": {
+      "variant_key": "infija",
+      "executable_v0_1_tasks_total": 43,
+      "executable_v0_1_tasks_passed": 43,
+      "public_regression_vectors_total": 214,
+      "public_regression_vectors_passed": 214,
+      "total_fuel_used": 20679,
+      "failures_count": 0
+    },
+    "exp04@1": {
+      "variant_key": "exp04_type_inferred",
+      "executable_v0_1_tasks_total": 43,
+      "executable_v0_1_tasks_passed": 43,
+      "public_regression_vectors_total": 214,
+      "public_regression_vectors_passed": 214,
+      "total_fuel_used": 20679,
+      "failures_count": 0
+    },
+    "exp05@1": {
+      "variant_key": "exp05_tokenizer_aware_ops",
+      "executable_v0_1_tasks_total": 43,
+      "executable_v0_1_tasks_passed": 43,
+      "public_regression_vectors_total": 214,
+      "public_regression_vectors_passed": 214,
+      "total_fuel_used": 20679,
+      "failures_count": 0
+    },
+    "exp07@1": {
+      "variant_key": "exp07_fixed_arity_prefix",
+      "executable_v0_1_tasks_total": 43,
+      "executable_v0_1_tasks_passed": 43,
+      "public_regression_vectors_total": 214,
+      "public_regression_vectors_passed": 214,
+      "total_fuel_used": 20679,
+      "failures_count": 0
+    },
+    "arbol@1": {
+      "variant_key": "arbol",
+      "executable_v0_1_tasks_total": 43,
+      "executable_v0_1_tasks_passed": 43,
+      "public_regression_vectors_total": 214,
+      "public_regression_vectors_passed": 214,
+      "total_fuel_used": 20679,
+      "failures_count": 0
+    }
+  },
+  "failures": [],
+  "negative_contract_probes": {
+    "help_rejected_exit_4": {
+      "exit_code": 4,
+      "passed": true
+    },
+    "incorrect_program": {
+      "outcome_category": "incorrect_program",
+      "passed": true
+    },
+    "parse_error_exit_2": {
+      "outcome_category": "syntax_or_semantic_error",
+      "diagnostic_code": "P_EOF",
+      "passed": true
+    },
+    "type_error_exit_2": {
+      "outcome_category": "syntax_or_semantic_error",
+      "diagnostic_code": "T_MISMATCH",
+      "passed": true
+    },
+    "implicit_entry_on_infija1": {
+      "outcome_category": "passed",
+      "passed": true
+    },
+    "unsupported_surface_filas": {
+      "outcome_category": "unsupported_surface",
+      "passed": true
+    },
+    "host_or_cli_error_exit_4": {
+      "exit_code": 4,
+      "passed": true
+    }
+  },
+  "exploratory_unmeasured_tasks": [
+    {
+      "task_id": "str_concat_join",
+      "status": "exploratory_future",
+      "functional_tests_passed": null,
+      "reason": "exploratory_future_semantics_not_in_v0_1_core"
+    },
+    {
+      "task_id": "str_length_classify",
+      "status": "exploratory_future",
+      "functional_tests_passed": null,
+      "reason": "exploratory_future_semantics_not_in_v0_1_core"
+    },
+    {
+      "task_id": "str_normalize_trim_lower",
+      "status": "exploratory_future",
+      "functional_tests_passed": null,
+      "reason": "exploratory_future_semantics_not_in_v0_1_core"
+    },
+    {
+      "task_id": "err_result_chain",
+      "status": "exploratory_future",
+      "functional_tests_passed": null,
+      "reason": "exploratory_future_semantics_not_in_v0_1_core"
+    },
+    {
+      "task_id": "err_assert_precondition",
+      "status": "exploratory_future",
+      "functional_tests_passed": null,
+      "reason": "exploratory_future_semantics_not_in_v0_1_core"
+    },
+    {
+      "task_id": "coll_map_filter_squares",
+      "status": "exploratory_future",
+      "functional_tests_passed": null,
+      "reason": "exploratory_future_semantics_not_in_v0_1_core"
+    },
+    {
+      "task_id": "coll_filter_reduce_sum",
+      "status": "exploratory_future",
+      "functional_tests_passed": null,
+      "reason": "exploratory_future_semantics_not_in_v0_1_core"
+    },
+    {
+      "task_id": "coll_sort_topk",
+      "status": "exploratory_future",
+      "functional_tests_passed": null,
+      "reason": "exploratory_future_semantics_not_in_v0_1_core"
+    },
+    {
+      "task_id": "coll_group_aggregate",
+      "status": "exploratory_future",
+      "functional_tests_passed": null,
+      "reason": "exploratory_future_semantics_not_in_v0_1_core"
+    },
+    {
+      "task_id": "coll_zip_dot_product",
+      "status": "exploratory_future",
+      "functional_tests_passed": null,
+      "reason": "exploratory_future_semantics_not_in_v0_1_core"
+    },
+    {
+      "task_id": "coll_find_match_tier",
+      "status": "exploratory_future",
+      "functional_tests_passed": null,
+      "reason": "exploratory_future_semantics_not_in_v0_1_core"
+    }
+  ]
+}
