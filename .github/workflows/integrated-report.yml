@@ -1,0 +1,17 @@
+name: Integrated report benchmark
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.20.0'
+      - run: npm ci --ignore-scripts
+        working-directory: benchmarks
+      - run: cargo build --locked --release -p axl-frontend --example integrated_report
+      - run: AXL_REPORT_BIN=../target/release/examples/integrated_report node integrated/measure.mjs
+        working-directory: benchmarks
