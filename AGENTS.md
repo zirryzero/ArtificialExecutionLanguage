@@ -6,4 +6,4 @@
 - Conserva la identidad nominal de funciones y enlaces, el orden de hijos y la independencia de la procedencia. Las claves temporales de la arena son locales a una revisión.
 - Verifica con `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test` y `cargo test --release`.
 - Conserva el corpus, los resultados de fase 0 y las cinco gramáticas. Los ensayos de tokenización se guardan por separado de las mediciones de generación.
-- La siguiente fase de frontends requiere revisión del núcleo. [Informe de fase 1](docs/phase-1-report.md)
+- Mantén los frontends en el crate `axl-frontend`. Ejecuta las pruebas del workspace con el lockfile y contrasta el protocolo de invocación con los vectores antes de modificarlo. [Contrato del benchmark](docs/benchmark-invocation.md)

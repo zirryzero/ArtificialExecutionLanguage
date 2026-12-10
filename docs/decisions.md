@@ -53,3 +53,11 @@ Las pruebas del corpus fijo verifican el flujo de herramientas y los oráculos. 
 ## 013. JSON versionado y reproducible
 
 **Implementada; actualiza ADR 001.** La única dependencia Rust directa es `serde_json`, fijada mediante `Cargo.lock`. Elimina la concatenación manual de JSON de los borradores. La proyección canónica numera nodos en preorden y ordena claves de objeto. La representación plana mantiene acotada la profundidad de anidación del JSON. La procedencia y los diagnósticos viajan fuera de la proyección semántica.
+
+## 014. Frontera de superficie en un crate independiente
+
+La interfaz `Frontend` acepta bytes, etiqueta de origen y límites, y devuelve un módulo verificado. El crate del núcleo conserva sus tipos y carece de dependencias sobre sintaxis. La revisión `infija@1` usa AST acotado, precedencia explícita y firmas conocidas antes de resolver referencias. La expresión final normaliza a la identidad nominal de entrada existente. Esta elección permite comparar coste de generación sin cambiar el resultado ni el combustible.
+
+## 015. Transporte exacto de vectores
+
+El CLI devuelve enteros como cadenas decimales etiquetadas e incluye la salida parcial y el código de trampa al invocar una función. Esto permite que un evaluador distinga un valor correcto, una impresión y un fallo esperado incluso en clientes con números de doble precisión. Las 214 observaciones de referencia se prueban ejecutando el binario.

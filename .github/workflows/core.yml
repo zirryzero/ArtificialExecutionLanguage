@@ -16,6 +16,7 @@ jobs:
       - run: cargo +stable clippy --locked --all-targets -- -D warnings
       - run: cargo +stable test --locked
       - run: cargo +stable test --locked --release
+      - run: cargo +stable run --locked --bin axl -- run examples/factorial.axl
   corpus:
     runs-on: ubuntu-latest
     defaults:
@@ -29,3 +30,5 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: node measure.mjs --verify
       - run: node implicit-entry.mjs --verify
+      - run: git fetch --depth=1 origin 3c3895f231695220b6272e8c91295807d2ce02c5
+      - run: node import-gemini.mjs --verify
