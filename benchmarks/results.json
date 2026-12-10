@@ -1,0 +1,1064 @@
+{
+  "schema": 1,
+  "mode": "fixed_corpus",
+  "node": "v22.20.0",
+  "tokenizer": {
+    "package": "js-tiktoken",
+    "version": "1.0.21",
+    "integrity": "sha512-biOj/6M5qdgx5TKjDnFT1ymSpM5tbd3ylwDtrQvFQSu0Z7bBYko2dF+W/aUkXUPuk6IVpRxk/3Q2sHOzGlS36g=="
+  },
+  "corpus_sha256": "2149ed8884ac382b9068a9280c93f8f3a254cef82ae6831693ae3b2ba60b8fe8",
+  "encodings": [
+    "p50k_base",
+    "cl100k_base",
+    "o200k_base"
+  ],
+  "generation": {
+    "model": null,
+    "latency_ms": null,
+    "compilation_rate": null,
+    "functional_accuracy": null,
+    "retries": null,
+    "input_tokens": null,
+    "output_tokens": null
+  },
+  "totals": {
+    "p50k_base": {
+      "infija": 153,
+      "arbol": 148,
+      "prefija": 128,
+      "posfija": 127,
+      "filas": 308,
+      "rust": 195,
+      "python": 114
+    },
+    "cl100k_base": {
+      "infija": 125,
+      "arbol": 151,
+      "prefija": 133,
+      "posfija": 125,
+      "filas": 300,
+      "rust": 145,
+      "python": 101
+    },
+    "o200k_base": {
+      "infija": 124,
+      "arbol": 150,
+      "prefija": 132,
+      "posfija": 124,
+      "filas": 299,
+      "rust": 146,
+      "python": 100
+    }
+  },
+  "rows": [
+    {
+      "case": "literal",
+      "variant": "infija",
+      "encoding": "p50k_base",
+      "source_sha256": "f1401e2cd76ee15c33288c7749e90c80cf7866fd71aa5b141681e2fa3ceddb41",
+      "utf8_bytes": 28,
+      "tokens": 10
+    },
+    {
+      "case": "literal",
+      "variant": "arbol",
+      "encoding": "p50k_base",
+      "source_sha256": "4537b70348d0bd80de045dac09ba38eb76ccaac37e1d2da960ced7ccb1ef1bcf",
+      "utf8_bytes": 29,
+      "tokens": 10
+    },
+    {
+      "case": "literal",
+      "variant": "prefija",
+      "encoding": "p50k_base",
+      "source_sha256": "bb3d2941d9d9905018523f9fc33a4068278dd2c626454eec8c923336c6188ba1",
+      "utf8_bytes": 27,
+      "tokens": 10
+    },
+    {
+      "case": "literal",
+      "variant": "posfija",
+      "encoding": "p50k_base",
+      "source_sha256": "88c260e41d458225be57f96b956571413cabeabce196e038877a22948b84d662",
+      "utf8_bytes": 27,
+      "tokens": 9
+    },
+    {
+      "case": "literal",
+      "variant": "filas",
+      "encoding": "p50k_base",
+      "source_sha256": "171a718983e2fcfd79ff83517fa1aa6db17a58cf890aa13fd7580c3b6ba643b1",
+      "utf8_bytes": 49,
+      "tokens": 16
+    },
+    {
+      "case": "literal",
+      "variant": "rust",
+      "encoding": "p50k_base",
+      "source_sha256": "e352772a21826346b424c97107ce2a0125235b4c1e398eed0ad4180cac1b5888",
+      "utf8_bytes": 31,
+      "tokens": 11
+    },
+    {
+      "case": "literal",
+      "variant": "python",
+      "encoding": "p50k_base",
+      "source_sha256": "f71fb0e91cb11333d748003d49d7b930941d1b0a347e96ff93844f80aca4b148",
+      "utf8_bytes": 16,
+      "tokens": 6
+    },
+    {
+      "case": "precedencia",
+      "variant": "infija",
+      "encoding": "p50k_base",
+      "source_sha256": "4cc672ed326ddf490d5b03233db4435f2c433ea337b229ad6ec789daa6a2e9a0",
+      "utf8_bytes": 24,
+      "tokens": 12
+    },
+    {
+      "case": "precedencia",
+      "variant": "arbol",
+      "encoding": "p50k_base",
+      "source_sha256": "1eebc30df5e19d86428033afd9de340a957c7faf43a33f99795d5b0427802b84",
+      "utf8_bytes": 33,
+      "tokens": 11
+    },
+    {
+      "case": "precedencia",
+      "variant": "prefija",
+      "encoding": "p50k_base",
+      "source_sha256": "c2cd01605803a246aef73ad61ad75472447e9154607710ae0118f8c03967be65",
+      "utf8_bytes": 27,
+      "tokens": 10
+    },
+    {
+      "case": "precedencia",
+      "variant": "posfija",
+      "encoding": "p50k_base",
+      "source_sha256": "4513d28e59953eb9cd72d9e2a3a874ea486bf080ff6c53442bdf04353883ed39",
+      "utf8_bytes": 27,
+      "tokens": 10
+    },
+    {
+      "case": "precedencia",
+      "variant": "filas",
+      "encoding": "p50k_base",
+      "source_sha256": "086e8f343f9ecb5f09210e2b09e6b15969c1355e02541179a1417680f5784775",
+      "utf8_bytes": 79,
+      "tokens": 28
+    },
+    {
+      "case": "precedencia",
+      "variant": "rust",
+      "encoding": "p50k_base",
+      "source_sha256": "0523c54c93ff3785754d9cda2f54c0d60da41efbb03fca4f8458e9d8152494b2",
+      "utf8_bytes": 32,
+      "tokens": 16
+    },
+    {
+      "case": "precedencia",
+      "variant": "python",
+      "encoding": "p50k_base",
+      "source_sha256": "22d1543b32bc2abf6df71fa048764a4fb3081d34030bf2de23905d4b767a1ce2",
+      "utf8_bytes": 12,
+      "tokens": 8
+    },
+    {
+      "case": "eleccion",
+      "variant": "infija",
+      "encoding": "p50k_base",
+      "source_sha256": "98b38d029db16197222e462c24a43f867e478608c4f0b48886eba73ee83934c1",
+      "utf8_bytes": 60,
+      "tokens": 35
+    },
+    {
+      "case": "eleccion",
+      "variant": "arbol",
+      "encoding": "p50k_base",
+      "source_sha256": "56e09460c687ab6f4e90a2c425701cc8202fc6682f3b50e0891273e9d1de4928",
+      "utf8_bytes": 68,
+      "tokens": 31
+    },
+    {
+      "case": "eleccion",
+      "variant": "prefija",
+      "encoding": "p50k_base",
+      "source_sha256": "dc5b4031bbb89e96b083be6ddc593e56d5acecbf0016e20357e62ca7560860cd",
+      "utf8_bytes": 60,
+      "tokens": 28
+    },
+    {
+      "case": "eleccion",
+      "variant": "posfija",
+      "encoding": "p50k_base",
+      "source_sha256": "fdb4f1b999b22e88fc476995a81ace21158c3e5879aa01dafe1b61ce0db120a4",
+      "utf8_bytes": 60,
+      "tokens": 28
+    },
+    {
+      "case": "eleccion",
+      "variant": "filas",
+      "encoding": "p50k_base",
+      "source_sha256": "662fe482a15291a7ad5187e3e754bc00c3125f712497904e91270ad2c4fdc66e",
+      "utf8_bytes": 156,
+      "tokens": 58
+    },
+    {
+      "case": "eleccion",
+      "variant": "rust",
+      "encoding": "p50k_base",
+      "source_sha256": "2ff09011c8714ed975d797ef6ccdb3f273a155d16fee8489dc310967de90eee5",
+      "utf8_bytes": 78,
+      "tokens": 45
+    },
+    {
+      "case": "eleccion",
+      "variant": "python",
+      "encoding": "p50k_base",
+      "source_sha256": "3b9ff1af3893b4c341e6c534fab1f77d9d9e8fcf18c3dc2ec619bcb6aa3e2378",
+      "utf8_bytes": 51,
+      "tokens": 24
+    },
+    {
+      "case": "recursion",
+      "variant": "infija",
+      "encoding": "p50k_base",
+      "source_sha256": "615567df7071aecb7dbb6900a5ee5d70f5a6cefcc543128345500081c34468d4",
+      "utf8_bytes": 65,
+      "tokens": 36
+    },
+    {
+      "case": "recursion",
+      "variant": "arbol",
+      "encoding": "p50k_base",
+      "source_sha256": "35c3ef31c32844b825322df0648a491fd19d87dbe12a2ffeb8ae14c7435fd2a1",
+      "utf8_bytes": 83,
+      "tokens": 33
+    },
+    {
+      "case": "recursion",
+      "variant": "prefija",
+      "encoding": "p50k_base",
+      "source_sha256": "6f34bab18bffca322795a9d45090cb70ecbbb935d3cf61df912ca232eedec784",
+      "utf8_bytes": 69,
+      "tokens": 29
+    },
+    {
+      "case": "recursion",
+      "variant": "posfija",
+      "encoding": "p50k_base",
+      "source_sha256": "004eddbabefac9a708e62b6b749669a56f42f0dd3c02a52b922096837cc3a294",
+      "utf8_bytes": 69,
+      "tokens": 29
+    },
+    {
+      "case": "recursion",
+      "variant": "filas",
+      "encoding": "p50k_base",
+      "source_sha256": "30913d3abfa78018e462904822cc5a424de5019b6a836eb6c31f021c5d663f14",
+      "utf8_bytes": 217,
+      "tokens": 73
+    },
+    {
+      "case": "recursion",
+      "variant": "rust",
+      "encoding": "p50k_base",
+      "source_sha256": "8218225c5f6a9deca5c8ef5988cf08a7953f3d291dac4339b4245662c2014823",
+      "utf8_bytes": 83,
+      "tokens": 46
+    },
+    {
+      "case": "recursion",
+      "variant": "python",
+      "encoding": "p50k_base",
+      "source_sha256": "2ed0852e59568d58d6f89c86d25f64b726848b2b7db4c7d03842ffbcf35f43f6",
+      "utf8_bytes": 60,
+      "tokens": 28
+    },
+    {
+      "case": "alcance",
+      "variant": "infija",
+      "encoding": "p50k_base",
+      "source_sha256": "38cd380111c5e389d52a25ca208f34dd6da08b231e32f78ab74390563f0fccfa",
+      "utf8_bytes": 47,
+      "tokens": 24
+    },
+    {
+      "case": "alcance",
+      "variant": "arbol",
+      "encoding": "p50k_base",
+      "source_sha256": "2f2c8b288b5f72d5d470bd801ca506876d6b9578222fd3aa8e6a9d6987340dd5",
+      "utf8_bytes": 59,
+      "tokens": 23
+    },
+    {
+      "case": "alcance",
+      "variant": "prefija",
+      "encoding": "p50k_base",
+      "source_sha256": "75fd362fc6aeb5e69cfc99654780169550b255e4505c0e70ea24009138cba458",
+      "utf8_bytes": 47,
+      "tokens": 17
+    },
+    {
+      "case": "alcance",
+      "variant": "posfija",
+      "encoding": "p50k_base",
+      "source_sha256": "b4c3673e9cbee797fd88ce3736dcc601c89d77d170cfda4232a6d0ffbbdd2512",
+      "utf8_bytes": 47,
+      "tokens": 17
+    },
+    {
+      "case": "alcance",
+      "variant": "filas",
+      "encoding": "p50k_base",
+      "source_sha256": "258799631f61fe87dca25ad8e7c327f46d71f3452d34cf3b4317d2206032dd83",
+      "utf8_bytes": 143,
+      "tokens": 50
+    },
+    {
+      "case": "alcance",
+      "variant": "rust",
+      "encoding": "p50k_base",
+      "source_sha256": "dd9ed5ba16d61f9f1c2b97c6beee3069f3e58ec615ade16b2c36ac83045278e8",
+      "utf8_bytes": 57,
+      "tokens": 29
+    },
+    {
+      "case": "alcance",
+      "variant": "python",
+      "encoding": "p50k_base",
+      "source_sha256": "96152374b2ce2d772cc859c3876cde508eaf0c7a604bc7987ef40728cdf5d1c0",
+      "utf8_bytes": 25,
+      "tokens": 17
+    },
+    {
+      "case": "cortocircuito",
+      "variant": "infija",
+      "encoding": "p50k_base",
+      "source_sha256": "4f27a667dc1331b500232a82c7fef0f2f4f4a3ac3586e475801bb2c02869ab99",
+      "utf8_bytes": 72,
+      "tokens": 36
+    },
+    {
+      "case": "cortocircuito",
+      "variant": "arbol",
+      "encoding": "p50k_base",
+      "source_sha256": "b233e0767cebc51018845a6abb48e3de9a634ec3b2b559e9b51745a397e4577c",
+      "utf8_bytes": 92,
+      "tokens": 40
+    },
+    {
+      "case": "cortocircuito",
+      "variant": "prefija",
+      "encoding": "p50k_base",
+      "source_sha256": "ad7bdd72e76ebe285fbbddc08ddc9af2d1d081d984d662c4a53eec888b291b22",
+      "utf8_bytes": 78,
+      "tokens": 34
+    },
+    {
+      "case": "cortocircuito",
+      "variant": "posfija",
+      "encoding": "p50k_base",
+      "source_sha256": "bc5084ac46d56866709c69eefc10b7dc62b593c161ef41f090a0dba8adb77f1b",
+      "utf8_bytes": 78,
+      "tokens": 34
+    },
+    {
+      "case": "cortocircuito",
+      "variant": "filas",
+      "encoding": "p50k_base",
+      "source_sha256": "1aa918ad61e2b6922f886b7d709f1880f4d055b9f9f8fa2e054f9c7b8a125d85",
+      "utf8_bytes": 228,
+      "tokens": 83
+    },
+    {
+      "case": "cortocircuito",
+      "variant": "rust",
+      "encoding": "p50k_base",
+      "source_sha256": "0d2ed50a227252d7dc0fd5c3a5870057289f4517007611feec6be029c4ba94bb",
+      "utf8_bytes": 99,
+      "tokens": 48
+    },
+    {
+      "case": "cortocircuito",
+      "variant": "python",
+      "encoding": "p50k_base",
+      "source_sha256": "2a2769201fff0f51e68b9409b44572fd50d6503c0e12172b034cd5abd94d385a",
+      "utf8_bytes": 70,
+      "tokens": 31
+    },
+    {
+      "case": "literal",
+      "variant": "infija",
+      "encoding": "cl100k_base",
+      "source_sha256": "f1401e2cd76ee15c33288c7749e90c80cf7866fd71aa5b141681e2fa3ceddb41",
+      "utf8_bytes": 28,
+      "tokens": 9
+    },
+    {
+      "case": "literal",
+      "variant": "arbol",
+      "encoding": "cl100k_base",
+      "source_sha256": "4537b70348d0bd80de045dac09ba38eb76ccaac37e1d2da960ced7ccb1ef1bcf",
+      "utf8_bytes": 29,
+      "tokens": 9
+    },
+    {
+      "case": "literal",
+      "variant": "prefija",
+      "encoding": "cl100k_base",
+      "source_sha256": "bb3d2941d9d9905018523f9fc33a4068278dd2c626454eec8c923336c6188ba1",
+      "utf8_bytes": 27,
+      "tokens": 9
+    },
+    {
+      "case": "literal",
+      "variant": "posfija",
+      "encoding": "cl100k_base",
+      "source_sha256": "88c260e41d458225be57f96b956571413cabeabce196e038877a22948b84d662",
+      "utf8_bytes": 27,
+      "tokens": 8
+    },
+    {
+      "case": "literal",
+      "variant": "filas",
+      "encoding": "cl100k_base",
+      "source_sha256": "171a718983e2fcfd79ff83517fa1aa6db17a58cf890aa13fd7580c3b6ba643b1",
+      "utf8_bytes": 49,
+      "tokens": 14
+    },
+    {
+      "case": "literal",
+      "variant": "rust",
+      "encoding": "cl100k_base",
+      "source_sha256": "e352772a21826346b424c97107ce2a0125235b4c1e398eed0ad4180cac1b5888",
+      "utf8_bytes": 31,
+      "tokens": 9
+    },
+    {
+      "case": "literal",
+      "variant": "python",
+      "encoding": "cl100k_base",
+      "source_sha256": "f71fb0e91cb11333d748003d49d7b930941d1b0a347e96ff93844f80aca4b148",
+      "utf8_bytes": 16,
+      "tokens": 5
+    },
+    {
+      "case": "precedencia",
+      "variant": "infija",
+      "encoding": "cl100k_base",
+      "source_sha256": "4cc672ed326ddf490d5b03233db4435f2c433ea337b229ad6ec789daa6a2e9a0",
+      "utf8_bytes": 24,
+      "tokens": 12
+    },
+    {
+      "case": "precedencia",
+      "variant": "arbol",
+      "encoding": "cl100k_base",
+      "source_sha256": "1eebc30df5e19d86428033afd9de340a957c7faf43a33f99795d5b0427802b84",
+      "utf8_bytes": 33,
+      "tokens": 14
+    },
+    {
+      "case": "precedencia",
+      "variant": "prefija",
+      "encoding": "cl100k_base",
+      "source_sha256": "c2cd01605803a246aef73ad61ad75472447e9154607710ae0118f8c03967be65",
+      "utf8_bytes": 27,
+      "tokens": 13
+    },
+    {
+      "case": "precedencia",
+      "variant": "posfija",
+      "encoding": "cl100k_base",
+      "source_sha256": "4513d28e59953eb9cd72d9e2a3a874ea486bf080ff6c53442bdf04353883ed39",
+      "utf8_bytes": 27,
+      "tokens": 12
+    },
+    {
+      "case": "precedencia",
+      "variant": "filas",
+      "encoding": "cl100k_base",
+      "source_sha256": "086e8f343f9ecb5f09210e2b09e6b15969c1355e02541179a1417680f5784775",
+      "utf8_bytes": 79,
+      "tokens": 30
+    },
+    {
+      "case": "precedencia",
+      "variant": "rust",
+      "encoding": "cl100k_base",
+      "source_sha256": "0523c54c93ff3785754d9cda2f54c0d60da41efbb03fca4f8458e9d8152494b2",
+      "utf8_bytes": 32,
+      "tokens": 11
+    },
+    {
+      "case": "precedencia",
+      "variant": "python",
+      "encoding": "cl100k_base",
+      "source_sha256": "22d1543b32bc2abf6df71fa048764a4fb3081d34030bf2de23905d4b767a1ce2",
+      "utf8_bytes": 12,
+      "tokens": 8
+    },
+    {
+      "case": "eleccion",
+      "variant": "infija",
+      "encoding": "cl100k_base",
+      "source_sha256": "98b38d029db16197222e462c24a43f867e478608c4f0b48886eba73ee83934c1",
+      "utf8_bytes": 60,
+      "tokens": 25
+    },
+    {
+      "case": "eleccion",
+      "variant": "arbol",
+      "encoding": "cl100k_base",
+      "source_sha256": "56e09460c687ab6f4e90a2c425701cc8202fc6682f3b50e0891273e9d1de4928",
+      "utf8_bytes": 68,
+      "tokens": 28
+    },
+    {
+      "case": "eleccion",
+      "variant": "prefija",
+      "encoding": "cl100k_base",
+      "source_sha256": "dc5b4031bbb89e96b083be6ddc593e56d5acecbf0016e20357e62ca7560860cd",
+      "utf8_bytes": 60,
+      "tokens": 26
+    },
+    {
+      "case": "eleccion",
+      "variant": "posfija",
+      "encoding": "cl100k_base",
+      "source_sha256": "fdb4f1b999b22e88fc476995a81ace21158c3e5879aa01dafe1b61ce0db120a4",
+      "utf8_bytes": 60,
+      "tokens": 24
+    },
+    {
+      "case": "eleccion",
+      "variant": "filas",
+      "encoding": "cl100k_base",
+      "source_sha256": "662fe482a15291a7ad5187e3e754bc00c3125f712497904e91270ad2c4fdc66e",
+      "utf8_bytes": 156,
+      "tokens": 54
+    },
+    {
+      "case": "eleccion",
+      "variant": "rust",
+      "encoding": "cl100k_base",
+      "source_sha256": "2ff09011c8714ed975d797ef6ccdb3f273a155d16fee8489dc310967de90eee5",
+      "utf8_bytes": 78,
+      "tokens": 33
+    },
+    {
+      "case": "eleccion",
+      "variant": "python",
+      "encoding": "cl100k_base",
+      "source_sha256": "3b9ff1af3893b4c341e6c534fab1f77d9d9e8fcf18c3dc2ec619bcb6aa3e2378",
+      "utf8_bytes": 51,
+      "tokens": 20
+    },
+    {
+      "case": "recursion",
+      "variant": "infija",
+      "encoding": "cl100k_base",
+      "source_sha256": "615567df7071aecb7dbb6900a5ee5d70f5a6cefcc543128345500081c34468d4",
+      "utf8_bytes": 65,
+      "tokens": 29
+    },
+    {
+      "case": "recursion",
+      "variant": "arbol",
+      "encoding": "cl100k_base",
+      "source_sha256": "35c3ef31c32844b825322df0648a491fd19d87dbe12a2ffeb8ae14c7435fd2a1",
+      "utf8_bytes": 83,
+      "tokens": 34
+    },
+    {
+      "case": "recursion",
+      "variant": "prefija",
+      "encoding": "cl100k_base",
+      "source_sha256": "6f34bab18bffca322795a9d45090cb70ecbbb935d3cf61df912ca232eedec784",
+      "utf8_bytes": 69,
+      "tokens": 31
+    },
+    {
+      "case": "recursion",
+      "variant": "posfija",
+      "encoding": "cl100k_base",
+      "source_sha256": "004eddbabefac9a708e62b6b749669a56f42f0dd3c02a52b922096837cc3a294",
+      "utf8_bytes": 69,
+      "tokens": 29
+    },
+    {
+      "case": "recursion",
+      "variant": "filas",
+      "encoding": "cl100k_base",
+      "source_sha256": "30913d3abfa78018e462904822cc5a424de5019b6a836eb6c31f021c5d663f14",
+      "utf8_bytes": 217,
+      "tokens": 71
+    },
+    {
+      "case": "recursion",
+      "variant": "rust",
+      "encoding": "cl100k_base",
+      "source_sha256": "8218225c5f6a9deca5c8ef5988cf08a7953f3d291dac4339b4245662c2014823",
+      "utf8_bytes": 83,
+      "tokens": 34
+    },
+    {
+      "case": "recursion",
+      "variant": "python",
+      "encoding": "cl100k_base",
+      "source_sha256": "2ed0852e59568d58d6f89c86d25f64b726848b2b7db4c7d03842ffbcf35f43f6",
+      "utf8_bytes": 60,
+      "tokens": 25
+    },
+    {
+      "case": "alcance",
+      "variant": "infija",
+      "encoding": "cl100k_base",
+      "source_sha256": "38cd380111c5e389d52a25ca208f34dd6da08b231e32f78ab74390563f0fccfa",
+      "utf8_bytes": 47,
+      "tokens": 20
+    },
+    {
+      "case": "alcance",
+      "variant": "arbol",
+      "encoding": "cl100k_base",
+      "source_sha256": "2f2c8b288b5f72d5d470bd801ca506876d6b9578222fd3aa8e6a9d6987340dd5",
+      "utf8_bytes": 59,
+      "tokens": 25
+    },
+    {
+      "case": "alcance",
+      "variant": "prefija",
+      "encoding": "cl100k_base",
+      "source_sha256": "75fd362fc6aeb5e69cfc99654780169550b255e4505c0e70ea24009138cba458",
+      "utf8_bytes": 47,
+      "tokens": 19
+    },
+    {
+      "case": "alcance",
+      "variant": "posfija",
+      "encoding": "cl100k_base",
+      "source_sha256": "b4c3673e9cbee797fd88ce3736dcc601c89d77d170cfda4232a6d0ffbbdd2512",
+      "utf8_bytes": 47,
+      "tokens": 18
+    },
+    {
+      "case": "alcance",
+      "variant": "filas",
+      "encoding": "cl100k_base",
+      "source_sha256": "258799631f61fe87dca25ad8e7c327f46d71f3452d34cf3b4317d2206032dd83",
+      "utf8_bytes": 143,
+      "tokens": 51
+    },
+    {
+      "case": "alcance",
+      "variant": "rust",
+      "encoding": "cl100k_base",
+      "source_sha256": "dd9ed5ba16d61f9f1c2b97c6beee3069f3e58ec615ade16b2c36ac83045278e8",
+      "utf8_bytes": 57,
+      "tokens": 20
+    },
+    {
+      "case": "alcance",
+      "variant": "python",
+      "encoding": "cl100k_base",
+      "source_sha256": "96152374b2ce2d772cc859c3876cde508eaf0c7a604bc7987ef40728cdf5d1c0",
+      "utf8_bytes": 25,
+      "tokens": 14
+    },
+    {
+      "case": "cortocircuito",
+      "variant": "infija",
+      "encoding": "cl100k_base",
+      "source_sha256": "4f27a667dc1331b500232a82c7fef0f2f4f4a3ac3586e475801bb2c02869ab99",
+      "utf8_bytes": 72,
+      "tokens": 30
+    },
+    {
+      "case": "cortocircuito",
+      "variant": "arbol",
+      "encoding": "cl100k_base",
+      "source_sha256": "b233e0767cebc51018845a6abb48e3de9a634ec3b2b559e9b51745a397e4577c",
+      "utf8_bytes": 92,
+      "tokens": 41
+    },
+    {
+      "case": "cortocircuito",
+      "variant": "prefija",
+      "encoding": "cl100k_base",
+      "source_sha256": "ad7bdd72e76ebe285fbbddc08ddc9af2d1d081d984d662c4a53eec888b291b22",
+      "utf8_bytes": 78,
+      "tokens": 35
+    },
+    {
+      "case": "cortocircuito",
+      "variant": "posfija",
+      "encoding": "cl100k_base",
+      "source_sha256": "bc5084ac46d56866709c69eefc10b7dc62b593c161ef41f090a0dba8adb77f1b",
+      "utf8_bytes": 78,
+      "tokens": 34
+    },
+    {
+      "case": "cortocircuito",
+      "variant": "filas",
+      "encoding": "cl100k_base",
+      "source_sha256": "1aa918ad61e2b6922f886b7d709f1880f4d055b9f9f8fa2e054f9c7b8a125d85",
+      "utf8_bytes": 228,
+      "tokens": 80
+    },
+    {
+      "case": "cortocircuito",
+      "variant": "rust",
+      "encoding": "cl100k_base",
+      "source_sha256": "0d2ed50a227252d7dc0fd5c3a5870057289f4517007611feec6be029c4ba94bb",
+      "utf8_bytes": 99,
+      "tokens": 38
+    },
+    {
+      "case": "cortocircuito",
+      "variant": "python",
+      "encoding": "cl100k_base",
+      "source_sha256": "2a2769201fff0f51e68b9409b44572fd50d6503c0e12172b034cd5abd94d385a",
+      "utf8_bytes": 70,
+      "tokens": 29
+    },
+    {
+      "case": "literal",
+      "variant": "infija",
+      "encoding": "o200k_base",
+      "source_sha256": "f1401e2cd76ee15c33288c7749e90c80cf7866fd71aa5b141681e2fa3ceddb41",
+      "utf8_bytes": 28,
+      "tokens": 9
+    },
+    {
+      "case": "literal",
+      "variant": "arbol",
+      "encoding": "o200k_base",
+      "source_sha256": "4537b70348d0bd80de045dac09ba38eb76ccaac37e1d2da960ced7ccb1ef1bcf",
+      "utf8_bytes": 29,
+      "tokens": 9
+    },
+    {
+      "case": "literal",
+      "variant": "prefija",
+      "encoding": "o200k_base",
+      "source_sha256": "bb3d2941d9d9905018523f9fc33a4068278dd2c626454eec8c923336c6188ba1",
+      "utf8_bytes": 27,
+      "tokens": 9
+    },
+    {
+      "case": "literal",
+      "variant": "posfija",
+      "encoding": "o200k_base",
+      "source_sha256": "88c260e41d458225be57f96b956571413cabeabce196e038877a22948b84d662",
+      "utf8_bytes": 27,
+      "tokens": 8
+    },
+    {
+      "case": "literal",
+      "variant": "filas",
+      "encoding": "o200k_base",
+      "source_sha256": "171a718983e2fcfd79ff83517fa1aa6db17a58cf890aa13fd7580c3b6ba643b1",
+      "utf8_bytes": 49,
+      "tokens": 14
+    },
+    {
+      "case": "literal",
+      "variant": "rust",
+      "encoding": "o200k_base",
+      "source_sha256": "e352772a21826346b424c97107ce2a0125235b4c1e398eed0ad4180cac1b5888",
+      "utf8_bytes": 31,
+      "tokens": 9
+    },
+    {
+      "case": "literal",
+      "variant": "python",
+      "encoding": "o200k_base",
+      "source_sha256": "f71fb0e91cb11333d748003d49d7b930941d1b0a347e96ff93844f80aca4b148",
+      "utf8_bytes": 16,
+      "tokens": 5
+    },
+    {
+      "case": "precedencia",
+      "variant": "infija",
+      "encoding": "o200k_base",
+      "source_sha256": "4cc672ed326ddf490d5b03233db4435f2c433ea337b229ad6ec789daa6a2e9a0",
+      "utf8_bytes": 24,
+      "tokens": 12
+    },
+    {
+      "case": "precedencia",
+      "variant": "arbol",
+      "encoding": "o200k_base",
+      "source_sha256": "1eebc30df5e19d86428033afd9de340a957c7faf43a33f99795d5b0427802b84",
+      "utf8_bytes": 33,
+      "tokens": 14
+    },
+    {
+      "case": "precedencia",
+      "variant": "prefija",
+      "encoding": "o200k_base",
+      "source_sha256": "c2cd01605803a246aef73ad61ad75472447e9154607710ae0118f8c03967be65",
+      "utf8_bytes": 27,
+      "tokens": 13
+    },
+    {
+      "case": "precedencia",
+      "variant": "posfija",
+      "encoding": "o200k_base",
+      "source_sha256": "4513d28e59953eb9cd72d9e2a3a874ea486bf080ff6c53442bdf04353883ed39",
+      "utf8_bytes": 27,
+      "tokens": 12
+    },
+    {
+      "case": "precedencia",
+      "variant": "filas",
+      "encoding": "o200k_base",
+      "source_sha256": "086e8f343f9ecb5f09210e2b09e6b15969c1355e02541179a1417680f5784775",
+      "utf8_bytes": 79,
+      "tokens": 30
+    },
+    {
+      "case": "precedencia",
+      "variant": "rust",
+      "encoding": "o200k_base",
+      "source_sha256": "0523c54c93ff3785754d9cda2f54c0d60da41efbb03fca4f8458e9d8152494b2",
+      "utf8_bytes": 32,
+      "tokens": 11
+    },
+    {
+      "case": "precedencia",
+      "variant": "python",
+      "encoding": "o200k_base",
+      "source_sha256": "22d1543b32bc2abf6df71fa048764a4fb3081d34030bf2de23905d4b767a1ce2",
+      "utf8_bytes": 12,
+      "tokens": 8
+    },
+    {
+      "case": "eleccion",
+      "variant": "infija",
+      "encoding": "o200k_base",
+      "source_sha256": "98b38d029db16197222e462c24a43f867e478608c4f0b48886eba73ee83934c1",
+      "utf8_bytes": 60,
+      "tokens": 25
+    },
+    {
+      "case": "eleccion",
+      "variant": "arbol",
+      "encoding": "o200k_base",
+      "source_sha256": "56e09460c687ab6f4e90a2c425701cc8202fc6682f3b50e0891273e9d1de4928",
+      "utf8_bytes": 68,
+      "tokens": 28
+    },
+    {
+      "case": "eleccion",
+      "variant": "prefija",
+      "encoding": "o200k_base",
+      "source_sha256": "dc5b4031bbb89e96b083be6ddc593e56d5acecbf0016e20357e62ca7560860cd",
+      "utf8_bytes": 60,
+      "tokens": 26
+    },
+    {
+      "case": "eleccion",
+      "variant": "posfija",
+      "encoding": "o200k_base",
+      "source_sha256": "fdb4f1b999b22e88fc476995a81ace21158c3e5879aa01dafe1b61ce0db120a4",
+      "utf8_bytes": 60,
+      "tokens": 24
+    },
+    {
+      "case": "eleccion",
+      "variant": "filas",
+      "encoding": "o200k_base",
+      "source_sha256": "662fe482a15291a7ad5187e3e754bc00c3125f712497904e91270ad2c4fdc66e",
+      "utf8_bytes": 156,
+      "tokens": 54
+    },
+    {
+      "case": "eleccion",
+      "variant": "rust",
+      "encoding": "o200k_base",
+      "source_sha256": "2ff09011c8714ed975d797ef6ccdb3f273a155d16fee8489dc310967de90eee5",
+      "utf8_bytes": 78,
+      "tokens": 33
+    },
+    {
+      "case": "eleccion",
+      "variant": "python",
+      "encoding": "o200k_base",
+      "source_sha256": "3b9ff1af3893b4c341e6c534fab1f77d9d9e8fcf18c3dc2ec619bcb6aa3e2378",
+      "utf8_bytes": 51,
+      "tokens": 20
+    },
+    {
+      "case": "recursion",
+      "variant": "infija",
+      "encoding": "o200k_base",
+      "source_sha256": "615567df7071aecb7dbb6900a5ee5d70f5a6cefcc543128345500081c34468d4",
+      "utf8_bytes": 65,
+      "tokens": 29
+    },
+    {
+      "case": "recursion",
+      "variant": "arbol",
+      "encoding": "o200k_base",
+      "source_sha256": "35c3ef31c32844b825322df0648a491fd19d87dbe12a2ffeb8ae14c7435fd2a1",
+      "utf8_bytes": 83,
+      "tokens": 34
+    },
+    {
+      "case": "recursion",
+      "variant": "prefija",
+      "encoding": "o200k_base",
+      "source_sha256": "6f34bab18bffca322795a9d45090cb70ecbbb935d3cf61df912ca232eedec784",
+      "utf8_bytes": 69,
+      "tokens": 31
+    },
+    {
+      "case": "recursion",
+      "variant": "posfija",
+      "encoding": "o200k_base",
+      "source_sha256": "004eddbabefac9a708e62b6b749669a56f42f0dd3c02a52b922096837cc3a294",
+      "utf8_bytes": 69,
+      "tokens": 29
+    },
+    {
+      "case": "recursion",
+      "variant": "filas",
+      "encoding": "o200k_base",
+      "source_sha256": "30913d3abfa78018e462904822cc5a424de5019b6a836eb6c31f021c5d663f14",
+      "utf8_bytes": 217,
+      "tokens": 71
+    },
+    {
+      "case": "recursion",
+      "variant": "rust",
+      "encoding": "o200k_base",
+      "source_sha256": "8218225c5f6a9deca5c8ef5988cf08a7953f3d291dac4339b4245662c2014823",
+      "utf8_bytes": 83,
+      "tokens": 35
+    },
+    {
+      "case": "recursion",
+      "variant": "python",
+      "encoding": "o200k_base",
+      "source_sha256": "2ed0852e59568d58d6f89c86d25f64b726848b2b7db4c7d03842ffbcf35f43f6",
+      "utf8_bytes": 60,
+      "tokens": 25
+    },
+    {
+      "case": "alcance",
+      "variant": "infija",
+      "encoding": "o200k_base",
+      "source_sha256": "38cd380111c5e389d52a25ca208f34dd6da08b231e32f78ab74390563f0fccfa",
+      "utf8_bytes": 47,
+      "tokens": 20
+    },
+    {
+      "case": "alcance",
+      "variant": "arbol",
+      "encoding": "o200k_base",
+      "source_sha256": "2f2c8b288b5f72d5d470bd801ca506876d6b9578222fd3aa8e6a9d6987340dd5",
+      "utf8_bytes": 59,
+      "tokens": 25
+    },
+    {
+      "case": "alcance",
+      "variant": "prefija",
+      "encoding": "o200k_base",
+      "source_sha256": "75fd362fc6aeb5e69cfc99654780169550b255e4505c0e70ea24009138cba458",
+      "utf8_bytes": 47,
+      "tokens": 19
+    },
+    {
+      "case": "alcance",
+      "variant": "posfija",
+      "encoding": "o200k_base",
+      "source_sha256": "b4c3673e9cbee797fd88ce3736dcc601c89d77d170cfda4232a6d0ffbbdd2512",
+      "utf8_bytes": 47,
+      "tokens": 18
+    },
+    {
+      "case": "alcance",
+      "variant": "filas",
+      "encoding": "o200k_base",
+      "source_sha256": "258799631f61fe87dca25ad8e7c327f46d71f3452d34cf3b4317d2206032dd83",
+      "utf8_bytes": 143,
+      "tokens": 51
+    },
+    {
+      "case": "alcance",
+      "variant": "rust",
+      "encoding": "o200k_base",
+      "source_sha256": "dd9ed5ba16d61f9f1c2b97c6beee3069f3e58ec615ade16b2c36ac83045278e8",
+      "utf8_bytes": 57,
+      "tokens": 20
+    },
+    {
+      "case": "alcance",
+      "variant": "python",
+      "encoding": "o200k_base",
+      "source_sha256": "96152374b2ce2d772cc859c3876cde508eaf0c7a604bc7987ef40728cdf5d1c0",
+      "utf8_bytes": 25,
+      "tokens": 14
+    },
+    {
+      "case": "cortocircuito",
+      "variant": "infija",
+      "encoding": "o200k_base",
+      "source_sha256": "4f27a667dc1331b500232a82c7fef0f2f4f4a3ac3586e475801bb2c02869ab99",
+      "utf8_bytes": 72,
+      "tokens": 29
+    },
+    {
+      "case": "cortocircuito",
+      "variant": "arbol",
+      "encoding": "o200k_base",
+      "source_sha256": "b233e0767cebc51018845a6abb48e3de9a634ec3b2b559e9b51745a397e4577c",
+      "utf8_bytes": 92,
+      "tokens": 40
+    },
+    {
+      "case": "cortocircuito",
+      "variant": "prefija",
+      "encoding": "o200k_base",
+      "source_sha256": "ad7bdd72e76ebe285fbbddc08ddc9af2d1d081d984d662c4a53eec888b291b22",
+      "utf8_bytes": 78,
+      "tokens": 34
+    },
+    {
+      "case": "cortocircuito",
+      "variant": "posfija",
+      "encoding": "o200k_base",
+      "source_sha256": "bc5084ac46d56866709c69eefc10b7dc62b593c161ef41f090a0dba8adb77f1b",
+      "utf8_bytes": 78,
+      "tokens": 33
+    },
+    {
+      "case": "cortocircuito",
+      "variant": "filas",
+      "encoding": "o200k_base",
+      "source_sha256": "1aa918ad61e2b6922f886b7d709f1880f4d055b9f9f8fa2e054f9c7b8a125d85",
+      "utf8_bytes": 228,
+      "tokens": 79
+    },
+    {
+      "case": "cortocircuito",
+      "variant": "rust",
+      "encoding": "o200k_base",
+      "source_sha256": "0d2ed50a227252d7dc0fd5c3a5870057289f4517007611feec6be029c4ba94bb",
+      "utf8_bytes": 99,
+      "tokens": 38
+    },
+    {
+      "case": "cortocircuito",
+      "variant": "python",
+      "encoding": "o200k_base",
+      "source_sha256": "2a2769201fff0f51e68b9409b44572fd50d6503c0e12172b034cd5abd94d385a",
+      "utf8_bytes": 70,
+      "tokens": 28
+    }
+  ]
+}

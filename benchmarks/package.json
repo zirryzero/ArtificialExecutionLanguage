@@ -1,0 +1,8 @@
+{
+  "name": "axl-phase-zero",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": { "measure": "node measure.mjs" },
+  "dependencies": { "js-tiktoken": "1.0.21" }
+}

@@ -1,0 +1,77 @@
+(* AXL, cinco superficies experimentales r0. Seleccionar exactamente una.
+   Notación EBNF: { } repetición, [ ] opcional, ? ? clase o restricción.
+   El salto de línea separa funciones. Espacio y tab son trivia entre tokens.
+   Se admite LF o CRLF y un salto final opcional. El corpus usa LF internos.
+   Los signos de varios caracteres se reconocen antes que sus prefijos.
+   Los espacios dentro de las cadenas forman parte del valor. *)
+
+program       = function, { newline, function }, [newline] ;
+function      = signature, "=", body ;
+signature     = id, "(", [param, {",", param}], ")", ":", type ;
+param         = id, ":", type ;
+type          = "int" | "bool" | "str" | "unit" ;
+body          = ? producción infix, tree, prefix, postfix o rows según revisión ? ;
+newline       = ? LF o CRLF ? ;
+id            = letter, { letter | digit } ;
+letter        = ? A..Z, a..z o _ ? ;
+digit         = ? 0..9 ? ;
+natural       = "0" | nonzero, { digit } ;
+nonzero       = ? 1..9 ? ;
+signed        = ["-"], natural ;
+string        = '"', { scalar | escape }, '"' ;
+scalar        = ? escalar Unicode salvo comilla doble, barra inversa y U+0000..U+001F ? ;
+escape        = "\", ( '"' | "\" | "n" | "r" | "t" ) ;
+other_literal = string | "true" | "false" | "unit" ;
+atom          = signed | other_literal | id ;
+binary        = "+" | "-" | "*" | "/" | "%" | "==" | "!="
+              | "<" | "<=" | ">" | ">=" | "&&" | "||" ;
+unary         = "neg" | "not" | "print" ;
+op            = unary | binary | "if" | "seq" | "let:", id | "@", id ;
+(* Reservadas como nombres: los cuatro tipos, true, false, neg, not, print,
+   if, seq, let. Los enteros con signo de las cuatro superficies de operadores
+   se escriben contiguos; - es un operador separado en los demás casos.
+   Identificadores y números se escanean completos. *)
+
+(* I: infija. Operadores binarios asociativos a izquierda por nivel. *)
+infix         = disjunction ;
+disjunction   = conjunction, { "||", conjunction } ;
+conjunction   = equality, { "&&", equality } ;
+equality      = order, { ("==" | "!="), order } ;
+order         = sum, { ("<" | "<=" | ">" | ">="), sum } ;
+sum           = product, { ("+" | "-"), product } ;
+product       = factor, { ("*" | "/" | "%"), factor } ;
+factor        = ("-" | "!"), factor | primary ;
+primary       = natural | other_literal | "(", infix, ")"
+              | id, ["(", [infix, {",", infix}], ")"]
+              | "print", "(", infix, ")"
+              | "if", "(", infix, ",", infix, ",", infix, ")"
+              | "seq", "(", infix, ",", infix, ")"
+              | "let", "(", id, ",", infix, ",", infix, ")" ;
+
+(* A: árbol parentizado. Se verifica la aridad de cada op. *)
+tree          = atom | "(", op, {tree}, ")" ;
+
+(* P: prefija, autodeterminada por aridad; no hay delimitador de cierre. *)
+prefix        = atom | unary, prefix | binary, prefix, prefix
+              | "if", prefix, prefix, prefix | "seq", prefix, prefix
+              | "let:", id, prefix, prefix | "@", id, prefix_arguments ;
+prefix_arguments = ? exactamente aridad(f) expresiones prefix para el callee f ? ;
+
+(* S: posfija. Cada átomo apila un árbol. Un op consume k árboles en su
+   orden de emisión y apila un árbol padre. Underflow o saldo final distinto
+   de uno es error. Formar un árbol no evalúa sus hijos. *)
+postfix       = item, {item} ;
+item          = atom | op ;
+
+(* F: filas direccionables. La raíz y cada operando son claves de fila.
+   Cada fila define un átomo o un nodo. || es un token distinto de |. *)
+rows          = id, "|", row, {"|", row} ;
+row           = id, (atom | op, {id}) ;
+(* Claves únicas por función, referencias resueltas en dos pasadas, aridades
+   exactas, todas las filas alcanzables desde la raíz. Una entrada por hijo,
+   exactamente un padre por fila salvo la raíz, sin ciclos. Rechazar alias
+   de subárboles evita duplicar efectos o cambiar el coste de evaluación. *)
+
+(* Aridades: neg/not/print = 1; binary/seq/let:x = 2; if = 3; @f según firma.
+   El nombre de enlace de let:x es metadato del operador y no un hijo.
+   En todos los perfiles, la aridad y el alcance se validan antes de ejecutar. *)

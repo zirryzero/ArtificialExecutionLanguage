@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "variants": [
+    "infija",
+    "arbol",
+    "prefija",
+    "posfija",
+    "filas",
+    "rust",
+    "python"
+  ],
+  "cases": [
+    {
+      "id": "literal",
+      "task": "Imprimir una cadena UTF-8.",
+      "expected_stdout": "mañana\n",
+      "source": {
+        "infija": "main():unit=print(\"mañana\")",
+        "arbol": "main():unit=(print \"mañana\")",
+        "prefija": "main():unit=print \"mañana\"",
+        "posfija": "main():unit=\"mañana\" print",
+        "filas": "main():unit=root | root print msg | msg \"mañana\"",
+        "rust": "fn main(){println!(\"mañana\");}",
+        "python": "print(\"mañana\")"
+      }
+    },
+    {
+      "id": "precedencia",
+      "task": "Sumar dos a tres por cuatro.",
+      "expected_stdout": "14\n",
+      "source": {
+        "infija": "main():unit=print(2+3*4)",
+        "arbol": "main():unit=(print (+ 2 (* 3 4)))",
+        "prefija": "main():unit=print + 2 * 3 4",
+        "posfija": "main():unit=2 3 4 * + print",
+        "filas": "main():unit=root | root print sum | sum + a prod | a 2 | prod * b c | b 3 | c 4",
+        "rust": "fn main(){println!(\"{}\",2+3*4);}",
+        "python": "print(2+3*4)"
+      }
+    },
+    {
+      "id": "eleccion",
+      "task": "Devolver el mayor de dos enteros e imprimirlo.",
+      "expected_stdout": "9\n",
+      "source": {
+        "infija": "max(a:int,b:int):int=if(a>b,a,b)\nmain():unit=print(max(4,9))",
+        "arbol": "max(a:int,b:int):int=(if (> a b) a b)\nmain():unit=(print (@max 4 9))",
+        "prefija": "max(a:int,b:int):int=if > a b a b\nmain():unit=print @max 4 9",
+        "posfija": "max(a:int,b:int):int=a b > a b if\nmain():unit=4 9 @max print",
+        "filas": "max(a:int,b:int):int=root | root if test left right | test > x y | x a | y b | left a | right b\nmain():unit=root | root print val | val @max x y | x 4 | y 9",
+        "rust": "fn max(a:i64,b:i64)->i64{if a>b{a}else{b}}\nfn main(){println!(\"{}\",max(4,9));}",
+        "python": "def max(a,b):return a if a>b else b\nprint(max(4,9))"
+      }
+    },
+    {
+      "id": "recursion",
+      "task": "Calcular factorial recursivo con caso base n <= 1.",
+      "expected_stdout": "120\n",
+      "source": {
+        "infija": "fact(n:int):int=if(n<=1,1,n*fact(n-1))\nmain():unit=print(fact(5))",
+        "arbol": "fact(n:int):int=(if (<= n 1) 1 (* n (@fact (- n 1))))\nmain():unit=(print (@fact 5))",
+        "prefija": "fact(n:int):int=if <= n 1 1 * n @fact - n 1\nmain():unit=print @fact 5",
+        "posfija": "fact(n:int):int=n 1 <= 1 n n 1 - @fact * if\nmain():unit=5 @fact print",
+        "filas": "fact(n:int):int=root | root if test base prod | test <= arg lim | arg n | lim 1 | base 1 | prod * lhs rec | lhs n | rec @fact dec | dec - val step | val n | step 1\nmain():unit=root | root print val | val @fact x | x 5",
+        "rust": "fn fact(n:i64)->i64{if n<=1{1}else{n*fact(n-1)}}\nfn main(){println!(\"{}\",fact(5));}",
+        "python": "def fact(n):return 1 if n<=1 else n*fact(n-1)\nprint(fact(5))"
+      }
+    },
+    {
+      "id": "alcance",
+      "task": "Evaluar una suma una vez, imprimirla e imprimir su doble.",
+      "expected_stdout": "5\n10\n",
+      "source": {
+        "infija": "main():unit=let(x,2+3,seq(print(x),print(x*2)))",
+        "arbol": "main():unit=(let:x (+ 2 3) (seq (print x) (print (* x 2))))",
+        "prefija": "main():unit=let:x + 2 3 seq print x print * x 2",
+        "posfija": "main():unit=2 3 + x print x 2 * print seq let:x",
+        "filas": "main():unit=root | root let:x sum body | sum + a b | a 2 | b 3 | body seq one two | one print v | v x | two print prod | prod * w k | w x | k 2",
+        "rust": "fn main(){let x=2+3;println!(\"{}\",x);println!(\"{}\",x*2);}",
+        "python": "x=2+3\nprint(x)\nprint(x*2)"
+      }
+    },
+    {
+      "id": "cortocircuito",
+      "task": "Imprimir sí cuando n=0 o 10/n>1, con n=0.",
+      "expected_stdout": "sí\n",
+      "source": {
+        "infija": "check(n:int):str=if(n==0||10/n>1,\"sí\",\"no\")\nmain():unit=print(check(0))",
+        "arbol": "check(n:int):str=(if (|| (== n 0) (> (/ 10 n) 1)) \"sí\" \"no\")\nmain():unit=(print (@check 0))",
+        "prefija": "check(n:int):str=if || == n 0 > / 10 n 1 \"sí\" \"no\"\nmain():unit=print @check 0",
+        "posfija": "check(n:int):str=n 0 == 10 n / 1 > || \"sí\" \"no\" if\nmain():unit=0 @check print",
+        "filas": "check(n:int):str=root | root if test yes negtxt | test || zero gt | zero == a b | a n | b 0 | gt > div lim | div / ten arg | ten 10 | arg n | lim 1 | yes \"sí\" | negtxt \"no\"\nmain():unit=root | root print val | val @check x | x 0",
+        "rust": "fn check(n:i64)->&'static str{if n==0||10/n>1{\"sí\"}else{\"no\"}}\nfn main(){println!(\"{}\",check(0));}",
+        "python": "def check(n):return \"sí\" if n==0 or 10//n>1 else \"no\"\nprint(check(0))"
+      }
+    }
+  ]
+}
