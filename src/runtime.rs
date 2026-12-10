@@ -1,7 +1,7 @@
 mod memo;
 use crate::*;
-pub use memo::{CacheStats, IncrementalOutcome};
 pub(crate) use memo::MemoCache;
+pub use memo::{CacheStats, IncrementalOutcome};
 use serde_json::json;
 use std::{borrow::Cow, collections::BTreeMap, io::Write};
 

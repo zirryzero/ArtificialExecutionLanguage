@@ -189,7 +189,8 @@ impl EditSession {
         args: &[Value],
         profile: crate::Profile,
     ) -> crate::IncrementalOutcome {
-        self.current.execute(function, args, profile, Some(&mut self.memo))
+        self.current
+            .execute(function, args, profile, Some(&mut self.memo))
     }
 
     pub fn clear_cache(&mut self) {
