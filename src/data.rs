@@ -182,9 +182,9 @@ fn apply(op: &str, args: &[Json]) -> Result<Json> {
             json!(result)
         }
         ("count" | "list.count", [v]) => json!(list(v)?.len()),
-        ("ints" | "list.ints", [v]) => Json::Array(
-            list(v)?.iter().map(decimal).collect::<Result<Vec<_>>>()?,
-        ),
+        ("ints" | "list.ints", [v]) => {
+            Json::Array(list(v)?.iter().map(decimal).collect::<Result<Vec<_>>>()?)
+        }
         ("split" | "text.split", [v, delimiter]) => {
             let delimiter = nonempty(delimiter)?;
             let mut result = Vec::new();

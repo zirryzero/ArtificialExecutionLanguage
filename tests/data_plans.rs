@@ -7,10 +7,7 @@ fn repairs_preserve_stage_ids_and_reuse_successful_prefix() {
         s.reply(r#"put [{"status":"ok","amount":120},{"status":"bad","amount":99},{"status":"ok","amount":80}]"#),
         "=1"
     );
-    assert_eq!(
-        s.reply(r#"plan 0 @1;f "/status","ok";s "/amount";+"#),
-        "=1"
-    );
+    assert_eq!(s.reply(r#"plan 0 @1;f "/status","ok";s "/amount";+"#), "=1");
     assert_eq!(s.reply("pi"), "=[1,1,[1,2,3]]");
     assert_eq!(s.reply("pr 1"), "=200");
     assert_eq!(s.reply("pm"), "=[3,0]");
@@ -81,7 +78,14 @@ fn csv_cells_are_strings_and_explicit_integer_conversion_is_exact() {
     assert_eq!(s.reply("page @1 0 101"), "!D_LIMIT");
     let meta = s.reply("meta @1");
     assert!(meta.starts_with("=[\"array\",3,"));
-    for bad in ["", "a,a\n1,2", "a,b\n1", "a\n\"broken", "a\n\"x\"z", "a\nx\ry"] {
+    for bad in [
+        "",
+        "a,a\n1,2",
+        "a,b\n1",
+        "a\n\"broken",
+        "a\n\"x\"z",
+        "a\nx\ry",
+    ] {
         assert!(s.retain_csv(bad).is_err(), "{bad:?}");
     }
     assert_eq!(s.retain_csv("a,b\n1,").unwrap(), 2);

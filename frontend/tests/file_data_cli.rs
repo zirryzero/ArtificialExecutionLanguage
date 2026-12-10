@@ -25,8 +25,5 @@ fn startup_grants_snapshots_and_stdin_cannot_open_paths() {
     let out = child.wait_with_output().unwrap();
     assert!(out.status.success());
     let stdout = String::from_utf8(out.stdout).unwrap();
-    assert_eq!(
-        stdout,
-        "=200\n=200\n=1\n=200\n=2\n=120\n=[1,2]\n!D_JSON\n"
-    );
+    assert_eq!(stdout, "=200\n=200\n=1\n=200\n=2\n=120\n=[1,2]\n!D_JSON\n");
 }
