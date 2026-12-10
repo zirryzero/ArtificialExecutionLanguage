@@ -205,11 +205,32 @@ class LocalBenchmarkRunner:
         blockers: list[str] = []
         if self.require_approved_sandbox and not sbx_caps["approved_for_untrusted_live"]:
             blockers.append(f"unapproved_sandbox_backend:{sbx_caps['backend']}")
-        if probe_server and not server_meta.get("reachable"):
-            blockers.append(f"local_server_unreachable:{server_meta.get('probe_error')}")
-        unsupported_axl = [v for v, pin in surface_resolution.items() if v not in {"python", "rust"} and pin is None]
-        if unsupported_axl:
-            blockers.append(f"unsupported_axl_surfaces:{','.join(unsupported_axl)}")
+        if probe_server:
+            if not server_meta.get("reachable"):
+                blockers.append(f"local_server_unreachable:{server_meta.get('probe_error')}")
+            elif server_meta.get("available_models") and not server_meta.get("model_available", True):
+                blockers.append(
+                    f"requested_model_unavailable:{self.adapter.model_id} not in {server_meta.get('available_models')}"
+                )
+        axl_variants = [v for v in self.variants if v not in {"python", "rust"}]
+        if axl_variants:
+            if not axl_caps.get("available"):
+                blockers.append(f"axl_runtime_unavailable:{axl_caps.get('error')}")
+            elif not axl_caps.get("supports_invoke"):
+                blockers.append("axl_runtime_incompatible:missing_invoke_capability")
+            unsupported_axl = [v for v in axl_variants if surface_resolution.get(v) is None]
+            if unsupported_axl:
+                blockers.append(f"unsupported_axl_surfaces:{','.join(unsupported_axl)}")
+        # Cache-control honesty check: Ollama/generic cannot guarantee per-request cold/repeated KV cache clearing
+        if (
+            self.adapter.server_kind != "llama_cpp"
+            and "cold_context" in self.context_modes
+            and "repeated_context" in self.context_modes
+        ):
+            blockers.append(
+                f"uncontrolled_cache_mode:{self.adapter.server_kind} cannot enforce per-request cold_context vs "
+                "repeated_context cache clearing; use llama_cpp (`cache_prompt`) or single `uncontrolled_cache` mode."
+            )
 
         return {
             "ready_for_untrusted_live": len(blockers) == 0,
@@ -303,6 +324,11 @@ class LocalBenchmarkRunner:
                 "Refusing to execute untrusted generated code without approved Linux kernel isolation "
                 f"(detected backend={sbx_caps['backend']!r}; {sbx_caps['limitations']}). "
                 "Run inside Linux/WSL2 with bubblewrap (`bwrap --unshare-all`) + `prlimit`."
+            )
+        if not plan_only and preflight_info["blockers"]:
+            raise RuntimeError(
+                "PREFLIGHT_FAILED: refusing live execution with unresolved blockers: "
+                + "; ".join(preflight_info["blockers"])
             )
 
         out_dir.mkdir(parents=True, exist_ok=True)

@@ -187,10 +187,13 @@ def aggregate_attempts(records: list[dict[str, Any]]) -> dict[str, Any]:
         task_tokens: dict[str, float] = {}
         task_solved_rates: dict[str, list[float]] = {}
         task_latencies: dict[str, list[float]] = {}
+        unique_task_ids: set[str] = set()
         infra_error_count = 0
         model_error_count = 0
+        failure_breakdown: dict[str, int] = {}
 
         for (task_id, _rep), ep_rows in episodes.items():
+            unique_task_ids.add(task_id)
             ep_rows.sort(key=lambda x: x["attempt"])
             first = ep_rows[0]
 
@@ -223,9 +226,12 @@ def aggregate_attempts(records: list[dict[str, Any]]) -> dict[str, Any]:
             ep_val = 0.0
             ep_has_val = True
             for r in ep_rows:
-                if r.get("infra_error") or r.get("outcome_category") == "infrastructure_error":
+                oc = r.get("outcome_category")
+                if oc and oc != "passed":
+                    failure_breakdown[oc] = failure_breakdown.get(oc, 0) + 1
+                if r.get("infra_error") or oc == "infrastructure_error":
                     infra_error_count += 1
-                elif r.get("outcome_category") in {
+                elif oc in {
                     "syntax_or_semantic_error",
                     "incorrect_program",
                     "patch_apply_failed",
@@ -241,6 +247,8 @@ def aggregate_attempts(records: list[dict[str, Any]]) -> dict[str, Any]:
                     else:
                         retry_in += r["input_tokens"]
                         retry_out += r["output_tokens"]
+                    # `output_tokens` already includes `reasoning_tokens` (OpenAI spec);
+                    # never add `reasoning_tokens` again to avoid double-counting.
                     ep_tok += r["input_tokens"] + r["output_tokens"]
 
                 if r.get("cached_input_tokens") is None:
@@ -252,7 +260,6 @@ def aggregate_attempts(records: list[dict[str, Any]]) -> dict[str, Any]:
                     have_reasoning = False
                 else:
                     total_reasoning += r["reasoning_tokens"]
-                    ep_tok += r["reasoning_tokens"]
 
                 if r["cost_usd"] is None:
                     have_cost = False
@@ -285,13 +292,19 @@ def aggregate_attempts(records: list[dict[str, Any]]) -> dict[str, Any]:
         solved_measured = any_func_measured > 0
         solved_count = any_func_ok if solved_measured else None
 
+        # `total_out` already includes `total_reasoning` when reported (no double-counting).
+        visible_out_total = (
+            max(0, total_out - total_reasoning)
+            if (have_tokens and have_reasoning)
+            else (total_out if have_tokens else None)
+        )
         tokens_per_solved = (
-            round((total_in + total_out + (total_reasoning if have_reasoning else 0)) / any_func_ok, 2)
+            round((total_in + total_out) / any_func_ok, 2)
             if (have_tokens and solved_measured and any_func_ok > 0)
             else None
         )
         uncached_plus_out_per_solved = (
-            round(((total_in - total_cached) + total_out + (total_reasoning if have_reasoning else 0)) / any_func_ok, 2)
+            round(((total_in - total_cached) + total_out) / any_func_ok, 2)
             if (have_tokens and have_cached and solved_measured and any_func_ok > 0)
             else None
         )
@@ -305,6 +318,12 @@ def aggregate_attempts(records: list[dict[str, Any]]) -> dict[str, Any]:
             if (have_e2e_ms and solved_measured and any_func_ok > 0)
             else None
         )
+        n_unique_tasks = len(unique_task_ids)
+        replicas_per_task = round(n_episodes / n_unique_tasks, 2) if n_unique_tasks > 0 else 0.0
+        # Task-level success count (each unique task counted once; prevents deterministic repetitions
+        # from artificially inflating statistical sample size N).
+        task_level_measured = len(task_solved_rates)
+        task_level_solved = sum(1 for vs in task_solved_rates.values() if (sum(vs) / len(vs)) >= 0.5)
 
         gkey = f"{exec_status}|{model}|{ctx_mode}|{variant}"
         summary_rows[gkey] = {
@@ -313,9 +332,12 @@ def aggregate_attempts(records: list[dict[str, Any]]) -> dict[str, Any]:
             "context_mode": ctx_mode,
             "variant": variant,
             "episodes": n_episodes,
+            "unique_tasks": n_unique_tasks,
+            "replicas_per_task": replicas_per_task,
             "total_attempts": len(rows),
             "model_error_attempts": model_error_count,
             "infra_error_attempts": infra_error_count,
+            "failure_breakdown": dict(sorted(failure_breakdown.items())),
             "functional_episodes_measured": any_func_measured,
             "solved_episodes": solved_count,
             "syntax_validity_rate": _rate_or_none(syntax_measured, syntax_ok),
@@ -328,15 +350,18 @@ def aggregate_attempts(records: list[dict[str, Any]]) -> dict[str, Any]:
                 "semantic_validity": wilson_proportion_ci(semantic_ok, semantic_measured),
                 "first_attempt_correctness": wilson_proportion_ci(first_func_ok, first_func_measured),
                 "functional_test_success": wilson_proportion_ci(any_func_ok, any_func_measured),
+                "unique_task_functional_success": wilson_proportion_ci(task_level_solved, task_level_measured),
             },
             "mean_correction_attempts": round(total_retries / n_episodes, 4),
             "token_breakdown": {
                 "output_code_tokens_total": total_out if have_tokens else None,
+                "visible_output_tokens_total": visible_out_total,
                 "attempt1_output_tokens_total": attempt1_out if have_tokens else None,
                 "input_tokens_total": total_in if have_tokens else None,
                 "input_uncached_tokens_total": (total_in - total_cached) if (have_tokens and have_cached) else None,
                 "cached_input_tokens_total": total_cached if have_cached else None,
                 "reasoning_tokens_total": total_reasoning if have_reasoning else None,
+                "reasoning_included_in_output_tokens": True,
                 "retry_input_tokens_total": retry_in if have_tokens else None,
                 "retry_output_tokens_total": retry_out if have_tokens else None,
             },

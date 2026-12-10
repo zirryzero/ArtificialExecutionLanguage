@@ -24,6 +24,7 @@ class ExecutionStatus(str, Enum):
 class ContextMode(str, Enum):
     COLD_CONTEXT = "cold_context"
     REPEATED_CONTEXT = "repeated_context"
+    UNCONTROLLED_CACHE = "uncontrolled_cache"
 
 
 class FamiliarityCondition(str, Enum):
@@ -60,7 +61,9 @@ class ModelRateCard:
         cached = cached_input_tokens or 0
         uncached = max(0, input_tokens - cached)
         cached_rate = self.cached_input_usd_per_1m if self.cached_input_usd_per_1m is not None else self.input_usd_per_1m
-        billed_out = output_tokens + (reasoning_tokens or 0)
+        # OpenAI-compatible `output_tokens` (`completion_tokens`) ALREADY includes
+        # `completion_tokens_details.reasoning_tokens` — never add reasoning_tokens twice.
+        billed_out = output_tokens
         return (
             (uncached / 1_000_000.0) * self.input_usd_per_1m
             + (cached / 1_000_000.0) * cached_rate

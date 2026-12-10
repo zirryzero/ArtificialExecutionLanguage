@@ -1,12 +1,13 @@
 {
-  "schema": 4,
-  "experiment_id": "axl-phase3a-local-pilot-v1",
+  "schema": 5,
+  "experiment_id": "axl-phase3a-local-pilot-v2",
   "phase": "3A",
+  "guides_version": "guides@2",
   "pilot_role": "public_exploratory_pilot_NOT_confirmatory",
   "execution_status": "unexecuted_pending_approval",
   "real_model_execution_authorized": false,
   "paid_api_calls_executed": false,
-  "created_utc": "2026-12-10T06:31:20Z",
+  "created_utc": "2026-12-10T06:55:45Z",
   "source_corpus": {
     "path": "benchmarks/phase1/corpus_phase1.json",
     "sha256": "e85ff806d899bcdb0f738a769a5a48b4e1c63a73d56cf97a5ff68985a5bee78f",
@@ -17,7 +18,7 @@
   "confirmatory_holdout_protocol": {
     "protocol_path": "benchmarks/phase2b/private_holdout_protocol.json",
     "confidential_vectors_in_public_repo": false,
-    "note": "Public pilot results are exploratory only and must NOT be cited as confirmatory evidence."
+    "note": "Stage A & Stage B use public tasks and are exploratory only; Stage C uses external confidential holdout."
   },
   "variants": [
     "infija@1",
@@ -164,10 +165,14 @@
     "upstream_hf_revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
     "recommended_quantization": "Q4_K_M",
     "alternative_quantization": "Q5_K_M",
+    "primary_server_kind": "llama_cpp",
+    "primary_server_reason": "llama.cpp `llama-server` enforces genuine per-request KV-cache control (`cache_prompt: false` for cold_context vs `cache_prompt: true` for repeated_context), reports exact `timings.cache_n`, and supports 100% GPU-resident offload (`-ngl 99`).",
+    "secondary_server_kind": "ollama",
+    "secondary_server_limitation": "Ollama `/v1/chat/completions` does NOT guarantee per-request KV-cache clearing; runs on Ollama MUST be tagged `uncontrolled_cache` and cannot be used for controlled cold vs repeated cache comparisons.",
+    "llama_cpp_gguf_filename": "Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf",
     "ollama_tag": "qwen2.5-coder:7b-instruct-q4_K_M",
-    "llama_cpp_gguf_hint": "Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf",
     "context_length_n_ctx": 8192,
-    "gpu_offload": "full_gpu_resident (num_gpu=99 / -ngl 99)",
+    "gpu_offload": "full_gpu_resident (-ngl 99 / num_gpu=99)",
     "estimated_vram_breakdown_mib": {
       "weights_q4_k_m_mib": 4790,
       "kv_cache_fp16_n_ctx_8192_mib": 448,
@@ -185,30 +190,651 @@
       "stream": true,
       "request_timeout_s": 120
     },
-    "runtime_digest_pinned": null,
-    "selected_server_kind": "ollama",
-    "selected_base_url": "http://127.0.0.1:11434/v1",
-    "selected_model_id": "qwen2.5-coder:7b-instruct-q4_K_M"
+    "expected_model_digest": null,
+    "expected_quantization": "Q4_K_M",
+    "selected_server_kind": "llama_cpp",
+    "selected_base_url": "http://127.0.0.1:8080/v1",
+    "selected_model_id": "Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf",
+    "cache_control_policy": "explicit_per_request_cache_prompt"
   },
   "experimental_controls": {
     "context_modes": [
-      "cold_context",
-      "repeated_context"
+      "cold_context"
     ],
+    "cache_control_policy": "explicit_per_request_cache_prompt",
     "familiarity_condition": "C1_fewshot_calibrated",
-    "replicas_per_context_mode": 3,
+    "deterministic_greedy_replicas": 1,
+    "statistical_independence_rule": "Identical deterministic repetitions (temperature=0.0, fixed seed) are NOT treated as independent statistical samples. Stage A & Stage B use replicas=1 (N=unique_tasks); multi-replica sampling is permitted only for stochastic decoding (temperature>0.0) with distinct seeds.",
     "max_attempts": 3,
     "max_repair_retries": 2,
-    "total_planned_episodes": 420,
-    "max_planned_attempts": 1260,
     "random_seed": 20260101,
     "bootstrap_resamples": 10000,
     "bootstrap_seed": 20260101,
     "confidence_level": 0.95,
     "hidden_vectors_exposed_in_prompts_or_feedback": false,
     "failed_attempts_and_retry_tokens_counted": true,
+    "reasoning_tokens_included_in_output_tokens_no_double_count": true,
     "model_errors_separated_from_infra_errors": true,
     "null_policy": "Unavailable provider measurements MUST remain null; never estimated."
+  },
+  "staged_execution_plan": {
+    "stage_a_smoke": {
+      "stage_id": "stage_a_smoke",
+      "status": "unexecuted_pending_approval",
+      "purpose": "Instrumentation smoke test: 1 task x 7 variants (streaming TTFT, usage accounting, bwrap+prlimit, axl invoke).",
+      "task_ids": [
+        "rec_factorial"
+      ],
+      "variants": [
+        "infija@1",
+        "exp04@1",
+        "exp05@1",
+        "exp07@1",
+        "arbol@1",
+        "python",
+        "rust"
+      ],
+      "context_modes": [
+        "cold_context"
+      ],
+      "replicas": 1,
+      "planned_episodes": 7,
+      "max_planned_attempts": 21,
+      "schedule_sha256": "b104949a2573c6a16d3562eca974724e3d44f40eef5a33df667a298df7b5dbe5",
+      "episode_schedule": [
+        {
+          "episode_index": 1,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "rec_factorial",
+          "variant": "exp04@1"
+        },
+        {
+          "episode_index": 2,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "rec_factorial",
+          "variant": "arbol@1"
+        },
+        {
+          "episode_index": 3,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "rec_factorial",
+          "variant": "exp07@1"
+        },
+        {
+          "episode_index": 4,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "rec_factorial",
+          "variant": "python"
+        },
+        {
+          "episode_index": 5,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "rec_factorial",
+          "variant": "exp05@1"
+        },
+        {
+          "episode_index": 6,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "rec_factorial",
+          "variant": "rust"
+        },
+        {
+          "episode_index": 7,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "rec_factorial",
+          "variant": "infija@1"
+        }
+      ],
+      "output_subdir": "stage_a_smoke"
+    },
+    "stage_b_exploratory": {
+      "stage_id": "stage_b_exploratory",
+      "status": "unexecuted_pending_approval",
+      "requires_prior_stage": "stage_a_smoke",
+      "purpose": "First exploratory cross-surface comparison: 10 public tasks x 7 variants (NOT confirmatory).",
+      "task_ids": [
+        "arith_weighted_let",
+        "bool_leap_year",
+        "cond_grade_band",
+        "fn_max3_composed",
+        "rec_factorial",
+        "rec_mutual_even_odd",
+        "str_http_status_label",
+        "algo_gcd_euclid",
+        "err_safe_div_sentinel",
+        "mod_signature_add_param"
+      ],
+      "variants": [
+        "infija@1",
+        "exp04@1",
+        "exp05@1",
+        "exp07@1",
+        "arbol@1",
+        "python",
+        "rust"
+      ],
+      "context_modes": [
+        "cold_context"
+      ],
+      "replicas": 1,
+      "planned_episodes": 70,
+      "max_planned_attempts": 210,
+      "schedule_sha256": "9e730a70b36fc7d0ff2ff15aa258627bddf647ebd161e65885e73658cc316319",
+      "episode_schedule": [
+        {
+          "episode_index": 1,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "bool_leap_year",
+          "variant": "exp07@1"
+        },
+        {
+          "episode_index": 2,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "bool_leap_year",
+          "variant": "exp05@1"
+        },
+        {
+          "episode_index": 3,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "bool_leap_year",
+          "variant": "rust"
+        },
+        {
+          "episode_index": 4,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "bool_leap_year",
+          "variant": "python"
+        },
+        {
+          "episode_index": 5,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "bool_leap_year",
+          "variant": "infija@1"
+        },
+        {
+          "episode_index": 6,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "bool_leap_year",
+          "variant": "arbol@1"
+        },
+        {
+          "episode_index": 7,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "bool_leap_year",
+          "variant": "exp04@1"
+        },
+        {
+          "episode_index": 8,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "algo_gcd_euclid",
+          "variant": "exp07@1"
+        },
+        {
+          "episode_index": 9,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "algo_gcd_euclid",
+          "variant": "infija@1"
+        },
+        {
+          "episode_index": 10,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "algo_gcd_euclid",
+          "variant": "python"
+        },
+        {
+          "episode_index": 11,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "algo_gcd_euclid",
+          "variant": "rust"
+        },
+        {
+          "episode_index": 12,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "algo_gcd_euclid",
+          "variant": "exp05@1"
+        },
+        {
+          "episode_index": 13,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "algo_gcd_euclid",
+          "variant": "exp04@1"
+        },
+        {
+          "episode_index": 14,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "algo_gcd_euclid",
+          "variant": "arbol@1"
+        },
+        {
+          "episode_index": 15,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "cond_grade_band",
+          "variant": "exp04@1"
+        },
+        {
+          "episode_index": 16,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "cond_grade_band",
+          "variant": "infija@1"
+        },
+        {
+          "episode_index": 17,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "cond_grade_band",
+          "variant": "exp07@1"
+        },
+        {
+          "episode_index": 18,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "cond_grade_band",
+          "variant": "python"
+        },
+        {
+          "episode_index": 19,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "cond_grade_band",
+          "variant": "arbol@1"
+        },
+        {
+          "episode_index": 20,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "cond_grade_band",
+          "variant": "rust"
+        },
+        {
+          "episode_index": 21,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "cond_grade_band",
+          "variant": "exp05@1"
+        },
+        {
+          "episode_index": 22,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "fn_max3_composed",
+          "variant": "arbol@1"
+        },
+        {
+          "episode_index": 23,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "fn_max3_composed",
+          "variant": "exp05@1"
+        },
+        {
+          "episode_index": 24,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "fn_max3_composed",
+          "variant": "exp07@1"
+        },
+        {
+          "episode_index": 25,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "fn_max3_composed",
+          "variant": "infija@1"
+        },
+        {
+          "episode_index": 26,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "fn_max3_composed",
+          "variant": "exp04@1"
+        },
+        {
+          "episode_index": 27,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "fn_max3_composed",
+          "variant": "rust"
+        },
+        {
+          "episode_index": 28,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "fn_max3_composed",
+          "variant": "python"
+        },
+        {
+          "episode_index": 29,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "rec_mutual_even_odd",
+          "variant": "infija@1"
+        },
+        {
+          "episode_index": 30,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "rec_mutual_even_odd",
+          "variant": "exp04@1"
+        },
+        {
+          "episode_index": 31,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "rec_mutual_even_odd",
+          "variant": "exp07@1"
+        },
+        {
+          "episode_index": 32,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "rec_mutual_even_odd",
+          "variant": "arbol@1"
+        },
+        {
+          "episode_index": 33,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "rec_mutual_even_odd",
+          "variant": "exp05@1"
+        },
+        {
+          "episode_index": 34,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "rec_mutual_even_odd",
+          "variant": "rust"
+        },
+        {
+          "episode_index": 35,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "rec_mutual_even_odd",
+          "variant": "python"
+        },
+        {
+          "episode_index": 36,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "str_http_status_label",
+          "variant": "rust"
+        },
+        {
+          "episode_index": 37,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "str_http_status_label",
+          "variant": "arbol@1"
+        },
+        {
+          "episode_index": 38,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "str_http_status_label",
+          "variant": "exp04@1"
+        },
+        {
+          "episode_index": 39,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "str_http_status_label",
+          "variant": "infija@1"
+        },
+        {
+          "episode_index": 40,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "str_http_status_label",
+          "variant": "exp07@1"
+        },
+        {
+          "episode_index": 41,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "str_http_status_label",
+          "variant": "exp05@1"
+        },
+        {
+          "episode_index": 42,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "str_http_status_label",
+          "variant": "python"
+        },
+        {
+          "episode_index": 43,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "err_safe_div_sentinel",
+          "variant": "exp04@1"
+        },
+        {
+          "episode_index": 44,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "err_safe_div_sentinel",
+          "variant": "exp05@1"
+        },
+        {
+          "episode_index": 45,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "err_safe_div_sentinel",
+          "variant": "infija@1"
+        },
+        {
+          "episode_index": 46,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "err_safe_div_sentinel",
+          "variant": "rust"
+        },
+        {
+          "episode_index": 47,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "err_safe_div_sentinel",
+          "variant": "exp07@1"
+        },
+        {
+          "episode_index": 48,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "err_safe_div_sentinel",
+          "variant": "python"
+        },
+        {
+          "episode_index": 49,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "err_safe_div_sentinel",
+          "variant": "arbol@1"
+        },
+        {
+          "episode_index": 50,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "rec_factorial",
+          "variant": "exp04@1"
+        },
+        {
+          "episode_index": 51,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "rec_factorial",
+          "variant": "infija@1"
+        },
+        {
+          "episode_index": 52,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "rec_factorial",
+          "variant": "arbol@1"
+        },
+        {
+          "episode_index": 53,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "rec_factorial",
+          "variant": "rust"
+        },
+        {
+          "episode_index": 54,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "rec_factorial",
+          "variant": "exp05@1"
+        },
+        {
+          "episode_index": 55,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "rec_factorial",
+          "variant": "python"
+        },
+        {
+          "episode_index": 56,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "rec_factorial",
+          "variant": "exp07@1"
+        },
+        {
+          "episode_index": 57,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "mod_signature_add_param",
+          "variant": "exp07@1"
+        },
+        {
+          "episode_index": 58,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "mod_signature_add_param",
+          "variant": "arbol@1"
+        },
+        {
+          "episode_index": 59,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "mod_signature_add_param",
+          "variant": "rust"
+        },
+        {
+          "episode_index": 60,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "mod_signature_add_param",
+          "variant": "exp04@1"
+        },
+        {
+          "episode_index": 61,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "mod_signature_add_param",
+          "variant": "exp05@1"
+        },
+        {
+          "episode_index": 62,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "mod_signature_add_param",
+          "variant": "python"
+        },
+        {
+          "episode_index": 63,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "mod_signature_add_param",
+          "variant": "infija@1"
+        },
+        {
+          "episode_index": 64,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "arith_weighted_let",
+          "variant": "arbol@1"
+        },
+        {
+          "episode_index": 65,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "arith_weighted_let",
+          "variant": "rust"
+        },
+        {
+          "episode_index": 66,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "arith_weighted_let",
+          "variant": "exp07@1"
+        },
+        {
+          "episode_index": 67,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "arith_weighted_let",
+          "variant": "infija@1"
+        },
+        {
+          "episode_index": 68,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "arith_weighted_let",
+          "variant": "exp05@1"
+        },
+        {
+          "episode_index": 69,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "arith_weighted_let",
+          "variant": "exp04@1"
+        },
+        {
+          "episode_index": 70,
+          "context_mode": "cold_context",
+          "replica": 1,
+          "task_id": "arith_weighted_let",
+          "variant": "python"
+        }
+      ],
+      "output_subdir": "stage_b_exploratory"
+    },
+    "stage_c_preregistered": {
+      "stage_id": "stage_c_preregistered",
+      "status": "gated_pending_stage_b_review",
+      "requires_prior_stage": "stage_b_exploratory",
+      "purpose": "Full preregistered confirmatory experiment on external confidential holdout (30 generation + 30 editing tasks).",
+      "holdout_protocol_path": "benchmarks/phase2b/private_holdout_protocol.json",
+      "required_server_kind_for_cache_split": "llama_cpp",
+      "context_modes": [
+        "cold_context",
+        "repeated_context"
+      ],
+      "replicas": 1,
+      "output_subdir": "stage_c_preregistered"
+    }
   },
   "sandbox_and_cli_controls": {
     "require_approved_linux_bwrap_prlimit": true,
@@ -235,6 +861,8 @@
       "python": "python",
       "rust": "rust"
     },
+    "compiler_git_commit": "3c10ac510482063ac8bd8d8a7f62ae01c0b30721",
+    "freeze_host_compiler_binary_sha256": "82c14db022452982afc5e9862de67fd12cf542e3945a54612beaa75c6943b612",
     "host_sandbox_at_freeze_time": {
       "platform": "windows",
       "backend": "windows_suspended_job_object+clean_env",
@@ -244,3044 +872,121 @@
   },
   "language_guides": {
     "infija@1": {
-      "text": "You are writing AXL surface `infija@1`.\nRules: exact 64-bit signed ints (`int`, truncating `/` and `%`), `bool` (`true`/`false`), `str` (\"...\"), `unit`. Every function declares param and return types: `fn(a:int,b:int):int=expr`. Must include `main():unit=print(...)`.\nExpressions: `if(cond,then_e,else_e)`, `let x=e1 in e2`, `seq(e1,e2)`, `print(e)`, operators `+ - * / % == != < <= > >= and or not` (short-circuit `and`/`or`).\nExamples:\nmax(a:int,b:int):int=if(a>b,a,b)\nmain():unit=print(max(4,9))\n\nfact(n:int):int=if(n<=1,1,n*fact(n-1))\nmain():unit=print(fact(5))\nOutput ONLY valid `infija@1` source code, no markdown fences or explanation.",
+      "version": "guides@2",
+      "text": "Language: AXL surface `infija@1`.\nTypes & Semantics: exact 64-bit signed `int` (truncating `/` and `%`; overflow and div-by-zero trap), `bool` (`true`/`false`), `str` (\"...\"), `unit`. One function per line; forward references and direct/mutual recursion are supported.\nSignatures & Entry: EVERY function MUST declare explicit parameter and return types `fn(a:int,b:int):int=expr`. End with EITHER an implicit entry expression of type `unit` on the final line (e.g. `print(...)`) OR an explicit `main():unit=...` function (never both).\nSyntax: `let(x,e1,e2)`, `if(cond,then_e,else_e)`, `seq(e1,e2)`, `print(e)`. Operators: unary `-`, `!`; binary `* / %`, `+ -`, `< <= > >=`, `== !=`, short-circuit `&&`, `||`.\nExamples:\nclamped_add(a:int,b:int):int=let(s,a+b,if(s>100,100,s))\nprint(clamped_add(60,50))\n\nfact(n:int):int=if(n<=1,1,n*fact(n-1))\nvalid_pos(x:int):bool=!(x==0)&&(x>0||x==-1)\nprint(fact(5))\n\nid_int(x:int):int=x\nemit(x:int):unit=seq(print(x),print(-x))\nmain():unit=emit(id_int(4))\nOutput ONLY valid `infija@1` source code, no markdown fences or commentary.",
       "overhead": {
-        "chars": 642,
-        "bytes_utf8": 642,
-        "sha256": "61f904e469af5076097455219ad4e2a6afd86e29c4d3bf124899066c5e66a633",
-        "cl100k_base_tokens": 218,
-        "o200k_base_tokens": 218,
-        "qwen25_coder_tokens": 219
+        "chars": 1065,
+        "bytes_utf8": 1065,
+        "sha256": "694bc8be65671037f59837c18cc311146fdccc70254260e3de87202625ce201b",
+        "cl100k_base_tokens": 340,
+        "o200k_base_tokens": 342,
+        "qwen25_coder_tokens": 347
       }
     },
     "exp04@1": {
-      "text": "You are writing AXL surface `exp04@1` (type-inferred infix).\nRules: exact 64-bit signed ints (truncating `/` and `%`), `bool` (`true`/`false`), `str` (\"...\"), `unit`. Function parameter/return types are inferred automatically (optional annotations allowed if ambiguous): `fn(a,b)=expr`. Implicit entry expression on final line: `print(...)`.\nExpressions: `if(cond,then_e,else_e)`, `let x=e1 in e2`, `seq(e1,e2)`, `print(e)`, operators `+ - * / % == != < <= > >= and or not` (short-circuit `and`/`or`).\nExamples:\nmax(a,b)=if(a>b,a,b)\nprint(max(4,9))\n\nfact(n)=if(n<=1,1,n*fact(n-1))\nprint(fact(5))\nOutput ONLY valid `exp04@1` source code, no markdown fences or explanation.",
+      "version": "guides@2",
+      "text": "Language: AXL surface `exp04@1` (type-inferred infix).\nTypes & Semantics: exact 64-bit signed `int` (truncating `/` and `%`; overflow and div-by-zero trap), `bool` (`true`/`false`), `str` (\"...\"), `unit`. One function per line; forward references and direct/mutual recursion are supported.\nInference & Entry: Parameter and return types are inferred monomorphically (`fn(a,b)=expr`). If a parameter or result type is unconstrained (e.g. an identity function), add explicit annotations (`fn(x:int):int=x`) to avoid `T_AMBIGUOUS`. End with EITHER an implicit entry expression of type `unit` on the final line OR `main():unit=...` (never both).\nSyntax: `let(x,e1,e2)`, `if(cond,then_e,else_e)`, `seq(e1,e2)`, `print(e)`. Operators: unary `-`, `!`; binary `* / %`, `+ -`, `< <= > >=`, `== !=`, short-circuit `&&`, `||`.\nExamples:\nclamped_add(a,b)=let(s,a+b,if(s>100,100,s))\nprint(clamped_add(60,50))\n\nfact(n)=if(n<=1,1,n*fact(n-1))\nvalid_pos(x)=!(x==0)&&(x>0||x==-1)\nprint(fact(5))\n\nid_int(x:int):int=x\nemit(x)=seq(print(x),print(-x))\nemit(id_int(4))\nOutput ONLY valid `exp04@1` source code, no markdown fences or commentary.",
       "overhead": {
-        "chars": 671,
-        "bytes_utf8": 671,
-        "sha256": "8c2c49f184f608f66b11812cb49e24294e38095906acd7e61dd5f115e88c43fb",
-        "cl100k_base_tokens": 212,
-        "o200k_base_tokens": 214,
-        "qwen25_coder_tokens": 215
+        "chars": 1120,
+        "bytes_utf8": 1120,
+        "sha256": "10e92b09dadd189868ead0edbeb0d269255348dbea0cdb222fbcd48a1c70d894",
+        "cl100k_base_tokens": 352,
+        "o200k_base_tokens": 354,
+        "qwen25_coder_tokens": 361
       }
     },
     "exp05@1": {
-      "text": "You are writing AXL surface `exp05@1` (tokenizer-aware compact infix).\nRules: exact 64-bit signed ints (truncating `/` and `%`), `bool` (`true`/`false`), `str` (\"...\"), `unit`. Types are inferred: `fn(a,b)=expr`. Implicit entry expression on final line: `print(...)`.\nExpressions: ternary `cond?then_e:else_e`, `let x=e1 in e2`, `seq(e1,e2)`, `print(e)`, operators `+ - * / % == != < <= > >= && || !` (short-circuit `&&`/`||`).\nExamples:\nmax(a,b)=a>b?a:b\nprint(max(4,9))\n\nfact(n)=n<=1?1:n*fact(n-1)\nprint(fact(5))\nOutput ONLY valid `exp05@1` source code, no markdown fences or explanation.",
+      "version": "guides@2",
+      "text": "Language: AXL surface `exp05@1` (tokenizer-aware compact infix).\nTypes & Semantics: exact 64-bit signed `int` (truncating `/` and `%`; overflow and div-by-zero trap), `bool` (`true`/`false`), `str` (\"...\"), `unit`. One function per line; forward references and direct/mutual recursion are supported.\nInference & Entry: Parameter and return types are inferred monomorphically (`fn(a,b)=expr`); add explicit annotations (`fn(x:int):int=x`) when unconstrained to avoid `T_AMBIGUOUS`. End with EITHER an implicit entry expression of type `unit` on the final line OR `main():unit=...` (never both).\nSyntax: compact binding `x=e1;e2` (or `let(x,e1,e2)`), compact ternary `cond?then_e:else_e` (or `if(c,t,e)`), compact sequencing `e1;e2` (or `seq(e1,e2)`; wrap `(c?a:b);d` when sequencing after ternary), `print(e)`. Operators: unary `-`, `!`; binary `* / %`, `+ -`, `< <= > >=`, `== !=`, short-circuit `&&`, `||`.\nExamples:\nclamped_add(a,b)=s=a+b;s>100?100:s\nprint(clamped_add(60,50))\n\nfact(n)=n<=1?1:n*fact(n-1)\nvalid_pos(x)=!(x==0)&&(x>0||x==-1)\nprint(fact(5))\n\nid_int(x:int):int=x\nemit(x)=print(x);print(-x)\nemit(id_int(4))\nOutput ONLY valid `exp05@1` source code, no markdown fences or commentary.",
       "overhead": {
-        "chars": 589,
-        "bytes_utf8": 589,
-        "sha256": "f73fb700e91efe673ac8103aeb61751fba27314ba7c90e2fd18854e943350b60",
-        "cl100k_base_tokens": 199,
-        "o200k_base_tokens": 202,
-        "qwen25_coder_tokens": 202
+        "chars": 1195,
+        "bytes_utf8": 1195,
+        "sha256": "26dffc44cb81fd8de0c0fa395bb9d211c24f0b2a0e3a884e01b9cfd9e15ce864",
+        "cl100k_base_tokens": 381,
+        "o200k_base_tokens": 382,
+        "qwen25_coder_tokens": 390
       }
     },
     "exp07@1": {
-      "text": "You are writing AXL surface `exp07@1` (fixed-arity prefix).\nRules: exact 64-bit signed ints (truncating `/` and `%`), `bool` (`true`/`false`), `str` (\"...\"), `unit`. Types are inferred: `fn(a,b)=prefix_expr` (put a space after `=` before `==` like `f(a,b)= == a b`). Negative literals are contiguous `-42`; binary sub is `- a b`; unary minus is `neg a`. No call parens; implicit entry on final line: `print ...`.\nPrefix forms: `if c t e`, `let x e1 e2`, `seq e1 e2`, `print e`, `not a`, `and a b`, `or a b`, `+ - * / % == != < <= > >=`.\nExamples:\nmax(a,b)=if > a b a b\nprint max 4 9\n\nfact(n)=if <= n 1 1 * n fact - n 1\nprint fact 5\nOutput ONLY valid `exp07@1` source code, no markdown fences or explanation.",
+      "version": "guides@2",
+      "text": "Language: AXL surface `exp07@1` (fixed-arity prefix).\nTypes & Semantics: exact 64-bit signed `int` (truncating `/` and `%`; overflow and div-by-zero trap), `bool` (`true`/`false`), `str` (\"...\"), `unit`. One function per line; forward references and direct/mutual recursion are supported via two-pass arity discovery.\nInference & Entry: Parameter and return types are inferred monomorphically (`fn(a,b)=expr`); add explicit annotations (`fn(x:int):int=x`) when unconstrained to avoid `T_AMBIGUOUS`. End with EITHER an implicit entry expression of type `unit` on the final line OR `main():unit=...` (never both).\nSyntax: NO call parentheses/commas — `fn a b` consumes exact arity. Forms: `let:x e1 e2`, `if c t e`, `seq e1 e2`, `print e`. Unary ops: `neg a`, `not a`. Binary ops: `+ - * / % == != < <= > >= && ||` (short-circuit `&&`/`||`). Negative literals are contiguous `-42`; binary sub is separated `- a b`. Put a space after `=` before `==` (`f(a,b)= == a b`).\nExamples:\nclamped_add(a,b)=let:s + a b if > s 100 100 s\nprint clamped_add 60 50\n\nfact(n)=if <= n 1 1 * n fact - n 1\nvalid_pos(x)=&& not == x 0 || > x 0 == x -1\nprint fact 5\n\nid_int(x:int):int=x\nemit(x)=seq print x print neg x\nemit id_int 4\nOutput ONLY valid `exp07@1` source code, no markdown fences or commentary.",
       "overhead": {
-        "chars": 707,
-        "bytes_utf8": 707,
-        "sha256": "68c21afcab7fdd9a2b4eb5eedb1c2af95fae647b8d919e2b80e6b4e8f73a4a09",
-        "cl100k_base_tokens": 241,
-        "o200k_base_tokens": 243,
-        "qwen25_coder_tokens": 245
+        "chars": 1281,
+        "bytes_utf8": 1283,
+        "sha256": "c11114baeee6811520f713d53a15d25b65777c034ec4fb869079c38f48781d14",
+        "cl100k_base_tokens": 397,
+        "o200k_base_tokens": 401,
+        "qwen25_coder_tokens": 407
       }
     },
     "arbol@1": {
-      "text": "You are writing AXL surface `arbol@1` (explicit S-expression tree).\nRules: exact 64-bit signed ints (truncating `/` and `%`), `bool` (`true`/`false`), `str` (\"...\"), `unit`. Types are inferred: `fn(a,b)=(...)`. User calls use `(@fn args...)`. Negative literals are contiguous `-42`; unary minus is `(neg a)`. Implicit entry on final line: `(print ...)`.\nForms: `(if c t e)`, `(let:x e1 e2)`, `(seq e1 e2)`, `(print e)`, `(not a)`, `(and a b)`, `(or a b)`, `(+ a b)`, `(- a b)`, `(* a b)`, `(/ a b)`, `(% a b)`, `(== a b)`, `(!= a b)`, `(< a b)`, `(<= a b)`, `(> a b)`, `(>= a b)`.\nExamples:\nmax(a,b)=(if (> a b) a b)\n(print (@max 4 9))\n\nfact(n)=(if (<= n 1) 1 (* n (@fact (- n 1))))\n(print (@fact 5))\nOutput ONLY valid `arbol@1` source code, no markdown fences or explanation.",
+      "version": "guides@2",
+      "text": "Language: AXL surface `arbol@1` (explicit S-expression tree).\nTypes & Semantics: exact 64-bit signed `int` (truncating `/` and `%`; overflow and div-by-zero trap), `bool` (`true`/`false`), `str` (\"...\"), `unit`. One function per line; forward references and direct/mutual recursion are supported.\nInference & Entry: Parameter and return types are inferred monomorphically (`fn(a,b)=tree`); add explicit annotations (`fn(x:int):int=x`) when unconstrained to avoid `T_AMBIGUOUS`. End with EITHER an implicit entry expression of type `unit` on the final line OR `main():unit=...` (never both).\nSyntax: every operation is parenthesized `(op args...)`; user calls MUST use `@`: `(@fn args...)`. Forms: `(let:x e1 e2)`, `(if c t e)`, `(seq e1 e2)`, `(print e)`, `(neg a)`, `(not a)`, `(+ a b)` `(- a b)` `(* a b)` `(/ a b)` `(% a b)` `(== a b)` `(!= a b)` `(< a b)` `(<= a b)` `(> a b)` `(>= a b)` `(&& a b)` `(|| a b)` (short-circuit `&&`/`||`). Negative literals are contiguous `-42`.\nExamples:\nclamped_add(a,b)=(let:s (+ a b) (if (> s 100) 100 s))\n(print (@clamped_add 60 50))\n\nfact(n)=(if (<= n 1) 1 (* n (@fact (- n 1))))\nvalid_pos(x)=(&& (not (== x 0)) (|| (> x 0) (== x -1)))\n(print (@fact 5))\n\nid_int(x:int):int=x\nemit(x)=(seq (print x) (print (neg x)))\n(@emit (@id_int 4))\nOutput ONLY valid `arbol@1` source code, no markdown fences or commentary.",
       "overhead": {
-        "chars": 776,
-        "bytes_utf8": 776,
-        "sha256": "f99c8f3a83d0241b1069f1469ed1c5142862e587aa806052760685ee66830b53",
-        "cl100k_base_tokens": 283,
-        "o200k_base_tokens": 288,
-        "qwen25_coder_tokens": 285
+        "chars": 1350,
+        "bytes_utf8": 1350,
+        "sha256": "ba09bbe433536c7bc56a43cbf44917abb7caae59b6db06663d2f551c7e6376ab",
+        "cl100k_base_tokens": 444,
+        "o200k_base_tokens": 449,
+        "qwen25_coder_tokens": 452
       }
     },
     "python": {
-      "text": "You are writing Python 3.\nRules: define the requested top-level function (and any needed helpers) using standard Python 3. Use exact 64-bit truncating-toward-zero integer division/remainder (note: Python `//` floors negatives, so use `int(a / b)` only when exact or `q = abs(a)//abs(b); -q if (a<0)^(b<0) else q` for large i64). Return exact `int`, `bool`, or `str` types matching the signature.\nExamples:\ndef max2(a: int, b: int) -> int:\n    return a if a > b else b\n\ndef fact(n: int) -> int:\n    return 1 if n <= 1 else n * fact(n - 1)\nOutput ONLY valid Python 3 source code, no markdown fences or explanation.",
+      "version": "guides@2",
+      "text": "Language: Python 3.\nTypes & Semantics: define the requested top-level function (and any needed helpers) with exact `int`, `bool`, `str`, or `None` returns matching the signature. Use exact 64-bit truncating-toward-zero integer division/remainder (Python `//` floors negatives; for exact truncation use `q = abs(a) // abs(b); -q if (a < 0) ^ (b < 0) else q`, and `a - q * b` for remainder). Forward helper references and direct/mutual recursion are supported.\nEntry & Scope: Do NOT add interactive I/O or a `main` driver; the external oracle invokes the requested function directly. Use standard Python control flow, `and`/`or`/`not` (short-circuit), and `print(...)` when output is required.\nExamples:\ndef clamped_add(a: int, b: int) -> int:\n    s = a + b\n    return 100 if s > 100 else s\n\ndef fact(n: int) -> int:\n    return 1 if n <= 1 else n * fact(n - 1)\n\ndef valid_pos(x: int) -> bool:\n    return (not (x == 0)) and (x > 0 or x == -1)\n\ndef id_int(x: int) -> int:\n    return x\n\ndef emit(x: int) -> None:\n    print(x)\n    print(-x)\nOutput ONLY valid Python 3 source code, no markdown fences or commentary.",
       "overhead": {
-        "chars": 612,
-        "bytes_utf8": 612,
-        "sha256": "96bcba0aa842be2cdbf60d944d69d0f1509ae8e3869c3c6f41fc956a6944cc25",
-        "cl100k_base_tokens": 178,
-        "o200k_base_tokens": 179,
-        "qwen25_coder_tokens": 180
+        "chars": 1108,
+        "bytes_utf8": 1108,
+        "sha256": "b845de6699384a927814442fb968913179833bfde4a7db1a8d939b5d773dc3e0",
+        "cl100k_base_tokens": 322,
+        "o200k_base_tokens": 323,
+        "qwen25_coder_tokens": 327
       }
     },
     "rust": {
-      "text": "You are writing safe Rust 2021.\nRules: define the requested `fn` (and any helpers) using exact `i64` for ints, `bool` for booleans, `String` (or `&str` matching params) for strings. Do NOT define `fn main()`; the test harness appends `main()`. Rust `/` and `%` on `i64` truncate toward zero; guard `b == 0` and `i64::MIN / -1` when required.\nExamples:\nfn max2(a: i64, b: i64) -> i64 {\n    if a > b { a } else { b }\n}\n\nfn fact(n: i64) -> i64 {\n    if n <= 1 { 1 } else { n * fact(n - 1) }\n}\nOutput ONLY valid Rust 2021 function definitions (no `fn main`), no markdown fences or explanation.",
+      "version": "guides@2",
+      "text": "Language: Rust 2021.\nTypes & Semantics: define the requested top-level `fn` (and any needed helpers) using exact `i64` for integers, `bool` for booleans, `String` (or `&str` for string parameters) for strings, and `()` for unit. Rust `/` and `%` on `i64` truncate toward zero; guard `b == 0` and `i64::MIN / -1` overflow when specified. Direct and mutual recursion are supported.\nEntry & Scope: Do NOT define `fn main()`; the isolated test harness appends `main()` and invokes the requested function directly. Use explicit parameter/return types, `let`, `if`/`else`, `&&`/`||`/`!`, and `println!(\"{}\", ...)`.\nExamples:\nfn clamped_add(a: i64, b: i64) -> i64 {\n    let s = a + b;\n    if s > 100 { 100 } else { s }\n}\n\nfn fact(n: i64) -> i64 {\n    if n <= 1 { 1 } else { n * fact(n - 1) }\n}\n\nfn valid_pos(x: i64) -> bool {\n    !(x == 0) && (x > 0 || x == -1)\n}\n\nfn id_int(x: i64) -> i64 {\n    x\n}\n\nfn emit(x: i64) {\n    println!(\"{}\", x);\n    println!(\"{}\", -x);\n}\nOutput ONLY valid Rust 2021 function definitions (no `fn main`), no markdown fences or commentary.",
       "overhead": {
-        "chars": 589,
-        "bytes_utf8": 589,
-        "sha256": "172ba4dd512d1399f91986042902da2be1a85b51bd073d1cd3a53cb7fdc58eaf",
-        "cl100k_base_tokens": 192,
-        "o200k_base_tokens": 193,
-        "qwen25_coder_tokens": 204
+        "chars": 1059,
+        "bytes_utf8": 1059,
+        "sha256": "1d69665af6adce62ed3368efaf4ba02db90f39be3d8603bd6a2190fa8ac34591",
+        "cl100k_base_tokens": 334,
+        "o200k_base_tokens": 335,
+        "qwen25_coder_tokens": 354
       }
     }
   },
   "metrics_contract": {
     "input_tokens": "Actual provider-reported prompt tokens (integer; null if unavailable).",
-    "output_tokens": "Actual provider-reported completion tokens (integer; null if unavailable).",
-    "reasoning_tokens": "Actual provider-reported reasoning tokens (null if model/server does not emit).",
+    "output_tokens": "Actual provider-reported total completion tokens (already includes reasoning_tokens per OpenAI spec; never double-counted).",
+    "reasoning_tokens": "Actual provider-reported reasoning tokens subset (null if model/server does not emit).",
+    "cached_input_tokens": "Actual provider-reported cached prompt tokens (`timings.cache_n` or `prompt_tokens_details.cached_tokens`; null if unavailable).",
     "ttft_ms": "Measured streaming time-to-first-token in milliseconds (null if non-streaming or unavailable).",
     "latency_ms": "Measured total generation wall latency in milliseconds (null if unavailable).",
-    "syntax_validity_rate": "Fraction of episodes passing syntax check on Attempt 1 (Wilson 95% CI).",
-    "semantic_validity_rate": "Fraction of episodes passing type/semantic check on Attempt 1 (Wilson 95% CI).",
-    "first_attempt_correctness": "Fraction of episodes passing ALL public + hidden vectors on Attempt 1 (strictly separated from final accuracy).",
-    "final_functional_success": "Fraction of episodes passing ALL public + hidden vectors within max_attempts=3 (Wilson 95% CI).",
-    "mean_correction_attempts": "Mean number of repair attempts per episode (all failed attempts counted).",
-    "tokens_per_solved": "Total input + output (+ reasoning if measured) tokens across ALL attempts (including failures) divided by solved episodes.",
+    "syntax_validity_rate": "Fraction of unique episodes passing syntax check on Attempt 1 (Wilson 95% CI).",
+    "semantic_validity_rate": "Fraction of unique episodes passing type/semantic check on Attempt 1 (Wilson 95% CI).",
+    "first_attempt_correctness": "Fraction passing ALL public + hidden vectors on Attempt 1 (strictly separated from final accuracy).",
+    "final_functional_success": "Fraction passing ALL public + hidden vectors within max_attempts=3 (unique-task Wilson 95% CI).",
+    "mean_correction_attempts": "Mean repair attempts per episode (all failed attempts counted).",
+    "tokens_per_solved": "Total input + output tokens across ALL attempts (including failures, without double-counting reasoning_tokens) divided by solved episodes.",
     "end_to_end_ms_per_solved": "Total generation + validation wall milliseconds across ALL attempts divided by solved episodes (null if any timing missing).",
     "model_error_attempts": "Count of syntax/semantic/functional/patch failures attributable to model output.",
-    "infra_error_attempts": "Count of server/sandbox/host infrastructure errors (strictly separated from model errors)."
+    "infra_error_attempts": "Count of server/sandbox/host infrastructure errors (strictly separated from model errors).",
+    "failure_breakdown": "Counts by outcome_category preserving every failure and infrastructure error."
   },
-  "schedule_sha256": "1cbf1791ebf07f3aac37551e3db08d1ee4b0b02eda034b8af43d5cd21f20de07",
-  "episode_schedule": [
-    {
-      "episode_index": 1,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "bool_leap_year",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 2,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "bool_leap_year",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 3,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "bool_leap_year",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 4,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "bool_leap_year",
-      "variant": "python"
-    },
-    {
-      "episode_index": 5,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "bool_leap_year",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 6,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "bool_leap_year",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 7,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "bool_leap_year",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 8,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "algo_gcd_euclid",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 9,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "algo_gcd_euclid",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 10,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "algo_gcd_euclid",
-      "variant": "python"
-    },
-    {
-      "episode_index": 11,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "algo_gcd_euclid",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 12,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "algo_gcd_euclid",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 13,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "algo_gcd_euclid",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 14,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "algo_gcd_euclid",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 15,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "cond_grade_band",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 16,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "cond_grade_band",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 17,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "cond_grade_band",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 18,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "cond_grade_band",
-      "variant": "python"
-    },
-    {
-      "episode_index": 19,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "cond_grade_band",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 20,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "cond_grade_band",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 21,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "cond_grade_band",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 22,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "fn_max3_composed",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 23,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "fn_max3_composed",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 24,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "fn_max3_composed",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 25,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "fn_max3_composed",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 26,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "fn_max3_composed",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 27,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "fn_max3_composed",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 28,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "fn_max3_composed",
-      "variant": "python"
-    },
-    {
-      "episode_index": 29,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 30,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 31,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 32,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 33,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 34,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 35,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "python"
-    },
-    {
-      "episode_index": 36,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "str_http_status_label",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 37,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "str_http_status_label",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 38,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "str_http_status_label",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 39,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "str_http_status_label",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 40,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "str_http_status_label",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 41,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "str_http_status_label",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 42,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "str_http_status_label",
-      "variant": "python"
-    },
-    {
-      "episode_index": 43,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 44,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 45,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 46,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 47,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 48,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "python"
-    },
-    {
-      "episode_index": 49,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 50,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "rec_factorial",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 51,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "rec_factorial",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 52,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "rec_factorial",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 53,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "rec_factorial",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 54,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "rec_factorial",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 55,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "rec_factorial",
-      "variant": "python"
-    },
-    {
-      "episode_index": 56,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "rec_factorial",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 57,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "mod_signature_add_param",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 58,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "mod_signature_add_param",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 59,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "mod_signature_add_param",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 60,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "mod_signature_add_param",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 61,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "mod_signature_add_param",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 62,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "mod_signature_add_param",
-      "variant": "python"
-    },
-    {
-      "episode_index": 63,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "mod_signature_add_param",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 64,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "arith_weighted_let",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 65,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "arith_weighted_let",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 66,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "arith_weighted_let",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 67,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "arith_weighted_let",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 68,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "arith_weighted_let",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 69,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "arith_weighted_let",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 70,
-      "context_mode": "cold_context",
-      "replica": 1,
-      "task_id": "arith_weighted_let",
-      "variant": "python"
-    },
-    {
-      "episode_index": 71,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "python"
-    },
-    {
-      "episode_index": 72,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 73,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 74,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 75,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 76,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 77,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 78,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 79,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 80,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 81,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 82,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 83,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "python"
-    },
-    {
-      "episode_index": 84,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 85,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "algo_gcd_euclid",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 86,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "algo_gcd_euclid",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 87,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "algo_gcd_euclid",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 88,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "algo_gcd_euclid",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 89,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "algo_gcd_euclid",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 90,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "algo_gcd_euclid",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 91,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "algo_gcd_euclid",
-      "variant": "python"
-    },
-    {
-      "episode_index": 92,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "arith_weighted_let",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 93,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "arith_weighted_let",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 94,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "arith_weighted_let",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 95,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "arith_weighted_let",
-      "variant": "python"
-    },
-    {
-      "episode_index": 96,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "arith_weighted_let",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 97,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "arith_weighted_let",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 98,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "arith_weighted_let",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 99,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "mod_signature_add_param",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 100,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "mod_signature_add_param",
-      "variant": "python"
-    },
-    {
-      "episode_index": 101,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "mod_signature_add_param",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 102,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "mod_signature_add_param",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 103,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "mod_signature_add_param",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 104,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "mod_signature_add_param",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 105,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "mod_signature_add_param",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 106,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "fn_max3_composed",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 107,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "fn_max3_composed",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 108,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "fn_max3_composed",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 109,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "fn_max3_composed",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 110,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "fn_max3_composed",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 111,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "fn_max3_composed",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 112,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "fn_max3_composed",
-      "variant": "python"
-    },
-    {
-      "episode_index": 113,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "rec_factorial",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 114,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "rec_factorial",
-      "variant": "python"
-    },
-    {
-      "episode_index": 115,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "rec_factorial",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 116,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "rec_factorial",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 117,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "rec_factorial",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 118,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "rec_factorial",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 119,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "rec_factorial",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 120,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "bool_leap_year",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 121,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "bool_leap_year",
-      "variant": "python"
-    },
-    {
-      "episode_index": 122,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "bool_leap_year",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 123,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "bool_leap_year",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 124,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "bool_leap_year",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 125,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "bool_leap_year",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 126,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "bool_leap_year",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 127,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "cond_grade_band",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 128,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "cond_grade_band",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 129,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "cond_grade_band",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 130,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "cond_grade_band",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 131,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "cond_grade_band",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 132,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "cond_grade_band",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 133,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "cond_grade_band",
-      "variant": "python"
-    },
-    {
-      "episode_index": 134,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "str_http_status_label",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 135,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "str_http_status_label",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 136,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "str_http_status_label",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 137,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "str_http_status_label",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 138,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "str_http_status_label",
-      "variant": "python"
-    },
-    {
-      "episode_index": 139,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "str_http_status_label",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 140,
-      "context_mode": "cold_context",
-      "replica": 2,
-      "task_id": "str_http_status_label",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 141,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 142,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 143,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 144,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "python"
-    },
-    {
-      "episode_index": 145,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 146,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 147,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 148,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "fn_max3_composed",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 149,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "fn_max3_composed",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 150,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "fn_max3_composed",
-      "variant": "python"
-    },
-    {
-      "episode_index": 151,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "fn_max3_composed",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 152,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "fn_max3_composed",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 153,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "fn_max3_composed",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 154,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "fn_max3_composed",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 155,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "rec_factorial",
-      "variant": "python"
-    },
-    {
-      "episode_index": 156,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "rec_factorial",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 157,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "rec_factorial",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 158,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "rec_factorial",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 159,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "rec_factorial",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 160,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "rec_factorial",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 161,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "rec_factorial",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 162,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "bool_leap_year",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 163,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "bool_leap_year",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 164,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "bool_leap_year",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 165,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "bool_leap_year",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 166,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "bool_leap_year",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 167,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "bool_leap_year",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 168,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "bool_leap_year",
-      "variant": "python"
-    },
-    {
-      "episode_index": 169,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "algo_gcd_euclid",
-      "variant": "python"
-    },
-    {
-      "episode_index": 170,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "algo_gcd_euclid",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 171,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "algo_gcd_euclid",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 172,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "algo_gcd_euclid",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 173,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "algo_gcd_euclid",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 174,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "algo_gcd_euclid",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 175,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "algo_gcd_euclid",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 176,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 177,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 178,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 179,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 180,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 181,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 182,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "python"
-    },
-    {
-      "episode_index": 183,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "cond_grade_band",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 184,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "cond_grade_band",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 185,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "cond_grade_band",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 186,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "cond_grade_band",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 187,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "cond_grade_band",
-      "variant": "python"
-    },
-    {
-      "episode_index": 188,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "cond_grade_band",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 189,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "cond_grade_band",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 190,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "arith_weighted_let",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 191,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "arith_weighted_let",
-      "variant": "python"
-    },
-    {
-      "episode_index": 192,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "arith_weighted_let",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 193,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "arith_weighted_let",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 194,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "arith_weighted_let",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 195,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "arith_weighted_let",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 196,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "arith_weighted_let",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 197,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "mod_signature_add_param",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 198,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "mod_signature_add_param",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 199,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "mod_signature_add_param",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 200,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "mod_signature_add_param",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 201,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "mod_signature_add_param",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 202,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "mod_signature_add_param",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 203,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "mod_signature_add_param",
-      "variant": "python"
-    },
-    {
-      "episode_index": 204,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "str_http_status_label",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 205,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "str_http_status_label",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 206,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "str_http_status_label",
-      "variant": "python"
-    },
-    {
-      "episode_index": 207,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "str_http_status_label",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 208,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "str_http_status_label",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 209,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "str_http_status_label",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 210,
-      "context_mode": "cold_context",
-      "replica": 3,
-      "task_id": "str_http_status_label",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 211,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "bool_leap_year",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 212,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "bool_leap_year",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 213,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "bool_leap_year",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 214,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "bool_leap_year",
-      "variant": "python"
-    },
-    {
-      "episode_index": 215,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "bool_leap_year",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 216,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "bool_leap_year",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 217,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "bool_leap_year",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 218,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "str_http_status_label",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 219,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "str_http_status_label",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 220,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "str_http_status_label",
-      "variant": "python"
-    },
-    {
-      "episode_index": 221,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "str_http_status_label",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 222,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "str_http_status_label",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 223,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "str_http_status_label",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 224,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "str_http_status_label",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 225,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "rec_factorial",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 226,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "rec_factorial",
-      "variant": "python"
-    },
-    {
-      "episode_index": 227,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "rec_factorial",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 228,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "rec_factorial",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 229,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "rec_factorial",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 230,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "rec_factorial",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 231,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "rec_factorial",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 232,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 233,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 234,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "python"
-    },
-    {
-      "episode_index": 235,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 236,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 237,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 238,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 239,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "arith_weighted_let",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 240,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "arith_weighted_let",
-      "variant": "python"
-    },
-    {
-      "episode_index": 241,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "arith_weighted_let",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 242,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "arith_weighted_let",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 243,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "arith_weighted_let",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 244,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "arith_weighted_let",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 245,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "arith_weighted_let",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 246,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "cond_grade_band",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 247,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "cond_grade_band",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 248,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "cond_grade_band",
-      "variant": "python"
-    },
-    {
-      "episode_index": 249,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "cond_grade_band",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 250,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "cond_grade_band",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 251,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "cond_grade_band",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 252,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "cond_grade_band",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 253,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 254,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 255,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 256,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 257,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 258,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "python"
-    },
-    {
-      "episode_index": 259,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 260,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "mod_signature_add_param",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 261,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "mod_signature_add_param",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 262,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "mod_signature_add_param",
-      "variant": "python"
-    },
-    {
-      "episode_index": 263,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "mod_signature_add_param",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 264,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "mod_signature_add_param",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 265,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "mod_signature_add_param",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 266,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "mod_signature_add_param",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 267,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "fn_max3_composed",
-      "variant": "python"
-    },
-    {
-      "episode_index": 268,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "fn_max3_composed",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 269,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "fn_max3_composed",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 270,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "fn_max3_composed",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 271,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "fn_max3_composed",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 272,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "fn_max3_composed",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 273,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "fn_max3_composed",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 274,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "algo_gcd_euclid",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 275,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "algo_gcd_euclid",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 276,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "algo_gcd_euclid",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 277,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "algo_gcd_euclid",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 278,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "algo_gcd_euclid",
-      "variant": "python"
-    },
-    {
-      "episode_index": 279,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "algo_gcd_euclid",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 280,
-      "context_mode": "repeated_context",
-      "replica": 1,
-      "task_id": "algo_gcd_euclid",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 281,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "python"
-    },
-    {
-      "episode_index": 282,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 283,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 284,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 285,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 286,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 287,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 288,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "fn_max3_composed",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 289,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "fn_max3_composed",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 290,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "fn_max3_composed",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 291,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "fn_max3_composed",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 292,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "fn_max3_composed",
-      "variant": "python"
-    },
-    {
-      "episode_index": 293,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "fn_max3_composed",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 294,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "fn_max3_composed",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 295,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 296,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 297,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 298,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 299,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 300,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 301,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "python"
-    },
-    {
-      "episode_index": 302,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "mod_signature_add_param",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 303,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "mod_signature_add_param",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 304,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "mod_signature_add_param",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 305,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "mod_signature_add_param",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 306,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "mod_signature_add_param",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 307,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "mod_signature_add_param",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 308,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "mod_signature_add_param",
-      "variant": "python"
-    },
-    {
-      "episode_index": 309,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "cond_grade_band",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 310,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "cond_grade_band",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 311,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "cond_grade_band",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 312,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "cond_grade_band",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 313,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "cond_grade_band",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 314,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "cond_grade_band",
-      "variant": "python"
-    },
-    {
-      "episode_index": 315,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "cond_grade_band",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 316,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "bool_leap_year",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 317,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "bool_leap_year",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 318,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "bool_leap_year",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 319,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "bool_leap_year",
-      "variant": "python"
-    },
-    {
-      "episode_index": 320,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "bool_leap_year",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 321,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "bool_leap_year",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 322,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "bool_leap_year",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 323,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "rec_factorial",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 324,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "rec_factorial",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 325,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "rec_factorial",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 326,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "rec_factorial",
-      "variant": "python"
-    },
-    {
-      "episode_index": 327,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "rec_factorial",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 328,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "rec_factorial",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 329,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "rec_factorial",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 330,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "arith_weighted_let",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 331,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "arith_weighted_let",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 332,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "arith_weighted_let",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 333,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "arith_weighted_let",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 334,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "arith_weighted_let",
-      "variant": "python"
-    },
-    {
-      "episode_index": 335,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "arith_weighted_let",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 336,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "arith_weighted_let",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 337,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "str_http_status_label",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 338,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "str_http_status_label",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 339,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "str_http_status_label",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 340,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "str_http_status_label",
-      "variant": "python"
-    },
-    {
-      "episode_index": 341,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "str_http_status_label",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 342,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "str_http_status_label",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 343,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "str_http_status_label",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 344,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "algo_gcd_euclid",
-      "variant": "python"
-    },
-    {
-      "episode_index": 345,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "algo_gcd_euclid",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 346,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "algo_gcd_euclid",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 347,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "algo_gcd_euclid",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 348,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "algo_gcd_euclid",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 349,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "algo_gcd_euclid",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 350,
-      "context_mode": "repeated_context",
-      "replica": 2,
-      "task_id": "algo_gcd_euclid",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 351,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 352,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 353,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 354,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 355,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "python"
-    },
-    {
-      "episode_index": 356,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 357,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "err_safe_div_sentinel",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 358,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "cond_grade_band",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 359,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "cond_grade_band",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 360,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "cond_grade_band",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 361,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "cond_grade_band",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 362,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "cond_grade_band",
-      "variant": "python"
-    },
-    {
-      "episode_index": 363,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "cond_grade_band",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 364,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "cond_grade_band",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 365,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "algo_gcd_euclid",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 366,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "algo_gcd_euclid",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 367,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "algo_gcd_euclid",
-      "variant": "python"
-    },
-    {
-      "episode_index": 368,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "algo_gcd_euclid",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 369,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "algo_gcd_euclid",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 370,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "algo_gcd_euclid",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 371,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "algo_gcd_euclid",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 372,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "arith_weighted_let",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 373,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "arith_weighted_let",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 374,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "arith_weighted_let",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 375,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "arith_weighted_let",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 376,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "arith_weighted_let",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 377,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "arith_weighted_let",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 378,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "arith_weighted_let",
-      "variant": "python"
-    },
-    {
-      "episode_index": 379,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "mod_signature_add_param",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 380,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "mod_signature_add_param",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 381,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "mod_signature_add_param",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 382,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "mod_signature_add_param",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 383,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "mod_signature_add_param",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 384,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "mod_signature_add_param",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 385,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "mod_signature_add_param",
-      "variant": "python"
-    },
-    {
-      "episode_index": 386,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "fn_max3_composed",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 387,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "fn_max3_composed",
-      "variant": "python"
-    },
-    {
-      "episode_index": 388,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "fn_max3_composed",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 389,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "fn_max3_composed",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 390,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "fn_max3_composed",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 391,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "fn_max3_composed",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 392,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "fn_max3_composed",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 393,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "rec_factorial",
-      "variant": "python"
-    },
-    {
-      "episode_index": 394,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "rec_factorial",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 395,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "rec_factorial",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 396,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "rec_factorial",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 397,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "rec_factorial",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 398,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "rec_factorial",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 399,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "rec_factorial",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 400,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 401,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 402,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 403,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "python"
-    },
-    {
-      "episode_index": 404,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 405,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 406,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "rec_mutual_even_odd",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 407,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "str_http_status_label",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 408,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "str_http_status_label",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 409,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "str_http_status_label",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 410,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "str_http_status_label",
-      "variant": "python"
-    },
-    {
-      "episode_index": 411,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "str_http_status_label",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 412,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "str_http_status_label",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 413,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "str_http_status_label",
-      "variant": "infija@1"
-    },
-    {
-      "episode_index": 414,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "bool_leap_year",
-      "variant": "exp05@1"
-    },
-    {
-      "episode_index": 415,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "bool_leap_year",
-      "variant": "rust"
-    },
-    {
-      "episode_index": 416,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "bool_leap_year",
-      "variant": "arbol@1"
-    },
-    {
-      "episode_index": 417,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "bool_leap_year",
-      "variant": "python"
-    },
-    {
-      "episode_index": 418,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "bool_leap_year",
-      "variant": "exp07@1"
-    },
-    {
-      "episode_index": 419,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "bool_leap_year",
-      "variant": "exp04@1"
-    },
-    {
-      "episode_index": 420,
-      "context_mode": "repeated_context",
-      "replica": 3,
-      "task_id": "bool_leap_year",
-      "variant": "infija@1"
-    }
-  ],
   "measured_results": {
-    "status": "unexecuted_pending_approval",
+    "stage_a_smoke": {
+      "status": "unexecuted_pending_approval",
+      "summary_path": null
+    },
+    "stage_b_exploratory": {
+      "status": "unexecuted_pending_approval",
+      "summary_path": null
+    },
+    "stage_c_preregistered": {
+      "status": "gated_pending_stage_b_review",
+      "summary_path": null
+    },
     "input_tokens_total": null,
     "output_tokens_total": null,
     "reasoning_tokens_total": null,
@@ -3291,5 +996,14 @@
     "final_functional_success": null,
     "tokens_per_solved": null,
     "end_to_end_ms_per_solved": null
+  },
+  "manifest_integrity": {
+    "corpus_sha256": "e85ff806d899bcdb0f738a769a5a48b4e1c63a73d56cf97a5ff68985a5bee78f",
+    "guides_version": "guides@2",
+    "guides_bundle_sha256": "32a2e567ba447887efa7ff12647ac8753b4b4ad05c7f8305d1ad599ded49c549",
+    "stage_a_schedule_sha256": "b104949a2573c6a16d3562eca974724e3d44f40eef5a33df667a298df7b5dbe5",
+    "stage_b_schedule_sha256": "9e730a70b36fc7d0ff2ff15aa258627bddf647ebd161e65885e73658cc316319",
+    "axl_cli_version": "axl 0.1.0 infija@1 exp04@1 exp05@1 exp07@1 arbol@1 core@1",
+    "canonical_manifest_sha256": "ba1fb03538d6c32342b6fcf9ec653972a0ddd11e5a6682dfa6477ea2141e6e11"
   }
 }

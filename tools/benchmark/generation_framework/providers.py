@@ -222,7 +222,15 @@ class LocalOpenAICompatibleAdapter(ModelProviderAdapter):
             "quantization": None,
             "parameter_size": None,
             "context_length": None,
+            "gpu_layers": None,
             "server_build": None,
+            "model_available": False,
+            "supports_explicit_cache_control": self.server_kind == "llama_cpp",
+            "cache_control_mode": (
+                "explicit_per_request_cache_prompt"
+                if self.server_kind == "llama_cpp"
+                else "uncontrolled_server_managed"
+            ),
             "probe_error": None,
         }
         try:
@@ -232,6 +240,7 @@ class LocalOpenAICompatibleAdapter(ModelProviderAdapter):
             meta["reachable"] = True
             models = data.get("data") or []
             meta["available_models"] = [m.get("id") for m in models if isinstance(m, dict) and m.get("id")]
+            meta["model_available"] = self.model_id in meta["available_models"]
             for m in models:
                 if isinstance(m, dict) and m.get("id") == self.model_id:
                     if m.get("meta") and isinstance(m["meta"], dict):
@@ -265,9 +274,11 @@ class LocalOpenAICompatibleAdapter(ModelProviderAdapter):
                     if k.endswith(".context_length") and isinstance(v, int):
                         meta["context_length"] = v
                         break
-            except Exception:
-                pass
-        # llama.cpp server-specific metadata via GET /props
+                if info.get("parameters"):
+                    meta["server_parameters"] = str(info["parameters"])
+            except Exception as exc:
+                meta["probe_error"] = f"POST /api/show failed: {exc}"
+        # llama.cpp server-specific metadata via GET /props (genuine cache_prompt & GGUF metadata)
         elif self.server_kind == "llama_cpp":
             try:
                 req = urllib.request.Request(f"{root}/props", method="GET")
@@ -276,19 +287,39 @@ class LocalOpenAICompatibleAdapter(ModelProviderAdapter):
                 meta["server_build"] = props.get("build_info")
                 gen_set = props.get("default_generation_settings") or {}
                 meta["context_length"] = gen_set.get("n_ctx") or props.get("n_ctx")
-                if props.get("model_path"):
-                    meta["model_digest"] = str(props["model_path"])
-            except Exception:
-                pass
+                if props.get("n_gpu_layers") is not None:
+                    meta["gpu_layers"] = props.get("n_gpu_layers")
+                model_path_str = props.get("model_path")
+                if model_path_str:
+                    meta["model_path"] = str(model_path_str)
+                    # Extract quantization tag from GGUF filename if present (e.g., Q4_K_M, Q5_K_M, Q8_0)
+                    import re as _re
+                    qm = _re.search(r"(Q\d+_[A-Z0-9_]+|F16|BF16|IQ\d+_[A-Z]+)", str(model_path_str), _re.IGNORECASE)
+                    if qm:
+                        meta["quantization"] = qm.group(1).upper()
+                    # Prefer explicit server digest if exposed; otherwise keep path identity
+                    meta["model_digest"] = props.get("model_sha256") or str(model_path_str)
+                if not meta["available_models"] and model_path_str:
+                    meta["model_available"] = True
+            except Exception as exc:
+                meta["probe_error"] = f"GET /props failed: {exc}"
 
         self.model_revision = meta
         return meta
 
     def _parse_usage_and_timings(self, payload: dict[str, Any]) -> tuple[int | None, int | None, int | None, int | None]:
+        """
+        Parse provider-reported token counts without ever estimating missing values or
+        double-counting `reasoning_tokens`.
+
+        Invariant: returned `out_tok` ALWAYS represents total completion tokens (including
+        `reason_tok` when reported), verified against `usage.total_tokens` when present.
+        """
         usage = payload.get("usage") or {}
         timings = payload.get("timings") or {}
         in_tok = usage.get("prompt_tokens")
         out_tok = usage.get("completion_tokens")
+        total_tok = usage.get("total_tokens")
         prompt_details = usage.get("prompt_tokens_details") or {}
         cached_tok = prompt_details.get("cached_tokens")
         if cached_tok is None and isinstance(timings.get("cache_n"), int):
@@ -299,6 +330,18 @@ class LocalOpenAICompatibleAdapter(ModelProviderAdapter):
             in_tok = timings["prompt_n"] + (timings.get("cache_n") or 0)
         if out_tok is None and isinstance(timings.get("predicted_n"), int):
             out_tok = timings["predicted_n"]
+        # Verify against total_tokens: if a non-OpenAI server reports reasoning_tokens
+        # EXCLUDED from completion_tokens (`prompt + completion + reasoning == total`),
+        # normalize `out_tok` once at ingestion so downstream metrics never double-count.
+        if (
+            isinstance(in_tok, int)
+            and isinstance(out_tok, int)
+            and isinstance(reason_tok, int)
+            and isinstance(total_tok, int)
+            and total_tok == in_tok + out_tok + reason_tok
+            and reason_tok > 0
+        ):
+            out_tok = out_tok + reason_tok
         return in_tok, cached_tok, out_tok, reason_tok
 
     def generate(
