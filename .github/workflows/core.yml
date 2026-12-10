@@ -37,5 +37,6 @@ jobs:
       - run: node phase4c/measure.mjs
       - run: cargo build --manifest-path ../Cargo.toml --locked --release --bin axl-data
       - run: AXL_DATA_BIN=../target/release/axl-data node phase5b/measure.mjs
+      - run: AXL_DATA_BIN=../target/release/axl-data node phase5c/large-files.mjs
       - run: git fetch --depth=1 origin 3c3895f231695220b6272e8c91295807d2ce02c5
       - run: node import-gemini.mjs --verify
