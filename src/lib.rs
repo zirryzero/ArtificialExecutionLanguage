@@ -21,6 +21,7 @@
 //! let forged = VerifiedModule { functions: Default::default() };
 //! ```
 mod canonical;
+pub mod data;
 mod diagnostic;
 pub mod edit;
 mod ir;

@@ -12,7 +12,9 @@ Human readability is secondary. The goal is not obscurity or the shortest text a
 
 ## Project status
 
-**0.1.0 — experimental research prototype.** The five frontends, typed IR, independent verifier, deterministic interpreter and CLI are available on main. Persistent node identities, transactional patches, persistent sessions, dependency-aware execution, file/JSON/CSV primitives and agent integration are planned, not implemented. The research corpus is not proof of superior real-model performance.
+**0.1.0 — experimental research prototype.** The five frontends, typed IR, independent verifier, deterministic interpreter and CLI are available on main. Experimental session-local semantic edits, structural patches, the packed agent, pure-call caching and a separate native data pipeline are available. Disk persistence, first-class collection/JSON IR types, file/CSV primitives and MCP integration remain planned. The research corpus is not proof of superior real-model performance.
+
+See [native data microtasks](docs/en/data-microtasks-alpha.md) and [experimental engines](docs/en/README.md#experimental-engines-and-data-library).
 
 ## Quick start
 
@@ -47,7 +49,7 @@ Five interchangeable representations share the same semantics:
 
 Current: source → frontend → typed IR → independent verification → interpreter.
 
-Target: agent → compact protocol → revisioned node engine → local repair → verified execution → reusable pure results when safe. Direct node patches and incremental execution are design goals, not current CLI commands.
+Experimental agent: compact source → revisioned node engine → local repair → verified execution → bounded pure-call reuse. Use `axl-agent` for these operations. `axl-data` provides separate bounded data pipelines. First-class data IR and broader incremental execution remain future work.
 
 ## Evidence
 
