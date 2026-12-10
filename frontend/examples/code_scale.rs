@@ -13,7 +13,13 @@ fn compile(surface: &str, source: &str) -> axl::VerifiedModule {
         "exp05" => Exp05.compile(source.as_bytes(), "benchmark", limits),
         "exp07" => Exp07.compile(source.as_bytes(), "benchmark", limits),
         "packed" => packed::compile(source.as_bytes(), limits),
-        "graph" => graph::compile(source.as_bytes(), Limits { tokens: 300_000, ..limits }),
+        "graph" => graph::compile(
+            source.as_bytes(),
+            Limits {
+                tokens: 300_000,
+                ..limits
+            },
+        ),
         "indexed" | "positional" => packed::compile_v2(source.as_bytes(), limits),
         _ => panic!("unknown surface"),
     };
@@ -43,7 +49,15 @@ fn main() {
         };
         let mut session = None;
         for surface in [
-            "exp05", "exp07", "infija", "exp04", "arbol", "packed", "indexed", "positional", "graph",
+            "exp05",
+            "exp07",
+            "infija",
+            "exp04",
+            "arbol",
+            "packed",
+            "indexed",
+            "positional",
+            "graph",
         ] {
             let Some(source) = c["sources"][surface].as_str() else {
                 continue;

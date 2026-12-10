@@ -22,7 +22,9 @@ fn name(v: &Json) -> Result<&str> {
     let s = v.as_str().ok_or_else(shape)?;
     let mut bytes = s.bytes();
     if s.len() > 256
-        || !bytes.next().is_some_and(|b| b.is_ascii_alphabetic() || b == b'_')
+        || !bytes
+            .next()
+            .is_some_and(|b| b.is_ascii_alphabetic() || b == b'_')
         || !bytes.all(|b| b.is_ascii_alphanumeric() || b == b'_')
     {
         return Err(fail("G_NAME", "Invalid graph identifier"));
@@ -85,15 +87,20 @@ fn decode(row: &Json, id: &FunctionId, limits: Limits) -> Result<Node> {
     let op = match (code, rest) {
         ("l", [v]) => Op::Literal(literal(v, limits)?),
         ("r", [v]) => Op::Ref(id.binding(name(v)?)),
-        ("c", [callee, args @ ..]) if args.len() <= limits.parameters => {
-            Op::Call(name(callee)?.into(), args.iter().map(index).collect::<Result<Vec<_>>>()?)
-        }
+        ("c", [callee, args @ ..]) if args.len() <= limits.parameters => Op::Call(
+            name(callee)?.into(),
+            args.iter().map(index).collect::<Result<Vec<_>>>()?,
+        ),
         ("b", [binding, a, b]) => Op::Let(id.binding(name(binding)?), index(a)?, index(b)?),
         ("?", [c, a, b]) => Op::If(index(c)?, index(a)?, index(b)?),
         ("s", [a, b]) => Op::Seq(index(a)?, index(b)?),
         ("p", [a]) => Op::Print(index(a)?),
         ("neg" | "not", [a]) => Op::Unary(
-            if code == "neg" { Unary::Neg } else { Unary::Not },
+            if code == "neg" {
+                Unary::Neg
+            } else {
+                Unary::Not
+            },
             index(a)?,
         ),
         (s, [a, b]) if binary(s).is_some() => {
@@ -120,8 +127,12 @@ fn depth(f: &Function, max: usize) -> Result<()> {
     let mut seen = vec![false; f.nodes.len()];
     let mut work = vec![(f.root, 0)];
     while let Some((i, d)) = work.pop() {
-        let Some(slot) = seen.get_mut(i) else { continue };
-        if *slot { continue; }
+        let Some(slot) = seen.get_mut(i) else {
+            continue;
+        };
+        if *slot {
+            continue;
+        }
         *slot = true;
         if d > max {
             return Err(fail("F_DEPTH", "Graph expression depth exceeds limit"));
@@ -140,16 +151,30 @@ fn token_budget(text: &str, max: usize) -> Result<()> {
     let mut scalar = false;
     for b in text.bytes() {
         if quoted {
-            if escaped { escaped = false; }
-            else if b == b'\\' { escaped = true; }
-            else if b == b'"' { quoted = false; }
+            if escaped {
+                escaped = false;
+            } else if b == b'\\' {
+                escaped = true;
+            } else if b == b'"' {
+                quoted = false;
+            }
             continue;
         }
         match b {
-            b'"' => { quoted = true; scalar = false; count += 1; }
-            b'[' | b']' | b'{' | b'}' | b',' | b':' => { scalar = false; count += 1; }
+            b'"' => {
+                quoted = true;
+                scalar = false;
+                count += 1;
+            }
+            b'[' | b']' | b'{' | b'}' | b',' | b':' => {
+                scalar = false;
+                count += 1;
+            }
             b if b.is_ascii_whitespace() => scalar = false,
-            _ if !scalar => { scalar = true; count += 1; }
+            _ if !scalar => {
+                scalar = true;
+                count += 1;
+            }
             _ => {}
         }
         if count > max {
@@ -174,7 +199,8 @@ pub fn compile(source: &[u8], limits: Limits) -> Result<VerifiedModule> {
         if program.0.len() >= limits.functions {
             return Err(fail("F_FUNCTIONS", "Graph function limit exceeded"));
         }
-        let record: Json = serde_json::from_str(line).map_err(|_| fail("G_JSON", "Invalid graph JSON line"))?;
+        let record: Json =
+            serde_json::from_str(line).map_err(|_| fail("G_JSON", "Invalid graph JSON line"))?;
         let [id, params, result, root, nodes] = array(&record)? else {
             return Err(shape());
         };
@@ -184,7 +210,9 @@ pub fn compile(source: &[u8], limits: Limits) -> Result<VerifiedModule> {
             return Err(fail("F_PARAMETERS", "Graph parameter limit exceeded"));
         }
         for p in params {
-            let [id, t] = array(p)? else { return Err(shape()) };
+            let [id, t] = array(p)? else {
+                return Err(shape());
+            };
             f.parameter(name(id)?, ty(t)?);
         }
         let rows = array(nodes)?;
@@ -200,13 +228,21 @@ pub fn compile(source: &[u8], limits: Limits) -> Result<VerifiedModule> {
         program.0.push(f);
     }
     axl::verify(program).map_err(|d| Error {
-        phase: "verify", code: d.code, span: None, message: d.message,
-        expected: None, expected_token: None, actual: None, core: Some(d),
+        phase: "verify",
+        code: d.code,
+        span: None,
+        message: d.message,
+        expected: None,
+        expected_token: None,
+        actual: None,
+        core: Some(d),
     })
 }
 
 impl Frontend for Exp14 {
-    fn version(&self) -> &'static str { VERSION }
+    fn version(&self) -> &'static str {
+        VERSION
+    }
     fn compile(&self, source: &[u8], label: &str, limits: Limits) -> Result<VerifiedModule> {
         if label.len() > 1024 {
             return Err(fail("F_SOURCE_LABEL", "Source label exceeds 1024 bytes"));
