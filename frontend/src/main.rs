@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 use axl::{Category, Profile};
-use axl_frontend::{Limits, SURFACE_VERSION, surface, wire};
+use axl_frontend::{Limits, SUPPORTED_SURFACES, surface, wire};
 use serde_json::{Value as Json, json};
 use std::{
     env,
@@ -57,8 +57,9 @@ fn execute(opt: &mut Options) -> Result<(), Failure> {
     let cmd = args.next().ok_or_else(usage)??;
     if cmd == "--version" && args.next().is_none() {
         return line(&format!(
-            "axl {} {SURFACE_VERSION} core@{}",
+            "axl {} {} core@{}",
             env!("CARGO_PKG_VERSION"),
+            SUPPORTED_SURFACES.join(" "),
             axl::SEMANTIC_VERSION
         ));
     }

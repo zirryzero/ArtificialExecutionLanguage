@@ -1,0 +1,3 @@
+is_even(n)=n==0?true:is_odd(n-1)
+is_odd(n)=n==0?false:is_even(n-1)
+print(is_even(8))

@@ -1,0 +1,2 @@
+div_trace(a:int,b:int):unit=(seq (print a) (print (/ a b)))
+main():unit=(@div_trace 12 3)

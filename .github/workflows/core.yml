@@ -17,6 +17,10 @@ jobs:
       - run: cargo +stable test --locked
       - run: cargo +stable test --locked --release
       - run: cargo +stable run --locked --bin axl -- run examples/factorial.axl
+      - run: cargo +stable run --locked --bin axl -- run --surface exp04@1 examples/exp04_max.axl
+      - run: cargo +stable run --locked --bin axl -- run --surface exp05@1 examples/exp05_factorial.axl
+      - run: cargo +stable run --locked --bin axl -- run --surface exp07@1 examples/exp07_max.axl
+      - run: cargo +stable run --locked --bin axl -- run --surface arbol@1 examples/arbol_factorial.axl
   corpus:
     runs-on: ubuntu-latest
     defaults:

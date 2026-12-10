@@ -1,4 +1,4 @@
-use crate::{Error, Limits, Result, Span};
+use crate::{Error, Limits, Result, Span, Syntax};
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Kind {
     Word,
@@ -17,7 +17,7 @@ impl Token {
         &source[self.span.start..self.span.end]
     }
 }
-pub(super) fn lex(s: &str, limits: Limits) -> Result<Vec<Token>> {
+pub(super) fn lex(s: &str, limits: Limits, syntax: Syntax) -> Result<Vec<Token>> {
     let bytes = s.as_bytes();
     let mut out = Vec::new();
     let mut i = 0;
@@ -101,6 +101,8 @@ pub(super) fn lex(s: &str, limits: Limits) -> Result<Vec<Token>> {
                 Kind::Symbol
             }
             b'(' | b')' | b':' | b',' | b'+' | b'-' | b'*' | b'/' | b'%' => Kind::Symbol,
+            b'?' | b';' if syntax == Syntax::Exp05 => Kind::Symbol,
+            b'@' if syntax == Syntax::Arbol => Kind::Symbol,
             _ => {
                 return Err(err(
                     "L_TOKEN",
