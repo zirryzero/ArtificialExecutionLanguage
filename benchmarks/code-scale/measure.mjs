@@ -52,9 +52,10 @@ function infix(t,lang,min=0){
  }
  return p<min?"("+s+")":s;
 }
-function prefix(t,packed=false){
- if("v" in t)return [String(t.v)];
- return [t.op==="call"?t.f:t.op==="if"?(packed?"?":"if"):t.op,...t.k.flatMap(k=>prefix(k,packed))];
+const indexedName=name=>/^f\d{4}$/.test(name)?"@"+name.slice(1):name;
+function prefix(t,packed=false,indexed=false,positional=false){
+ if("v" in t)return [positional&&t.v==="a"?"$0":String(t.v)];
+ return [t.op==="call"?(indexed?indexedName(t.f):t.f):t.op==="if"?(packed?"?":"if"):t.op,...t.k.flatMap(k=>prefix(k,packed,indexed,positional))];
 }
 function pack(tokens){
  let s="";
@@ -68,6 +69,7 @@ function program(fs,entry,lang){
  const lines=[];
  for(const [name,t] of fs){
   if(lang==="packed")lines.push(name+"/1="+pack(prefix(t,true)));
+  else if(lang==="indexed"||lang==="positional")lines.push(indexedName(name)+"/1="+pack(prefix(t,true,true,lang==="positional")));
   else if(lang==="exp07")lines.push(name+"(a)="+prefix(t).join(" "));
   else if(lang==="exp05")lines.push(name+"(a)="+infix(t,lang));
   else if(lang==="python")lines.push("def "+name+"(a):return "+infix(t,lang));
@@ -75,6 +77,7 @@ function program(fs,entry,lang){
   else throw Error(lang);
  }
  if(lang==="packed")lines.push(pack(["p",...prefix(entry,true)]));
+ else if(lang==="indexed"||lang==="positional")lines.push(pack(["p",...prefix(entry,true,true,lang==="positional")]));
  else if(lang==="exp07")lines.push("print "+prefix(entry).join(" "));
  else if(lang==="rust")lines.push('fn main(){println!("{}",'+infix(entry,lang)+");}");
  else lines.push("print("+infix(entry,lang)+")");
@@ -86,7 +89,7 @@ function add(id,group,n,fs,entry,target){
  assert.notEqual(path,null);
  const edited=new Map(fs);
  edited.set(target,replace(fs.get(target),path,7778));
- const langs=["exp05","exp07","python","rust",...(group==="dense"?["packed"]:[])];
+ const langs=["exp05","exp07","python","rust","indexed","positional",...(group==="dense"?["packed"]:[])];
  const sources={},changed={};
  for(const lang of langs){sources[lang]=program(fs,entry,lang);changed[lang]=program(edited,entry,lang);}
  const before=evaluate(entry,0,fs),after=evaluate(entry,0,edited);
@@ -148,7 +151,7 @@ for(const name of ["o200k_base","cl100k_base","p50k_base"]){
    const [oldLine,newLine]=changes[0];
    patch[lang]={full_rewrite:count(c.changed[lang]),function_replacement:count(newLine),search_replace:count(J({old:oldLine,new:newLine})),minimal_literal:count("7777->7778")};
   }
-  return {id:c.id,group:c.group,n:c.n,nodes:actual.nodes,source,patch,agent:{surface:actual.surface,edit_request:count(actual.edit_request),edit_reply:count(actual.edit_reply),inspection_request:actual.inspection_requests.reduce((s,x)=>s+count(x),0),inspection_reply:actual.inspection_replies.reduce((s,x)=>s+count(x),0),inspection_calls:actual.inspection_requests.length,full_repair_exchange:[...actual.inspection_requests,...actual.inspection_replies,actual.edit_request,actual.edit_reply].reduce((s,x)=>s+count(x),0)}};
+  return {id:c.id,group:c.group,n:c.n,nodes:actual.nodes,source,patch,agent:{surface:actual.surface,edit_request:count(actual.edit_request),edit_reply:count(actual.edit_reply),inspection_request:actual.inspection_requests.reduce((s,x)=>s+count(x),0),inspection_reply:actual.inspection_replies.reduce((s,x)=>s+count(x),0),inspection_calls:actual.inspection_requests.length,compact_find_exchange:actual.find_exchange.reduce((s,x)=>s+count(x),0),compact_path_exchange:actual.path_exchange.reduce((s,x)=>s+count(x),0),compact_direct_path:actual.direct_path_exchange.reduce((s,x)=>s+count(x),0),full_repair_exchange:[...actual.inspection_requests,...actual.inspection_replies,actual.edit_request,actual.edit_reply].reduce((s,x)=>s+count(x),0)}};
  });
 }
 console.log(JSON.stringify(output,null,2));

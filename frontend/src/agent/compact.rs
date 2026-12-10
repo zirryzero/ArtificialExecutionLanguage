@@ -2,7 +2,7 @@
 use super::{MAX_COMMAND_BYTES, command as legacy};
 use axl::{
     FunctionId, Profile,
-    edit::{EditNodeId, EditSession},
+    edit::{EditNodeId, EditSession, NodeKind},
 };
 use serde_json::{Value as Json, json};
 
@@ -62,6 +62,50 @@ fn inspect(session: &mut EditSession, id: EditNodeId, profile: Profile) -> Strin
     success(json!([id.0, ty, kind, r["data"], r["children"]]))
 }
 
+fn find_literal(session: &EditSession, raw: &str) -> String {
+    let mut fields = raw.splitn(3, ' ');
+    let (Some(rev), Some(name), Some(payload)) =
+        (fields.next(), fields.next(), fields.next())
+    else {
+        return error("A_COMMAND");
+    };
+    if rev.parse::<u64>().ok() != Some(session.revision()) {
+        return error("E_STALE");
+    }
+    let Ok(args) = crate::wire::arguments(&format!("[{payload}]"), 1) else {
+        return error("A_PAYLOAD");
+    };
+    let [value] = args.as_slice() else {
+        return error("A_PAYLOAD");
+    };
+    let Some(root) = session.root(&FunctionId::from(name)) else {
+        return error("A_FUNCTION");
+    };
+    let mut work = vec![root];
+    let mut found = None;
+    let mut visited = 0;
+    while let Some(id) = work.pop() {
+        visited += 1;
+        if visited > 50_000 {
+            return error("E_NODE_LIMIT");
+        }
+        let Some(view) = session.inspect(id) else {
+            return error("E_NODE");
+        };
+        if matches!(view.kind, NodeKind::Literal(ref v) if v == value) {
+            if found.is_some() {
+                return error("E_AMBIGUOUS");
+            }
+            found = Some(id);
+        }
+        work.extend(view.children);
+    }
+    match found {
+        Some(id) => success(json!(id.0)),
+        None => error("E_NODE"),
+    }
+}
+
 fn mutation(session: &mut EditSession, request: &str, profile: Profile) -> String {
     let r = legacy(session, request, profile);
     if r["status"] == "ok" {
@@ -89,6 +133,9 @@ pub fn command(session: &mut EditSession, request: &str, profile: Profile) -> St
             session.revision().to_string(),
             session.node_count()
         ]));
+    }
+    if let Some(raw) = body.strip_prefix("find ") {
+        return find_literal(session, raw);
     }
     if let Some(raw) = body.strip_prefix("i ") {
         return match raw.parse::<usize>() {

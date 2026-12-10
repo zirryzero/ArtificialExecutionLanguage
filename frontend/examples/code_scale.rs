@@ -10,6 +10,7 @@ fn compile(surface: &str, source: &str) -> axl::VerifiedModule {
         "exp05" => Exp05.compile(source.as_bytes(), "benchmark", limits),
         "exp07" => Exp07.compile(source.as_bytes(), "benchmark", limits),
         "packed" => packed::compile(source.as_bytes(), limits),
+        "indexed" | "positional" => packed::compile_v2(source.as_bytes(), limits),
         _ => panic!("unknown surface"),
     };
     result.unwrap_or_else(|e| panic!("{surface}: {e:?}"))
@@ -37,7 +38,7 @@ fn main() {
             "exp05"
         };
         let mut session = None;
-        for surface in ["exp05", "exp07", "packed"] {
+        for surface in ["exp05", "exp07", "packed", "indexed", "positional"] {
             let Some(source) = c["sources"][surface].as_str() else {
                 continue;
             };
@@ -91,6 +92,41 @@ fn main() {
         check(session.module(), after);
         assert_eq!(
             session.module().canonical_json(),
+            *changed_canonical.as_ref().unwrap()
+        );
+        assert_eq!(session.node_count(), nodes);
+        // Repeat on the actual original revision, not a synthetic reply.
+        session.rollback(1).unwrap();
+        check(session.module(), before);
+        let target = c["target"].as_str().unwrap();
+        let find_request = format!("x find 2 {target} 7777");
+        let find_reply = agent::compact::command(&mut session, &find_request, profile);
+        assert_eq!(find_reply, format!("={id}"));
+        let compact_patch = format!("x p 2 {id} 7778");
+        let compact_reply = agent::compact::command(&mut session, &compact_patch, profile);
+        assert_eq!(compact_reply, "=\"3\"");
+        check(session.module(), after);
+        assert_eq!(
+            session.module().canonical_json(),
+            *changed_canonical.as_ref().unwrap()
+        );
+        session.rollback(3).unwrap();
+        let path = c["path"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(Json::to_string)
+            .collect::<Vec<_>>()
+            .join(".");
+        let path_request = format!("x at {target} {path}");
+        let path_reply = agent::compact::command(&mut session, &path_request, profile);
+        assert!(path_reply.starts_with(&format!("=[{id},")));
+        let path_patch = format!("x pa 4 {target} {path} 7778");
+        let path_patch_reply = agent::compact::command(&mut session, &path_patch, profile);
+        assert_eq!(path_patch_reply, "=\"5\"");
+        check(session.module(), after);
+        assert_eq!(
+            session.module().canonical_json(),
             changed_canonical.unwrap()
         );
         assert_eq!(session.node_count(), nodes);
@@ -98,7 +134,10 @@ fn main() {
             "id":c["id"],"nodes":nodes,"surfaces":surfaces,
             "before":before,"after":after,"surface":preferred,
             "inspection_requests":requests,"inspection_replies":replies,
-            "edit_request":edit_request,"edit_reply":edit_reply.to_string()
+            "edit_request":edit_request,"edit_reply":edit_reply.to_string(),
+            "find_exchange":[find_request,find_reply,compact_patch,compact_reply],
+            "path_exchange":[path_request,path_reply,path_patch,path_patch_reply],
+            "direct_path_exchange":[path_patch,path_patch_reply]
         }));
     }
     println!("{}", json!(reports));
