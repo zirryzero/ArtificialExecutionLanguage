@@ -1,5 +1,9 @@
 # AXL — Artificial Execution Language
 
+**Created and founded by [zirryzero](https://github.com/zirryzero) · 2026**
+
+Proyecto original de zirryzero, creador y fundador de AXL.
+
 AXL estudia el coste total de generar, verificar y modificar programas mediante agentes de IA. **La fase 1 entrega una biblioteca Rust para construir y ejecutar programas a partir de IR tipada.** El contrato observable incluye el valor devuelto, la salida UTF-8 y cualquier trampa. El intérprete funciona localmente y el programa puede ejecutarse sin un modelo.
 
 ## Ejecutar un archivo AXL
@@ -48,3 +52,7 @@ La suite local incluye oráculos aritméticos, programas malformados, efectos ba
 Las cinco candidatas continúan en evaluación. Sus gramáticas, corpus, investigación y 126 observaciones originales están disponibles para reproducir el ensayo. El experimento separado de entrada implícita reduce de 124 a 100 tokens los seis programas infijos con `o200k_base`. La entrada semántica de esta versión sigue siendo `main():unit`. [Laboratorio](benchmarks/README.md) · [Candidatas](docs/candidates.md) · [EBNF](docs/grammar.ebnf) · [Fuentes](docs/research.md) · [Plan experimental](docs/plan.md)
 
 La selección de una sintaxis definitiva sigue abierta. La hoja de ruta de frontends figura en el informe de fase 2A.
+
+## Autoría y licencia
+
+AXL fue concebido y fundado por [zirryzero](https://github.com/zirryzero) en 2026. El proyecto reconoce las aportaciones de sus colaboradores y se distribuye bajo la [licencia MIT](LICENSE).
