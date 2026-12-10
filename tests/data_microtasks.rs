@@ -34,10 +34,7 @@ fn json_operations_distinguish_missing_from_null_and_preserve_integers() {
         execute(r#"stringify [{"b":2,"a":1}]"#).unwrap(),
         json!("{\"a\":1,\"b\":2}")
     );
-    assert_eq!(
-        execute(r#"get [{"x":1},"x"]"#).unwrap_err().code,
-        "D_PATH"
-    );
+    assert_eq!(execute(r#"get [{"x":1},"x"]"#).unwrap_err().code, "D_PATH");
     assert_eq!(
         execute(r#"get [{"~2":1},"/~2"]"#).unwrap_err().code,
         "D_PATH"
@@ -90,10 +87,7 @@ fn text_operations_preserve_unicode_and_empty_fields() {
         json!(true)
     );
     assert_eq!(execute(r#"length ["a🌎"]"#).unwrap(), json!(2));
-    assert_eq!(
-        execute(r#"split ["a",""]"#).unwrap_err().code,
-        "D_EMPTY"
-    );
+    assert_eq!(execute(r#"split ["a",""]"#).unwrap_err().code, "D_EMPTY");
     assert_eq!(
         execute(r#"replace ["a","","b"]"#).unwrap_err().code,
         "D_EMPTY"
@@ -108,9 +102,7 @@ fn pipeline_errors_are_localized_and_no_partial_value_is_returned() {
     assert_eq!(bad["stage"], 1);
     assert!(bad.get("value").is_none());
     assert_eq!(
-        execute(r#"pipe [42,[["assert",41]]]"#)
-            .unwrap_err()
-            .code,
+        execute(r#"pipe [42,[["assert",41]]]"#).unwrap_err().code,
         "D_ASSERT"
     );
     assert_eq!(
@@ -137,7 +129,10 @@ fn limits_reject_amplification_depth_and_stage_count() {
     let stages = vec![json!(["assert", 1]); MAX_STAGES + 1];
     let request = format!("pipe {}", json!([1, stages]));
     assert_eq!(execute(&request).unwrap_err().code, "D_LIMIT");
-    let request = format!("replace {}", json!(["a".repeat(1000), "a", "z".repeat(100)]));
+    let request = format!(
+        "replace {}",
+        json!(["a".repeat(1000), "a", "z".repeat(100)])
+    );
     assert_eq!(execute(&request).unwrap_err().code, "D_LIMIT");
     let request = format!("split {}", json!([",".repeat(MAX_NODES), ","]));
     assert_eq!(execute(&request).unwrap_err().code, "D_LIMIT");

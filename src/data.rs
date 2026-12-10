@@ -122,9 +122,7 @@ fn apply(op: &str, args: &[Json]) -> Result<Json> {
         ("set" | "json.set", [v, path, replacement]) => {
             let path = pointer(path)?;
             let mut value = v.clone();
-            *value
-                .pointer_mut(path)
-                .ok_or_else(|| error("D_MISSING"))? = replacement.clone();
+            *value.pointer_mut(path).ok_or_else(|| error("D_MISSING"))? = replacement.clone();
             value
         }
         ("select" | "list.select", [v, path]) => {
@@ -147,10 +145,7 @@ fn apply(op: &str, args: &[Json]) -> Result<Json> {
             Json::Array(result)
         }
         ("sort" | "list.sort", [v]) => {
-            let mut values = list(v)?
-                .iter()
-                .map(integer)
-                .collect::<Result<Vec<_>>>()?;
+            let mut values = list(v)?.iter().map(integer).collect::<Result<Vec<_>>>()?;
             values.sort_unstable();
             json!(values)
         }
@@ -322,6 +317,8 @@ pub fn execute(request: &str) -> Result<Json> {
 pub fn reply(request: &str) -> Json {
     match execute(request) {
         Ok(value) => json!({"schema":1,"protocol":VERSION,"status":"ok","value":value}),
-        Err(e) => json!({"schema":1,"protocol":VERSION,"status":"error","code":e.code,"stage":e.stage}),
+        Err(e) => {
+            json!({"schema":1,"protocol":VERSION,"status":"error","code":e.code,"stage":e.stage})
+        }
     }
 }

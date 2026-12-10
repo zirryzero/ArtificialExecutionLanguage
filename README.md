@@ -49,7 +49,7 @@ Five interchangeable representations share the same semantics:
 
 Current: source → frontend → typed IR → independent verification → interpreter.
 
-Target: agent → compact protocol → revisioned node engine → local repair → verified execution → reusable pure results when safe. Direct node patches and incremental execution are design goals, not current CLI commands.
+Experimental agent: compact source → revisioned node engine → local repair → verified execution → bounded pure-call reuse. Use `axl-agent` for these operations. `axl-data` provides separate bounded data pipelines. First-class data IR and broader incremental execution remain future work.
 
 ## Evidence
 

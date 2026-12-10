@@ -49,7 +49,7 @@ Cinco representaciones intercambiables comparten la misma semántica:
 
 Actual: fuente → frontend → IR tipada → verificación independiente → intérprete.
 
-Objetivo: agente → protocolo compacto → motor de nodos con revisiones → reparación localizada → ejecución verificada → resultados puros reutilizables cuando sea seguro. Los parches directos y la ejecución incremental son metas de diseño, no comandos actuales del CLI.
+Agente experimental: fuente compacta → motor de nodos con revisiones → reparación localizada → ejecución verificada → reutilización acotada de llamadas puras. Usa `axl-agent` para estas operaciones. `axl-data` ofrece pipelines de datos acotados y separados. Los datos de primera clase en la IR y una ejecución incremental más amplia siguen siendo trabajo futuro.
 
 ## Evidencia
 
