@@ -1,4 +1,7 @@
+mod memo;
 use crate::*;
+pub(crate) use memo::MemoCache;
+pub use memo::{CacheStats, IncrementalOutcome};
 use serde_json::json;
 use std::{borrow::Cow, collections::BTreeMap, io::Write};
 
@@ -43,6 +46,16 @@ impl VerifiedModule {
     }
     /// Invoke a verified function as the initial frame. Arguments are host values.
     pub fn invoke(&self, id: &FunctionId, args: &[Value], profile: Profile) -> Outcome {
+        self.execute(id, args, profile, None).outcome
+    }
+
+    pub(crate) fn execute(
+        &self,
+        id: &FunctionId,
+        args: &[Value],
+        profile: Profile,
+        cache: Option<&mut MemoCache>,
+    ) -> IncrementalOutcome {
         let mut machine = Machine {
             module: self,
             profile,
@@ -51,6 +64,8 @@ impl VerifiedModule {
             frames: vec![],
             work: vec![],
             values: vec![],
+            cache,
+            stats: CacheStats::default(),
         };
         let result = machine.start(id, args).map_err(|mut d| {
             if d.subject.is_none() {
@@ -58,12 +73,17 @@ impl VerifiedModule {
             }
             d
         });
-        Outcome {
-            semantic_version: SEMANTIC_VERSION,
-            profile,
-            fuel_used: machine.used,
-            output: machine.output,
-            result,
+        machine.stats.evaluated_nodes = machine.used - machine.stats.reused_nodes;
+        machine.stats.entries = machine.cache.as_ref().map_or(0, |cache| cache.len());
+        IncrementalOutcome {
+            outcome: Outcome {
+                semantic_version: SEMANTIC_VERSION,
+                profile,
+                fuel_used: machine.used,
+                output: machine.output,
+                result,
+            },
+            stats: machine.stats,
         }
     }
 }
@@ -71,6 +91,9 @@ impl VerifiedModule {
 struct Frame<'a> {
     fun: &'a Function,
     locals: BTreeMap<&'a BindingId, Value>,
+    key: Option<memo::Key>,
+    start_fuel: u64,
+    peak_depth: usize,
 }
 enum Task {
     Enter(NodeId),
@@ -83,7 +106,7 @@ enum Task {
     Discard,
     Return,
 }
-struct Machine<'a> {
+struct Machine<'a, 'c> {
     module: &'a VerifiedModule,
     profile: Profile,
     used: u64,
@@ -91,11 +114,13 @@ struct Machine<'a> {
     frames: Vec<Frame<'a>>,
     work: Vec<Task>,
     values: Vec<Value>,
+    cache: Option<&'c mut MemoCache>,
+    stats: CacheStats,
 }
 fn resource(code: &'static str, message: &'static str) -> Box<Diagnostic> {
     Diagnostic::new(Category::Resource, code, message)
 }
-impl<'a> Machine<'a> {
+impl<'a> Machine<'a, '_> {
     fn start(&mut self, id: &FunctionId, args: &[Value]) -> Checked<Value> {
         let fun = self.module.functions().get(id).ok_or_else(|| {
             Diagnostic::new(Category::Host, "H_FUNCTION", "Unknown invocation target")
@@ -115,7 +140,7 @@ impl<'a> Machine<'a> {
                 return Err(d);
             }
         }
-        self.frame(fun, args.iter().cloned())?;
+        self.frame(fun, args.to_vec())?;
         while let Some(task) = self.work.pop() {
             let frame = self.frames.last().expect("task belongs to active frame");
             let f = frame.fun;
@@ -159,7 +184,7 @@ impl<'a> Machine<'a> {
                             .extend([Task::Arguments(i, n + 1), Task::Enter(arg)]);
                     } else {
                         let values = self.values.split_off(self.values.len() - args.len());
-                        self.frame(&self.module.functions()[target], values.into_iter())
+                        self.frame(&self.module.functions()[target], values)
                             .map_err(|d| located(f, i, d))?;
                     }
                 }
@@ -193,20 +218,63 @@ impl<'a> Machine<'a> {
                     self.pop();
                 }
                 Task::Return => {
-                    self.frames.pop();
+                    self.finish_frame();
                 }
             }
         }
         Ok(self.pop())
     }
-    fn frame(&mut self, fun: &'a Function, args: impl Iterator<Item = Value>) -> Checked<()> {
-        if self.frames.len() >= self.profile.max_frames {
+    fn frame(&mut self, fun: &'a Function, args: Vec<Value>) -> Checked<()> {
+        let depth = self.frames.len();
+        if depth >= self.profile.max_frames {
             return Err(resource("R_DEPTH", "Active frame limit exhausted"));
         }
+        let key = self.cache.as_ref().and_then(|cache| cache.key(fun, &args));
+        if let Some(key) = &key {
+            if let Some(entry) = self.cache.as_ref().and_then(|cache| cache.get(key))
+                && entry.fuel <= self.profile.fuel - self.used
+                && entry.frames <= self.profile.max_frames - depth
+            {
+                self.used += entry.fuel;
+                self.stats.reused_nodes += entry.fuel;
+                self.stats.hits += 1;
+                if let Some(parent) = self.frames.last_mut() {
+                    parent.peak_depth = parent.peak_depth.max(depth + entry.frames);
+                }
+                self.values.push(entry.value.clone());
+                return Ok(());
+            }
+            self.stats.misses += 1;
+        }
         let locals = fun.params.iter().map(|(id, _)| id).zip(args).collect();
-        self.frames.push(Frame { fun, locals });
+        self.frames.push(Frame {
+            fun,
+            locals,
+            key,
+            start_fuel: self.used,
+            peak_depth: depth + 1,
+        });
         self.work.extend([Task::Return, Task::Enter(fun.root)]);
         Ok(())
+    }
+
+    fn finish_frame(&mut self) {
+        let frame = self.frames.pop().expect("active frame");
+        if let Some(parent) = self.frames.last_mut() {
+            parent.peak_depth = parent.peak_depth.max(frame.peak_depth);
+        }
+        if let Some(key) = frame.key
+            && let Some(cache) = self.cache.as_mut()
+        {
+            cache.insert(
+                key,
+                memo::Entry {
+                    value: self.values.last().expect("verified return value").clone(),
+                    fuel: self.used - frame.start_fuel,
+                    frames: frame.peak_depth - self.frames.len(),
+                },
+            );
+        }
     }
     fn pop(&mut self) -> Value {
         self.values.pop().expect("verified operand")

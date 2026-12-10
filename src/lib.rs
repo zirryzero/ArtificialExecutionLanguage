@@ -29,6 +29,6 @@ mod verify;
 
 pub use diagnostic::*;
 pub use ir::*;
-pub use runtime::{Outcome, Profile};
+pub use runtime::{CacheStats, IncrementalOutcome, Outcome, Profile};
 pub use verify::{VerifiedModule, verify};
 pub const SEMANTIC_VERSION: u32 = 1;

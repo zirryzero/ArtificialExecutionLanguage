@@ -14,7 +14,7 @@ fn binding(id: &BindingId) -> Json {
     json!(["bind", id.function.0.as_ref(), id.name.as_ref()])
 }
 
-fn function(f: &Function) -> Json {
+pub(crate) fn function(f: &Function) -> Json {
     let mut order = Vec::with_capacity(f.nodes.len());
     let mut number = vec![0; f.nodes.len()];
     let mut pending = vec![f.root];
