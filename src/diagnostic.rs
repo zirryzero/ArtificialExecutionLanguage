@@ -1,86 +1,91 @@
-use std::fmt;
+use crate::{FunctionId, Type};
+use serde_json::{Value as Json, json};
+use std::{fmt, ops::Range, rc::Rc};
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub struct Span {
-    pub start: usize,
-    pub end: usize,
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Origin {
+    source: Rc<str>,
+    start: usize,
+    end: usize,
 }
-
-impl Span {
-    pub(crate) fn through(self, other: Self) -> Self {
-        Self { start: self.start, end: other.end }
+impl Origin {
+    /// Offsets are half-open UTF-8 byte boundaries within the supplied source.
+    pub fn new(source: &str, text: &str, range: Range<usize>) -> Option<Self> {
+        text.get(range.clone())?;
+        Some(Self {
+            source: source.into(),
+            start: range.start,
+            end: range.end,
+        })
+    }
+    pub fn range(&self) -> Range<usize> {
+        self.start..self.end
+    }
+    pub fn source(&self) -> &str {
+        &self.source
     }
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum Phase {
-    Lex,
-    Parse,
-    Semantic,
-    Runtime,
-    Cli,
+pub enum Category {
+    Verification,
+    Trap,
+    Resource,
+    Host,
 }
-
-impl Phase {
+impl Category {
     fn name(self) -> &'static str {
         match self {
-            Self::Lex => "lex",
-            Self::Parse => "parse",
-            Self::Semantic => "semantic",
-            Self::Runtime => "runtime",
-            Self::Cli => "cli",
+            Self::Verification => "verification",
+            Self::Trap => "trap",
+            Self::Resource => "resource",
+            Self::Host => "host",
         }
     }
 }
-
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Diagnostic {
     pub code: &'static str,
-    pub phase: Phase,
-    pub message: String,
-    pub span: Option<Span>,
+    pub category: Category,
+    pub subject: Option<FunctionId>,
+    pub origin: Option<Origin>,
+    pub expected: Vec<Type>,
+    pub actual: Option<Type>,
+    pub detail: Json,
+    pub message: &'static str,
 }
+
+pub type Checked<T> = Result<T, Box<Diagnostic>>;
 
 impl Diagnostic {
-    pub fn new(phase: Phase, code: &'static str, message: impl Into<String>, span: impl Into<Option<Span>>) -> Self {
-        Self { phase, code, message: message.into(), span: span.into() }
+    pub(crate) fn new(category: Category, code: &'static str, message: &'static str) -> Box<Self> {
+        Box::new(Self {
+            category,
+            code,
+            message,
+            subject: None,
+            origin: None,
+            expected: vec![],
+            actual: None,
+            detail: Json::Null,
+        })
     }
-
-    pub fn to_json(&self, path: Option<&str>) -> String {
-        let path = path.map_or_else(|| "null".into(), json_string);
-        let span = self.span.map_or_else(
-            || "null".into(),
-            |s| format!("{{\"start\":{},\"end\":{}}}", s.start, s.end),
-        );
-        format!(
-            "{{\"schema_version\":1,\"severity\":\"error\",\"phase\":{},\"code\":{},\"message\":{},\"path\":{},\"span\":{}}}",
-            json_string(self.phase.name()), json_string(self.code), json_string(&self.message), path, span
-        )
+    pub fn to_json(&self) -> Json {
+        let phase = match self.category {
+            Category::Verification => "verify",
+            Category::Trap | Category::Resource => "runtime",
+            Category::Host => "host",
+        };
+        json!({"schema":1,"code":self.code,"phase":phase,"category":self.category.name(),"severity":"error",
+            "subject":self.subject.as_ref().map(|f|json!(["fn",f.0.as_ref()])),
+            "span":self.origin.as_ref().map(|s|json!({"source":s.source(),"start":s.start,"end":s.end})),
+            "expected":self.expected.iter().map(|t|t.name()).collect::<Vec<_>>(),"actual":self.actual.map(Type::name),
+            "detail":self.detail,"message":self.message})
     }
 }
-
 impl fmt::Display for Diagnostic {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{} [{}]: {}", self.phase.name(), self.code, self.message)
+        write!(f, "{}: {}", self.code, self.message)
     }
 }
-
 impl std::error::Error for Diagnostic {}
-
-pub(crate) fn json_string(value: &str) -> String {
-    use std::fmt::Write;
-    let mut result = String::from("\"");
-    for ch in value.chars() {
-        match ch {
-            '"' => result.push_str("\\\""),
-            '\\' => result.push_str("\\\\"),
-            '\n' => result.push_str("\\n"),
-            '\r' => result.push_str("\\r"),
-            '\t' => result.push_str("\\t"),
-            ch if ch <= '\u{1f}' => write!(result, "\\u{:04x}", u32::from(ch)).unwrap(),
-            ch => result.push(ch),
-        }
-    }
-    result.push('"');
-    result
-}

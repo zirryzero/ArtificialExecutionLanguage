@@ -37,3 +37,9 @@ Para comprobar el resultado guardado, basta ejecutar `npm ci --ignore-scripts` y
 - `corpus.json` conserva la descripción, la salida esperada y la cadena fuente exacta. Se tokeniza el valor del campo una vez decodificado el JSON, con LF internos, sin salto final, tokens especiales, delimitadores de chat, instrucciones ni prompt.
 - `results.json` conserva versión de Node, integridad del paquete, codificaciones, sumas y registros individuales con SHA-256 del texto, bytes y tokens. El hash del corpus se calcula sobre su representación JSON compacta en orden de inserción para no depender de CRLF en el archivo contenedor.
 - `measure.mjs` valida las variantes, comprueba la decodificación y recalcula los resultados desde los textos guardados. `--verify` compara con la corrida archivada sin escribir. En la fase de generación, el esquema se extenderá con el manifiesto definido en el [plan experimental](../docs/plan.md).
+
+## Ensayo separado de entrada implícita
+
+Con las dependencias instaladas, ejecutar `node implicit-entry.mjs --verify` en este directorio. Para regenerar el resultado, ejecutar `node implicit-entry.mjs`. El script exige exactamente una cabecera `main():unit=` al principio de una línea por programa infijo, quita solo esa cabecera y vuelve a tokenizar el programa completo con `o200k_base`. Conserva las funciones auxiliares y sus saltos de línea.
+
+Resultado local: 124 tokens antes y 100 después, una reducción de 24/124 (19,35 %) en este corpus. Cada una de las seis parejas ahorra cuatro tokens. El archivo de resultados incluye las fuentes transformadas, hashes de entrada, integridad del paquete y conteos individuales. Se midió una transformación de textos de referencia; el núcleo implementado requiere `main():unit`. [Datos del ensayo](implicit-entry.json)

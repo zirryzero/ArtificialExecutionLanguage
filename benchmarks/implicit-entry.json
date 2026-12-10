@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "mode": "fixed_corpus_ablation",
+  "corpus_sha256": "2149ed8884ac382b9068a9280c93f8f3a254cef82ae6831693ae3b2ba60b8fe8",
+  "tokenizer": "js-tiktoken",
+  "version": "1.0.21",
+  "integrity": "sha512-biOj/6M5qdgx5TKjDnFT1ymSpM5tbd3ylwDtrQvFQSu0Z7bBYko2dF+W/aUkXUPuk6IVpRxk/3Q2sHOzGlS36g==",
+  "encoding": "o200k_base",
+  "rows": [
+    {
+      "case": "literal",
+      "source_sha256": "f1401e2cd76ee15c33288c7749e90c80cf7866fd71aa5b141681e2fa3ceddb41",
+      "hypothetical_source": "print(\"mañana\")",
+      "explicit": 9,
+      "implicit": 5
+    },
+    {
+      "case": "precedencia",
+      "source_sha256": "4cc672ed326ddf490d5b03233db4435f2c433ea337b229ad6ec789daa6a2e9a0",
+      "hypothetical_source": "print(2+3*4)",
+      "explicit": 12,
+      "implicit": 8
+    },
+    {
+      "case": "eleccion",
+      "source_sha256": "98b38d029db16197222e462c24a43f867e478608c4f0b48886eba73ee83934c1",
+      "hypothetical_source": "max(a:int,b:int):int=if(a>b,a,b)\nprint(max(4,9))",
+      "explicit": 25,
+      "implicit": 21
+    },
+    {
+      "case": "recursion",
+      "source_sha256": "615567df7071aecb7dbb6900a5ee5d70f5a6cefcc543128345500081c34468d4",
+      "hypothetical_source": "fact(n:int):int=if(n<=1,1,n*fact(n-1))\nprint(fact(5))",
+      "explicit": 29,
+      "implicit": 25
+    },
+    {
+      "case": "alcance",
+      "source_sha256": "38cd380111c5e389d52a25ca208f34dd6da08b231e32f78ab74390563f0fccfa",
+      "hypothetical_source": "let(x,2+3,seq(print(x),print(x*2)))",
+      "explicit": 20,
+      "implicit": 16
+    },
+    {
+      "case": "cortocircuito",
+      "source_sha256": "4f27a667dc1331b500232a82c7fef0f2f4f4a3ac3586e475801bb2c02869ab99",
+      "hypothetical_source": "check(n:int):str=if(n==0||10/n>1,\"sí\",\"no\")\nprint(check(0))",
+      "explicit": 29,
+      "implicit": 25
+    }
+  ],
+  "totals": {
+    "explicit": 124,
+    "implicit": 100
+  }
+}

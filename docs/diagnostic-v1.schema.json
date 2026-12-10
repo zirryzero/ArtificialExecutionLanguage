@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AXL diagnostic v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "severity",
+    "category",
+    "code",
+    "phase",
+    "subject",
+    "span",
+    "expected",
+    "actual",
+    "detail",
+    "message"
+  ],
+  "$defs": {
+    "type": {
+      "enum": [
+        "int",
+        "bool",
+        "str",
+        "unit"
+      ]
+    }
+  },
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "severity": {
+      "const": "error"
+    },
+    "category": {
+      "enum": [
+        "verification",
+        "trap",
+        "resource",
+        "host"
+      ]
+    },
+    "code": {
+      "enum": [
+        "V_ID",
+        "V_DUP_FUNCTION",
+        "V_MAIN",
+        "V_ENTRY",
+        "V_INDEX",
+        "V_REVISIT",
+        "V_ORPHAN",
+        "V_ORIGIN",
+        "V_BIND_ID",
+        "V_DUP_BIND",
+        "V_REF",
+        "V_CALLEE",
+        "V_ARITY",
+        "T_ARGUMENT",
+        "T_CONDITION",
+        "T_BRANCH",
+        "T_SEQUENCE",
+        "T_OPERAND",
+        "T_ANNOTATION",
+        "T_RESULT",
+        "R_OVERFLOW",
+        "R_ZERO",
+        "R_FUEL",
+        "R_OUTPUT",
+        "R_DEPTH",
+        "H_ARITY",
+        "H_TYPE",
+        "H_FUNCTION",
+        "H_WRITE"
+      ]
+    },
+    "phase": {
+      "enum": [
+        "verify",
+        "runtime",
+        "host"
+      ]
+    },
+    "subject": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "const": "fn"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      ]
+    },
+    "span": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source",
+            "start",
+            "end"
+          ],
+          "properties": {
+            "source": {
+              "type": "string"
+            },
+            "start": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "end": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      ]
+    },
+    "expected": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/type"
+      }
+    },
+    "actual": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/type"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "message": {
+      "type": "string"
+    },
+    "detail": {
+      "type": [
+        "null",
+        "object"
+      ]
+    }
+  }
+}
