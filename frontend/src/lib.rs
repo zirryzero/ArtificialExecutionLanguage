@@ -1,8 +1,10 @@
 #![forbid(unsafe_code)]
 //! Reference and experimental frontends; the core has no dependency on this crate.
+pub mod agent;
 mod infer;
 mod lex;
 mod lower;
+pub mod packed;
 mod parse;
 pub mod wire;
 use axl::{Type, VerifiedModule};
