@@ -3,69 +3,15 @@ use axl_frontend::{Exp05, Frontend, Limits, agent, packed};
 
 #[test]
 fn ten_measured_packed_programs_match_renamed_exp05() {
-    let cases = [
-        (
-            "arith_weighted_let",
-            "f/3=l:d++a b c-+*d2*a3c\np f3 4 5",
-            "f(a,b,c)=d=a+b+c;d*2+a*3-c\nprint(f(3,4,5))",
-            "28\n",
-        ),
-        (
-            "bool_leap_year",
-            "f/1=||&&==%a4 0!=%a100 0==%a400 0\np f2024",
-            "f(a)=a%4==0&&a%100!=0||a%400==0\nprint(f(2024))",
-            "true\n",
-        ),
-        (
-            "cond_grade_band",
-            "f/1=?>=a90\"A\"?>=a80\"B\"?>=a70\"C\"?>=a60\"D\"\"F\"\np f84",
-            "f(a)=a>=90?\"A\":a>=80?\"B\":a>=70?\"C\":a>=60?\"D\":\"F\"\nprint(f(84))",
-            "B\n",
-        ),
-        (
-            "fn_max3_composed",
-            "f/2=?>a b a b\ng/3=f f a b c\np g4 9 7",
-            "f(a,b)=a>b?a:b\ng(a,b,c)=f(f(a,b),c)\nprint(g(4,9,7))",
-            "9\n",
-        ),
-        (
-            "rec_factorial",
-            "f/1=?<=a1 1*a f-a1\np f6",
-            "f(a)=a<=1?1:a*f(a-1)\nprint(f(6))",
-            "720\n",
-        ),
-        (
-            "rec_mutual_even_odd",
-            "f/1=?==a0true g-a1\ng/1=?==a0false f-a1\np f8",
-            "f(a)=a==0?true:g(a-1)\ng(a)=a==0?false:f(a-1)\nprint(f(8))",
-            "true\n",
-        ),
-        (
-            "str_http_status_label",
-            "f/1=?==a200\"ok\"?==a404\"not_found\"?==a500\"error\"\"other\"\np f404",
-            "f(a)=a==200?\"ok\":a==404?\"not_found\":a==500?\"error\":\"other\"\nprint(f(404))",
-            "not_found\n",
-        ),
-        (
-            "algo_gcd_euclid",
-            "f/2=?==b0a f b%a b\np f48 18",
-            "f(a,b)=b==0?a:f(b,a%b)\nprint(f(48,18))",
-            "6\n",
-        ),
-        (
-            "err_safe_div_sentinel",
-            "f/3=?||==b0&&==a-9223372036854775808==b-1c/a b\np f10 0-1",
-            "f(a,b,c)=b==0||a==-9223372036854775808&&b==-1?c:a/b\nprint(f(10,0,-1))",
-            "-1\n",
-        ),
-        (
-            "mod_signature_add_param",
-            "f/2=*a b\ng/2=+f a b f+a1b\np g4 3",
-            "f(a,b)=a*b\ng(a,b)=f(a,b)+f(a+1,b)\nprint(g(4,3))",
-            "27\n",
-        ),
-    ];
-    for (id, compact, infix, expected) in cases {
+    let cases: serde_json::Value =
+        serde_json::from_str(include_str!("../../benchmarks/phase4c/cases.json")).unwrap();
+    let cases = cases.as_array().unwrap();
+    assert_eq!(cases.len(), 10);
+    for case in cases {
+        let id = case["id"].as_str().unwrap();
+        let compact = case["packed"].as_str().unwrap();
+        let infix = case["renamed_exp05"].as_str().unwrap();
+        let expected = case["expected"].as_str().unwrap();
         let candidate = packed::compile(compact.as_bytes(), Limits::default())
             .unwrap_or_else(|e| panic!("{id}: {e:?}"));
         let control = Exp05
@@ -134,4 +80,37 @@ fn compact_patch_repair_stale_rejection_and_undo() {
     assert_eq!(undo["rev"], "2");
     let run = agent::command(&mut s, "r", Profile::default());
     assert_eq!(run["code"], "R_ZERO");
+}
+
+#[test]
+fn agent_binary_keeps_session_across_requests() {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+
+    let path =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../examples/packed_repair.axl");
+    let mut child = Command::new(env!("CARGO_BIN_EXE_axl-agent"))
+        .arg(path)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(b"r\ni 2\np 0 4 3\nr\nq\n")
+        .unwrap();
+    let out = child.wait_with_output().unwrap();
+    assert!(out.status.success());
+    let stdout = String::from_utf8(out.stdout).unwrap();
+    let replies: Vec<serde_json::Value> = stdout
+        .lines()
+        .map(|line| serde_json::from_str(line).unwrap())
+        .collect();
+    assert_eq!(replies.len(), 4);
+    assert_eq!(replies[0]["code"], "R_ZERO");
+    assert_eq!(replies[1]["children"][1], 4);
+    assert_eq!(replies[2]["rev"], "1");
+    assert_eq!(replies[3]["output"], "4\n");
 }
