@@ -1,6 +1,14 @@
 # AXL 0.1 — contrato del núcleo semántico
 
-**Estado.** Semántica v1 implementada en Rust para IR construida directamente. Las cinco gramáticas conservan su revisión experimental 0. La resolución a partir de texto, los comandos de frontend y la edición incremental pertenecen a etapas posteriores.
+**Estado.** La semántica v1 acepta IR construida en Rust y programas compilados con `infija@1`. Las gramáticas r0 conservan su función de control experimental. La edición incremental sigue en investigación.
+
+## Frontend de referencia
+
+Una línea contiene una definición con firma explícita o una expresión de entrada. Las líneas vacías se ignoran. La expresión de entrada solo puede aparecer al final, debe tener tipo `unit` y normaliza a una función `main():unit`. Es un error combinarla con una definición explícita de `main`. El frontend recolecta todas las firmas antes de resolver cuerpos. Infiere los tipos de expresiones y enlaces locales. Una firma sin los tipos requeridos produce `T_SIGNATURE`.
+
+Las precedencias binarias de menor a mayor son disyunción, conjunción, igualdad, orden, suma/resta y producto/división/resto. Cada nivel binario asocia a izquierda. Los prefijos tienen mayor precedencia. El signo menos inmediatamente anterior a un token decimal forma un literal firmado; aplicado a una expresión compuesta produce un nodo de negación. La agrupación carece de coste semántico. Cada nodo emitido recibe un rango de bytes de origen.
+
+El frontend sella la IR exclusivamente mediante `axl::verify`. La representación canónica, el combustible y el orden observable pertenecen al núcleo. [Límites y comandos](benchmark-invocation.md)
 
 ## Unidad semántica
 
