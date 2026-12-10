@@ -34,3 +34,5 @@ Las especificaciones técnicas y los informes originales permanecen disponibles 
 - [Original research plan / Plan original](../plan.md)
 - [Phase 1](../phase-1-report.md) · [Phase 2A](../phase-2a-report.md) · [Phase 2B](../phase-2b-surfaces-report.md) · [Phase 2C](../phase-2c-report.md)
 - [Research lab / Laboratorio](../research/phase-1-gemini-report.md) · [Benchmark readiness / Preparación](../research/phase-2b-benchmark-readiness.md)
+
+- [Packed escalable y edición compacta](scalable-exp-alpha.md)

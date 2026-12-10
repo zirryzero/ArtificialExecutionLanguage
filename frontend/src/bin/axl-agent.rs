@@ -12,12 +12,22 @@ use std::{
 
 fn run() -> io::Result<u8> {
     let mut args = env::args_os().skip(1);
-    let Some(path) = args.next() else {
-        eprintln!("usage: axl-agent <packed-source.axl>");
+    let Some(first) = args.next() else {
+        eprintln!("usage: axl-agent [--packed2] <packed-source.axl>");
         return Ok(4);
     };
+    let v2 = first == "--packed2";
+    let path = if v2 {
+        let Some(path) = args.next() else {
+            eprintln!("usage: axl-agent [--packed2] <packed-source.axl>");
+            return Ok(4);
+        };
+        path
+    } else {
+        first
+    };
     if args.next().is_some() {
-        eprintln!("usage: axl-agent <packed-source.axl>");
+        eprintln!("usage: axl-agent [--packed2] <packed-source.axl>");
         return Ok(4);
     }
     let limits = Limits::default();
@@ -25,10 +35,20 @@ fn run() -> io::Result<u8> {
     File::open(path)?
         .take(limits.source_bytes as u64 + 1)
         .read_to_end(&mut source)?;
-    let module = match packed::compile(&source, limits) {
+    let compiled = if v2 {
+        packed::compile_v2(&source, limits)
+    } else {
+        packed::compile(&source, limits)
+    };
+    let module = match compiled {
         Ok(module) => module,
         Err(e) => {
-            eprintln!("{}", e.json("<packed-expanded>"));
+            let label = if v2 {
+                "<packed-v2-expanded>"
+            } else {
+                "<packed-expanded>"
+            };
+            eprintln!("{}", e.json(label));
             return Ok(2);
         }
     };
@@ -68,6 +88,15 @@ fn run() -> io::Result<u8> {
         // Explicit per-command opt-in; existing JSONL commands are unchanged.
         if let Some(compact) = request.strip_prefix("d17 ") {
             writeln!(output, "{}", data_session.reply(compact))?;
+            output.flush()?;
+            continue;
+        }
+        if request.starts_with("x ") {
+            writeln!(
+                output,
+                "{}",
+                agent::compact::command(&mut session, request, Profile::default())
+            )?;
             output.flush()?;
             continue;
         }

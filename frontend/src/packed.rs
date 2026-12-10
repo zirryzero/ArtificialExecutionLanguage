@@ -4,6 +4,7 @@ use crate::{Error, Exp07, Frontend, Limits, Result};
 use axl::VerifiedModule;
 
 pub const VERSION: &str = "exp12-packed@1";
+pub const VERSION_V2: &str = "exp12-packed@2";
 
 fn fail(code: &'static str, message: &'static str) -> Error {
     Error::new("packed", code, None, message)
@@ -20,6 +21,19 @@ fn local(name: u8) -> bool {
 /// Produce a bounded exp07 source document. Its spans refer to this expanded
 /// document, not the compact input. This adapter does not guess token splits.
 pub fn expand(source: &[u8], limits: Limits) -> Result<String> {
+    expand_version(source, limits, false)
+}
+
+/// Indexed aliases and optional positional parameter tokens.
+pub fn expand_v2(source: &[u8], limits: Limits) -> Result<String> {
+    expand_version(source, limits, true)
+}
+
+fn indexed(bytes: &[u8]) -> bool {
+    bytes.len() == 5 && bytes[0] == b'@' && bytes[1..].iter().all(u8::is_ascii_digit)
+}
+
+fn expand_version(source: &[u8], limits: Limits, v2: bool) -> Result<String> {
     if source.len() > limits.source_bytes {
         return Err(fail("F_SOURCE_BYTES", "Packed source exceeds byte limit"));
     }
@@ -33,24 +47,28 @@ pub fn expand(source: &[u8], limits: Limits) -> Result<String> {
             continue;
         }
         let mut body = line;
-        let bytes = line.as_bytes();
-        if bytes.len() >= 3
-            && alias(bytes[0])
-            && bytes[1] == b'/'
-            && bytes[2].is_ascii_digit()
-            && let Some((header, rest)) = line.split_once('=')
-            && header[2..].bytes().all(|b| b.is_ascii_digit())
+        let mut parameter_count = 0;
+        if let Some((header, rest)) = line.split_once('=')
+            && let Some((name, count)) = header.split_once('/')
+            && ((name.len() == 1 && alias(name.as_bytes()[0])) || (v2 && indexed(name.as_bytes())))
+            && !count.is_empty()
+            && count.bytes().all(|b| b.is_ascii_digit())
         {
-            let arity: usize = header[2..]
+            let arity: usize = count
                 .parse()
                 .map_err(|_| fail("P_PACKED_HEADER", "Invalid function arity"))?;
             if arity > 5 || arity > limits.parameters {
                 return Err(fail("F_PARAMETERS", "Packed arity exceeds limit"));
             }
-            if header[2..] != arity.to_string() {
+            if count != arity.to_string() {
                 return Err(fail("P_PACKED_HEADER", "Noncanonical function arity"));
             }
-            output.push(bytes[0] as char);
+            if let Some(id) = name.strip_prefix('@') {
+                output.push('f');
+                output.push_str(id);
+            } else {
+                output.push_str(name);
+            }
             output.push('(');
             for i in 0..arity {
                 if i != 0 {
@@ -59,6 +77,7 @@ pub fn expand(source: &[u8], limits: Limits) -> Result<String> {
                 output.push((b'a' + i as u8) as char);
             }
             output.push_str(")= ");
+            parameter_count = arity;
             body = rest;
         }
         let b = body.as_bytes();
@@ -70,6 +89,38 @@ pub fn expand(source: &[u8], limits: Limits) -> Result<String> {
             }
             let start = i;
             let token = match b[i] {
+                b'@' if v2 => {
+                    let name = b.get(i..i + 5).filter(|s| indexed(s)).ok_or_else(|| {
+                        fail("L_PACKED_TOKEN", "Indexed alias requires four ASCII digits")
+                    })?;
+                    output.push_str(" f");
+                    output.push_str(std::str::from_utf8(&name[1..]).expect("ASCII digits"));
+                    i += 5;
+                    tokens += 1;
+                    if tokens > limits.tokens || output.len() > limits.source_bytes {
+                        return Err(fail("F_PACKED_LIMIT", "Expanded source exceeds limits"));
+                    }
+                    continue;
+                }
+                b'$' if v2 => {
+                    let position = *b
+                        .get(i + 1)
+                        .filter(|n| (b'0'..=b'4').contains(n))
+                        .ok_or_else(|| {
+                            fail("L_PACKED_TOKEN", "Parameter position requires digit 0..4")
+                        })?;
+                    if usize::from(position - b'0') >= parameter_count {
+                        return Err(fail("L_PACKED_TOKEN", "Parameter position outside arity"));
+                    }
+                    output.push(' ');
+                    output.push((b'a' + position - b'0') as char);
+                    i += 2;
+                    tokens += 1;
+                    if tokens > limits.tokens || output.len() > limits.source_bytes {
+                        return Err(fail("F_PACKED_LIMIT", "Expanded source exceeds limits"));
+                    }
+                    continue;
+                }
                 b'"' => {
                     i += 1;
                     let mut closed = false;
@@ -177,4 +228,10 @@ pub fn expand(source: &[u8], limits: Limits) -> Result<String> {
 pub fn compile(source: &[u8], limits: Limits) -> Result<VerifiedModule> {
     let expanded = expand(source, limits)?;
     Exp07.compile(expanded.as_bytes(), "<packed-expanded>", limits)
+}
+
+/// Compile indexed packed source, preserving the same verified canonical IR.
+pub fn compile_v2(source: &[u8], limits: Limits) -> Result<VerifiedModule> {
+    let expanded = expand_v2(source, limits)?;
+    Exp07.compile(expanded.as_bytes(), "<packed-v2-expanded>", limits)
 }
