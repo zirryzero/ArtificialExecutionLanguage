@@ -1,5 +1,6 @@
 //! Pure, bounded native data microtasks. Independent of semantic core@1.
 //! No host file access, network access, or arbitrary code evaluation.
+pub mod compact;
 use serde_json::{Value as Json, json};
 
 pub const VERSION: &str = "axl-data@1-alpha";

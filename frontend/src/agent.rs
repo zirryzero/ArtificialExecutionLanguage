@@ -112,6 +112,7 @@ pub fn command(session: &mut EditSession, request: &str, profile: Profile) -> Js
             reply["protocol"] = json!(VERSION);
             reply["nodes"] = json!(session.node_count());
             reply["data_protocol"] = json!(axl::data::VERSION);
+            reply["compact_data_protocol"] = json!(axl::data::compact::VERSION);
             reply
         }
         "d" => {
