@@ -19,6 +19,7 @@ La documentación bilingüe describe la implementación actual y la dirección d
 - [Ejecución incremental](incremental-alpha.md)
 - [Microtareas nativas de datos](data-microtasks-alpha.md)
 - [Datos compactos exp17 y referencias de sesión](exp17-alpha.md)
+- [Archivos autorizados y planes de datos editables](data-plans-alpha.md)
 
 ## Referencias normativas y registros históricos
 
