@@ -4,6 +4,8 @@ mod infer;
 mod lex;
 mod lower;
 mod parse;
+pub mod agent;
+pub mod packed;
 pub mod wire;
 use axl::{Type, VerifiedModule};
 use serde_json::{Value, json};
