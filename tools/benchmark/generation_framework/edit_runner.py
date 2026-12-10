@@ -246,11 +246,128 @@ def _apply_unified_diff(base_source: str, edit_payload: str) -> tuple[bool, str,
     return True, "\n".join(src_lines) + "\n", ""
 
 
-def _apply_exp10_structural_patch(base_source: str, edit_payload: str) -> tuple[bool, str, str]:
+def _find_matching_paren(text: str, open_idx: int) -> int:
+    """Return index of matching `)` for `(` at `open_idx`, skipping quoted strings, or -1."""
+    depth = 0
+    in_str = False
+    escaped = False
+    for i in range(open_idx, len(text)):
+        ch = text[i]
+        if in_str:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                in_str = False
+            continue
+        if ch == '"':
+            in_str = True
+        elif ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+            if depth == 0:
+                return i
+    return -1
+
+
+def _is_ident_char(ch: str) -> bool:
+    return ch.isalnum() or ch == "_"
+
+
+def _rewrite_paren_calls_add_arg(
+    expr: str,
+    callee: str,
+    extra_arg: str,
+    *,
+    arbol_mode: bool,
+) -> tuple[str, int]:
+    """
+    Recursively add `extra_arg` to every call to `callee` in `expr`, correctly handling
+    arbitrarily nested calls (e.g. `callee(f(x), callee(y))` or `(@callee (@f x) (@callee y))`)
+    and skipping string literals.
+    """
+    out: list[str] = []
+    n_sub = 0
+    i = 0
+    n = len(expr)
+    in_str = False
+    escaped = False
+    arbol_prefix = f"(@{callee}"
+
+    while i < n:
+        ch = expr[i]
+        if in_str:
+            out.append(ch)
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                in_str = False
+            i += 1
+            continue
+        if ch == '"':
+            in_str = True
+            out.append(ch)
+            i += 1
+            continue
+
+        if arbol_mode and expr.startswith(arbol_prefix, i):
+            after = i + len(arbol_prefix)
+            if after < n and expr[after] in (" ", "\t", ")"):
+                close_idx = _find_matching_paren(expr, i)
+                if close_idx != -1:
+                    inner = expr[after:close_idx]
+                    rewritten_inner, inner_subs = _rewrite_paren_calls_add_arg(
+                        inner, callee, extra_arg, arbol_mode=True
+                    )
+                    n_sub += inner_subs + 1
+                    inner_stripped = rewritten_inner.strip()
+                    if inner_stripped:
+                        out.append(f"(@{callee} {inner_stripped} {extra_arg})")
+                    else:
+                        out.append(f"(@{callee} {extra_arg})")
+                    i = close_idx + 1
+                    continue
+
+        if not arbol_mode and expr.startswith(callee, i):
+            prev_ok = (i == 0) or (not _is_ident_char(expr[i - 1]))
+            after = i + len(callee)
+            if prev_ok and after < n and expr[after] == "(":
+                close_idx = _find_matching_paren(expr, after)
+                if close_idx != -1:
+                    inner = expr[after + 1 : close_idx]
+                    rewritten_inner, inner_subs = _rewrite_paren_calls_add_arg(
+                        inner, callee, extra_arg, arbol_mode=False
+                    )
+                    n_sub += inner_subs + 1
+                    if rewritten_inner.strip():
+                        out.append(f"{callee}({rewritten_inner},{extra_arg})")
+                    else:
+                        out.append(f"{callee}({extra_arg})")
+                    i = close_idx + 1
+                    continue
+
+        out.append(ch)
+        i += 1
+
+    return "".join(out), n_sub
+
+
+def _apply_exp10_structural_patch(
+    base_source: str,
+    edit_payload: str,
+    variant: str = "exp05@1",
+) -> tuple[bool, str, str]:
     ops = [ln.strip() for ln in edit_payload.splitlines() if ln.strip()]
     if not ops:
         return False, "", "PATCH_EMPTY: no exp10 structural patch operations found"
     lines = base_source.splitlines()
+    norm_var = variant.lower()
+    is_arbol = norm_var.startswith("arbol")
+    is_exp07 = norm_var.startswith("exp07")
 
     def _find_fn_line(fn_name: str) -> int | None:
         pat = re.compile(rf"^{re.escape(fn_name)}\s*\(")
@@ -269,7 +386,8 @@ def _apply_exp10_structural_patch(base_source: str, edit_payload: str) -> tuple[
             m_hdr = re.match(r"^([^=]+)=(.*)$", lines[idx])
             if not m_hdr:
                 return False, "", f"PATCH_MALFORMED: cannot parse header for `{fname}`"
-            lines[idx] = f"{m_hdr.group(1)}={new_body}"
+            sep = "= " if new_body.startswith("=") else "="
+            lines[idx] = f"{m_hdr.group(1)}{sep}{new_body}"
             continue
 
         m_sig = re.match(r"^@sig\s+([A-Za-z_][A-Za-z0-9_]*)\(([^)]*)\)(?::([a-z]+))?\s+(.+)$", op)
@@ -279,29 +397,77 @@ def _apply_exp10_structural_patch(base_source: str, edit_payload: str) -> tuple[
             if idx is None:
                 return False, "", f"PATCH_TARGET_NOT_FOUND: @sig target `{fname}` not found"
             ret_suffix = f":{ret_t}" if ret_t else ""
-            lines[idx] = f"{fname}({params}){ret_suffix}={new_body}"
+            sep = "= " if new_body.startswith("=") else "="
+            lines[idx] = f"{fname}({params}){ret_suffix}{sep}{new_body}"
             continue
 
         m_call = re.match(r"^@call\s+([A-Za-z_][A-Za-z0-9_]*)\s+([A-Za-z_][A-Za-z0-9_]*)\s+\+arg\s+(.+)$", op)
         if m_call:
+            if is_exp07:
+                return (
+                    False,
+                    "",
+                    "PATCH_STRATEGY_UNSUPPORTED_FOR_SURFACE: `@call +arg` is explicitly excluded on "
+                    "parenthesis-free `exp07@1` (ambiguous without full arity AST); use `@replace` or `localized_fn_replace`.",
+                )
             caller, callee, extra_arg = m_call.group(1), m_call.group(2), m_call.group(3).strip()
             idx = _find_fn_line(caller)
             if idx is None:
                 return False, "", f"PATCH_TARGET_NOT_FOUND: @call caller `{caller}` not found"
-            # Support both `callee(a,b)` (infija/exp04/exp05) and `(@callee a b)` (arbol)
-            call_re = re.compile(rf"\b{re.escape(callee)}\(([^)]*)\)")
-            new_line, n_sub = call_re.subn(
-                lambda mm: f"{callee}({mm.group(1)},{extra_arg})" if mm.group(1).strip() else f"{callee}({extra_arg})",
-                lines[idx],
+            m_hdr = re.match(r"^([^=]+=)(.*)$", lines[idx])
+            if not m_hdr:
+                return False, "", f"PATCH_MALFORMED: cannot split header/body for `{caller}`"
+            hdr_part, body_part = m_hdr.group(1), m_hdr.group(2)
+            new_body, n_sub = _rewrite_paren_calls_add_arg(
+                body_part, callee, extra_arg, arbol_mode=is_arbol
             )
             if n_sub == 0:
                 return False, "", f"PATCH_OP_FAILED: call to `{callee}` not found inside `{caller}`"
-            lines[idx] = new_line
+            lines[idx] = f"{hdr_part}{new_body}"
             continue
 
         return False, "", f"PATCH_MALFORMED: unsupported exp10 op {op!r}"
 
     return True, "\n".join(lines) + "\n", ""
+
+
+def verify_unaffected_code_preserved(
+    base_source: str,
+    updated_source: str,
+    *,
+    variant: str,
+    allowed_modified_functions: set[str],
+) -> tuple[bool, list[str]]:
+    """
+    Verify that EVERY top-level function and non-function block not listed in
+    `allowed_modified_functions` is preserved byte-for-byte after an edit.
+    Returns `(all_preserved, list_of_unexpectedly_modified_items)`.
+    """
+    if variant == "python":
+        base_blocks = _split_python_top_blocks(base_source)
+        upd_blocks = _split_python_top_blocks(updated_source)
+    elif variant == "rust":
+        base_blocks = _split_rust_top_blocks(base_source)
+        upd_blocks = _split_rust_top_blocks(updated_source)
+    else:
+        base_blocks = _split_axl_lines(base_source)
+        upd_blocks = _split_axl_lines(updated_source)
+
+    changed: list[str] = []
+    if len(base_blocks) != len(upd_blocks):
+        return False, [f"block_count_changed:{len(base_blocks)}->{len(upd_blocks)}"]
+
+    for idx, ((b_name, b_text), (u_name, u_text)) in enumerate(zip(base_blocks, upd_blocks)):
+        if b_name != u_name:
+            changed.append(f"block_{idx}_identity_changed:{b_name!r}->{u_name!r}")
+            continue
+        if b_name is not None and b_name in allowed_modified_functions:
+            continue
+        if b_text != u_text:
+            label = b_name if b_name is not None else f"non_fn_block_{idx}"
+            changed.append(label)
+
+    return len(changed) == 0, changed
 
 
 def apply_generated_edit(
@@ -326,7 +492,7 @@ def apply_generated_edit(
     if strategy == "unified_diff_hunk":
         return _apply_unified_diff(base_source, edit_payload)
     if strategy == "exp10_structural_patch":
-        return _apply_exp10_structural_patch(base_source, edit_payload)
+        return _apply_exp10_structural_patch(base_source, edit_payload, variant=variant)
     return False, "", f"PATCH_STRATEGY_UNKNOWN: {strategy!r}"
 
 

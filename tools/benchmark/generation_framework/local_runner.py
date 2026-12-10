@@ -71,10 +71,15 @@ DEFAULT_SYSTEM_GUIDES: dict[str, str] = {
     "python": "Write clean Python 3 code implementing the requested function. Output ONLY valid source code.",
     "rust": "Write safe Rust 2021 code implementing the requested function with exact i64 types. Output ONLY valid source code.",
     "infija": "Write valid AXL infija@1 code including the requested function and `main():unit=...`. Output ONLY valid source code.",
+    "infija@1": "Write valid AXL infija@1 code including the requested function and `main():unit=...`. Output ONLY valid source code.",
     "arbol": "Write valid AXL arbol@1 S-expression code including the requested function and `main():unit=...`. Output ONLY valid source code.",
+    "arbol@1": "Write valid AXL arbol@1 S-expression code including the requested function and `main():unit=...`. Output ONLY valid source code.",
     "exp04_type_inferred": "Write valid AXL exp04@1 type-inferred code including the requested function and entry expression. Output ONLY valid source code.",
+    "exp04@1": "Write valid AXL exp04@1 type-inferred code including the requested function and entry expression. Output ONLY valid source code.",
     "exp05_tokenizer_aware_ops": "Write valid AXL exp05@1 tokenizer-aware code (`?:`, `&&`, `||`) including the requested function and entry expression. Output ONLY valid source code.",
+    "exp05@1": "Write valid AXL exp05@1 tokenizer-aware code (`?:`, `&&`, `||`) including the requested function and entry expression. Output ONLY valid source code.",
     "exp07_fixed_arity_prefix": "Write valid AXL exp07@1 fixed-arity prefix code including the requested function and entry expression. Output ONLY valid source code.",
+    "exp07@1": "Write valid AXL exp07@1 fixed-arity prefix code including the requested function and entry expression. Output ONLY valid source code.",
 }
 
 
@@ -151,6 +156,7 @@ class LocalBenchmarkRunner:
         eval_seed: int | None = None,
         require_approved_sandbox: bool = True,
         sandbox_cfg: SandboxConfig | None = None,
+        system_guides: dict[str, str] | None = None,
     ) -> None:
         self.adapter = adapter
         self.variants = list(variants)
@@ -166,6 +172,7 @@ class LocalBenchmarkRunner:
         self.bootstrap_resamples = bootstrap_resamples
         self.eval_seed = eval_seed
         self.require_approved_sandbox = require_approved_sandbox
+        self.system_guides = dict(system_guides) if system_guides is not None else None
         self.sandbox_cfg = sandbox_cfg or SandboxConfig(
             wall_timeout_s=3.0,
             cpu_timeout_s=3.0,
@@ -329,7 +336,7 @@ class LocalBenchmarkRunner:
         if self.axl_bin:
             os.environ["AXL_BIN"] = self.axl_bin
 
-        guides = _load_system_guides()
+        guides = self.system_guides if self.system_guides is not None else _load_system_guides()
         rng = random.Random(self.random_seed)
         records: list[dict[str, Any]] = []
         srv_digest = (preflight_info["server_metadata"] or {}).get("model_digest")
@@ -461,7 +468,11 @@ class LocalBenchmarkRunner:
                                     model_revision=str(srv_digest) if srv_digest else None,
                                     truncated=resp.truncated,
                                     timed_out=bool(resp.timed_out or ver.timed_out),
-                                    infra_error=None,
+                                    infra_error=(
+                                        (ver.public_feedback or ver.diagnostic_code or "verifier_infrastructure_error")
+                                        if ver.outcome_category == "infrastructure_error"
+                                        else None
+                                    ),
                                 )
                                 records.append(rec.to_dict())
 

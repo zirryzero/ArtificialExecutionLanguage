@@ -177,13 +177,18 @@ def aggregate_attempts(records: list[dict[str, Any]]) -> dict[str, Any]:
 
         total_cost = 0.0
         have_cost = True
+        total_gen_ms = 0.0
+        total_val_ms = 0.0
+        have_e2e_ms = True
         episode_latencies: list[float] = []
         episode_ttfts: list[float] = []
         episode_val_ms: list[float] = []
+        episode_e2e_ms: list[float] = []
         task_tokens: dict[str, float] = {}
         task_solved_rates: dict[str, list[float]] = {}
         task_latencies: dict[str, list[float]] = {}
         infra_error_count = 0
+        model_error_count = 0
 
         for (task_id, _rep), ep_rows in episodes.items():
             ep_rows.sort(key=lambda x: x["attempt"])
@@ -216,9 +221,16 @@ def aggregate_attempts(records: list[dict[str, Any]]) -> dict[str, Any]:
             ep_lat = 0.0
             ep_has_lat = True
             ep_val = 0.0
+            ep_has_val = True
             for r in ep_rows:
-                if r.get("infra_error"):
+                if r.get("infra_error") or r.get("outcome_category") == "infrastructure_error":
                     infra_error_count += 1
+                elif r.get("outcome_category") in {
+                    "syntax_or_semantic_error",
+                    "incorrect_program",
+                    "patch_apply_failed",
+                }:
+                    model_error_count += 1
                 if r["input_tokens"] is None or r["output_tokens"] is None:
                     have_tokens = False
                 else:
@@ -248,17 +260,26 @@ def aggregate_attempts(records: list[dict[str, Any]]) -> dict[str, Any]:
                     total_cost += r["cost_usd"]
                 if r["latency_ms"] is None:
                     ep_has_lat = False
+                    have_e2e_ms = False
                 else:
                     ep_lat += r["latency_ms"]
+                    total_gen_ms += r["latency_ms"]
                 if r.get("ttft_ms") is not None:
                     episode_ttfts.append(r["ttft_ms"])
-                if r["validation_ms"] is not None:
+                if r["validation_ms"] is None:
+                    ep_has_val = False
+                    have_e2e_ms = False
+                else:
                     ep_val += r["validation_ms"]
+                    total_val_ms += r["validation_ms"]
 
             if ep_has_lat:
                 episode_latencies.append(ep_lat)
                 task_latencies.setdefault(task_id, []).append(ep_lat)
-            episode_val_ms.append(ep_val)
+            if ep_has_val:
+                episode_val_ms.append(ep_val)
+            if ep_has_lat and ep_has_val:
+                episode_e2e_ms.append(ep_lat + ep_val)
             task_tokens[task_id] = task_tokens.get(task_id, 0.0) + ep_tok
 
         solved_measured = any_func_measured > 0
@@ -279,6 +300,11 @@ def aggregate_attempts(records: list[dict[str, Any]]) -> dict[str, Any]:
             if (have_tokens and solved_measured and any_func_ok > 0)
             else None
         )
+        end_to_end_ms_per_solved = (
+            round((total_gen_ms + total_val_ms) / any_func_ok, 2)
+            if (have_e2e_ms and solved_measured and any_func_ok > 0)
+            else None
+        )
 
         gkey = f"{exec_status}|{model}|{ctx_mode}|{variant}"
         summary_rows[gkey] = {
@@ -288,6 +314,7 @@ def aggregate_attempts(records: list[dict[str, Any]]) -> dict[str, Any]:
             "variant": variant,
             "episodes": n_episodes,
             "total_attempts": len(rows),
+            "model_error_attempts": model_error_count,
             "infra_error_attempts": infra_error_count,
             "functional_episodes_measured": any_func_measured,
             "solved_episodes": solved_count,
@@ -295,6 +322,7 @@ def aggregate_attempts(records: list[dict[str, Any]]) -> dict[str, Any]:
             "semantic_validity_rate": _rate_or_none(semantic_measured, semantic_ok),
             "first_attempt_correctness": _rate_or_none(first_func_measured, first_func_ok),
             "functional_test_success": _rate_or_none(any_func_measured, any_func_ok),
+            "final_functional_success": _rate_or_none(any_func_measured, any_func_ok),
             "confidence_intervals_95": {
                 "syntax_validity": wilson_proportion_ci(syntax_ok, syntax_measured),
                 "semantic_validity": wilson_proportion_ci(semantic_ok, semantic_measured),
@@ -319,6 +347,8 @@ def aggregate_attempts(records: list[dict[str, Any]]) -> dict[str, Any]:
             "latency_median_ms": round(statistics.median(episode_latencies), 2) if episode_latencies else None,
             "latency_p95_ms": _percentile(episode_latencies, 95.0),
             "validation_median_ms": round(statistics.median(episode_val_ms), 2) if episode_val_ms else None,
+            "end_to_end_median_ms": round(statistics.median(episode_e2e_ms), 2) if episode_e2e_ms else None,
+            "end_to_end_ms_per_solved": end_to_end_ms_per_solved,
             "total_cost_usd": round(total_cost, 6) if have_cost else None,
             "cost_per_solved_usd": round(total_cost / any_func_ok, 6) if (have_cost and solved_measured and any_func_ok > 0) else None,
         }
