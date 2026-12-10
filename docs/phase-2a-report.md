@@ -21,7 +21,7 @@ Local host: Windows x86-64 MSVC, Rust/Cargo 1.100.1, Node v22.20.0.
 | Differential checks | 256 seeded arithmetic programs matched independently constructed Rust IR and execution observations. One byte mutation per program exercised malformed input handling. |
 | Directed checks | Exact fuel, left associativity, short-circuit and branch selection, UTF-8 provenance, partial output, recursion, limits, integer boundaries and malformed syntax |
 
-The Windows/Linux PR matrix runs the workspace suite in both profiles, exercises the CLI, and verifies fixture provenance in the corpus job. Remote evidence is tracked on the pull request.
+GitHub Actions completed the PR matrix for implementation commit `2dac6ec`. The Windows and Ubuntu jobs passed formatting, strict Clippy, both workspace test profiles and the CLI example. The Linux corpus job reproduced the fixed benchmarks and verified the imported Gemini projection. The push workflow also passed. [PR run 48461327279](https://github.com/zirryzero/ArtificialExecutionLanguage/actions/runs/48461327279) · [Push run 48461235281](https://github.com/zirryzero/ArtificialExecutionLanguage/actions/runs/48461235281)
 
 ## Corpus accounting
 
