@@ -1,0 +1,26 @@
+# Documentación de AXL
+
+[English](../en/README.md) · [Español](../es/README.md) · [Documentación](README.md) · [AXL](../../README.es.md)
+
+La documentación bilingüe describe la implementación actual y la dirección de investigación. Ambas ediciones se mantienen juntas; los comandos, identificadores y ejemplos son idénticos.
+
+| Documento | Contenido |
+|---|---|
+| [Guía](guide.md) | Compilación, sintaxis, CLI, límites, API Rust |
+| [Arquitectura](architecture.md) | Núcleo implementado y Node Engine propuesto |
+| [Investigación](research.md) | Evidencia, diseño experimental y limitaciones |
+| [Hoja de ruta](roadmap.md) | Prioridades, criterios de aceptación y contribuciones |
+
+## Referencias normativas y registros históricos
+
+Las especificaciones técnicas y los informes originales permanecen disponibles en su idioma original. Se conservan para evitar modificar silenciosamente el contrato o las mediciones históricas. Las guías de este directorio resumen el contrato actual; si un resumen discrepa, consulta la especificación y las pruebas verificadas.
+
+- [Core specification / Especificación](../spec.md)
+- [Grammar / Gramática EBNF](../grammar.ebnf)
+- [CLI and wire schema / Contrato del CLI](../benchmark-invocation.md)
+- [Conformance / Conformidad](../conformance.md)
+- [Diagnostic JSON schema / Esquema de diagnósticos](../diagnostic-v1.schema.json)
+- [Architecture decisions / Decisiones](../decisions.md)
+- [Original research plan / Plan original](../plan.md)
+- [Phase 1](../phase-1-report.md) · [Phase 2A](../phase-2a-report.md) · [Phase 2B](../phase-2b-surfaces-report.md) · [Phase 2C](../phase-2c-report.md)
+- [Research lab / Laboratorio](../research/phase-1-gemini-report.md) · [Benchmark readiness / Preparación](../research/phase-2b-benchmark-readiness.md)
