@@ -1,4 +1,5 @@
 //! exp17: compact data pipelines and explicitly retained immutable values.
+mod plan;
 use super::{DataError, MAX_BYTES, MAX_STAGES, Result, error, parse, pipeline, validate};
 use serde_json::{Value as Json, json};
 use std::collections::BTreeMap;
@@ -20,6 +21,7 @@ fn alias(op: &str) -> Option<&'static str> {
         "m" => "min",
         "M" => "max",
         "#" => "count",
+        "I" => "ints",
         "x" => "split",
         "k" => "join",
         "r" => "replace",
@@ -85,6 +87,7 @@ pub struct DataSession {
     entries: BTreeMap<u32, Stored>,
     next: u32,
     bytes: usize,
+    plan: plan::PlanState,
 }
 
 impl Default for DataSession {
@@ -93,6 +96,7 @@ impl Default for DataSession {
             entries: BTreeMap::new(),
             next: 1,
             bytes: 0,
+            plan: plan::PlanState::default(),
         }
     }
 }
@@ -100,6 +104,16 @@ impl Default for DataSession {
 impl DataSession {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// Retain an explicitly supplied host snapshot, using the normal data bounds.
+    pub fn retain_json(&mut self, source: &str) -> Result<Json> {
+        self.store(parse(source)?)
+    }
+
+    /// Parse a bounded CSV snapshot; cells are strings, not inferred numbers.
+    pub fn retain_csv(&mut self, source: &str) -> Result<Json> {
+        self.store(super::csv::parse_csv(source)?)
     }
 
     fn store(&mut self, value: Json) -> Result<Json> {
@@ -163,12 +177,16 @@ impl DataSession {
             return Err(error("D_LIMIT"));
         }
         let request = request.trim_ascii();
+        if let Some(result) = self.plan_command(request) {
+            return result;
+        }
         if request == "v" {
             return Ok(json!(VERSION));
         }
         if request == "clear" {
             self.entries.clear();
             self.bytes = 0;
+            self.plan.invalidate_cache();
             return Ok(Json::Null);
         }
         if let Some(raw) = request.strip_prefix("put ") {
@@ -182,6 +200,7 @@ impl DataSession {
             let id = handle(raw)?;
             let entry = self.entries.remove(&id).ok_or_else(|| error("D_HANDLE"))?;
             self.bytes -= entry.bytes;
+            self.plan.invalidate_input(id);
             return Ok(Json::Null);
         }
         self.evaluate(request)

@@ -1,6 +1,7 @@
 //! Pure, bounded native data microtasks. Independent of semantic core@1.
 //! No host file access, network access, or arbitrary code evaluation.
 pub mod compact;
+mod csv;
 use serde_json::{Value as Json, json};
 
 pub const VERSION: &str = "axl-data@1-alpha";
@@ -76,6 +77,15 @@ fn list(v: &Json) -> Result<&[Json]> {
 
 fn integer(v: &Json) -> Result<i64> {
     v.as_i64().ok_or_else(|| error("D_TYPE"))
+}
+
+fn decimal(v: &Json) -> Result<Json> {
+    let raw = text(v)?;
+    let n: i64 = raw.parse().map_err(|_| error("D_INTEGER"))?;
+    if n.to_string() != raw {
+        return Err(error("D_INTEGER"));
+    }
+    Ok(json!(n))
 }
 
 fn pointer(v: &Json) -> Result<&str> {
@@ -172,6 +182,9 @@ fn apply(op: &str, args: &[Json]) -> Result<Json> {
             json!(result)
         }
         ("count" | "list.count", [v]) => json!(list(v)?.len()),
+        ("ints" | "list.ints", [v]) => Json::Array(
+            list(v)?.iter().map(decimal).collect::<Result<Vec<_>>>()?,
+        ),
         ("split" | "text.split", [v, delimiter]) => {
             let delimiter = nonempty(delimiter)?;
             let mut result = Vec::new();
@@ -251,6 +264,8 @@ fn known(op: &str) -> bool {
             | "list.max"
             | "count"
             | "list.count"
+            | "ints"
+            | "list.ints"
             | "split"
             | "text.split"
             | "join"
