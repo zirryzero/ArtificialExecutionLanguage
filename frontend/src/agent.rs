@@ -1,4 +1,5 @@
 //! Experimental compact, single-session agent protocol (exp15 alpha).
+pub mod compact;
 mod structural;
 use crate::wire;
 use axl::edit::{EditError, EditNodeId, EditSession, NodeChange, NodeKind, Patch};
@@ -113,6 +114,8 @@ pub fn command(session: &mut EditSession, request: &str, profile: Profile) -> Js
             reply["nodes"] = json!(session.node_count());
             reply["data_protocol"] = json!(axl::data::VERSION);
             reply["compact_data_protocol"] = json!(axl::data::compact::VERSION);
+            reply["compact_edit_protocol"] = json!(compact::VERSION);
+            reply["packed_v2"] = json!(crate::packed::VERSION_V2);
             reply
         }
         "d" => {
