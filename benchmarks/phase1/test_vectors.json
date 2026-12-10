@@ -1,0 +1,2744 @@
+{
+  "schema": 1,
+  "phase": "phase_1",
+  "task_count": 54,
+  "public_vector_count": 55,
+  "hidden_vector_count": 195,
+  "vectors": [
+    {
+      "task_id": "arith_precedence_linear",
+      "category": "arithmetic",
+      "status": "executable_v0_1",
+      "entry_fn": "calc",
+      "param_types": [
+        "int",
+        "int",
+        "int"
+      ],
+      "return_type": "int",
+      "public_vectors": [
+        {
+          "args": [
+            10,
+            3,
+            4
+          ],
+          "expected": 21
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            7,
+            2,
+            5
+          ],
+          "expected": 16
+        },
+        {
+          "args": [
+            -7,
+            3,
+            2
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            0,
+            5,
+            -3
+          ],
+          "expected": -15
+        },
+        {
+          "args": [
+            -17,
+            -5,
+            4
+          ],
+          "expected": -35
+        }
+      ]
+    },
+    {
+      "task_id": "arith_quadratic_eval",
+      "category": "arithmetic",
+      "status": "executable_v0_1",
+      "entry_fn": "quad",
+      "param_types": [
+        "int",
+        "int",
+        "int",
+        "int"
+      ],
+      "return_type": "int",
+      "public_vectors": [
+        {
+          "args": [
+            2,
+            -3,
+            5,
+            4
+          ],
+          "expected": 25
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            1,
+            0,
+            0,
+            -9
+          ],
+          "expected": 81
+        },
+        {
+          "args": [
+            -2,
+            4,
+            -1,
+            3
+          ],
+          "expected": -7
+        },
+        {
+          "args": [
+            0,
+            7,
+            11,
+            0
+          ],
+          "expected": 11
+        },
+        {
+          "args": [
+            3,
+            -2,
+            8,
+            -5
+          ],
+          "expected": 93
+        }
+      ]
+    },
+    {
+      "task_id": "arith_manhattan_dist",
+      "category": "arithmetic",
+      "status": "executable_v0_1",
+      "entry_fn": "manhattan",
+      "param_types": [
+        "int",
+        "int",
+        "int",
+        "int"
+      ],
+      "return_type": "int",
+      "public_vectors": [
+        {
+          "args": [
+            1,
+            2,
+            4,
+            6
+          ],
+          "expected": 7
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            -3,
+            5,
+            2,
+            -4
+          ],
+          "expected": 14
+        },
+        {
+          "args": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            -10,
+            -20,
+            -3,
+            -5
+          ],
+          "expected": 22
+        },
+        {
+          "args": [
+            100,
+            -50,
+            -25,
+            75
+          ],
+          "expected": 250
+        }
+      ]
+    },
+    {
+      "task_id": "arith_midpoint_trunc",
+      "category": "arithmetic",
+      "status": "executable_v0_1",
+      "entry_fn": "mid",
+      "param_types": [
+        "int",
+        "int"
+      ],
+      "return_type": "int",
+      "public_vectors": [
+        {
+          "args": [
+            7,
+            12
+          ],
+          "expected": 9
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            -7,
+            -2
+          ],
+          "expected": -4
+        },
+        {
+          "args": [
+            -5,
+            4
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            100,
+            200
+          ],
+          "expected": 150
+        },
+        {
+          "args": [
+            -9,
+            2
+          ],
+          "expected": -3
+        }
+      ]
+    },
+    {
+      "task_id": "arith_celsius_to_f",
+      "category": "arithmetic",
+      "status": "executable_v0_1",
+      "entry_fn": "c_to_f",
+      "param_types": [
+        "int"
+      ],
+      "return_type": "int",
+      "public_vectors": [
+        {
+          "args": [
+            25
+          ],
+          "expected": 77
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            0
+          ],
+          "expected": 32
+        },
+        {
+          "args": [
+            100
+          ],
+          "expected": 212
+        },
+        {
+          "args": [
+            -40
+          ],
+          "expected": -40
+        },
+        {
+          "args": [
+            -17
+          ],
+          "expected": 2
+        }
+      ]
+    },
+    {
+      "task_id": "arith_weighted_let",
+      "category": "arithmetic",
+      "status": "executable_v0_1",
+      "entry_fn": "weighted",
+      "param_types": [
+        "int",
+        "int",
+        "int"
+      ],
+      "return_type": "int",
+      "public_vectors": [
+        {
+          "args": [
+            3,
+            4,
+            5
+          ],
+          "expected": 28
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            0,
+            0,
+            0
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            -2,
+            5,
+            -3
+          ],
+          "expected": -3
+        },
+        {
+          "args": [
+            10,
+            -4,
+            7
+          ],
+          "expected": 49
+        },
+        {
+          "args": [
+            1,
+            1,
+            1
+          ],
+          "expected": 8
+        }
+      ]
+    },
+    {
+      "task_id": "bool_xor",
+      "category": "boolean_logic",
+      "status": "executable_v0_1",
+      "entry_fn": "xor",
+      "param_types": [
+        "bool",
+        "bool"
+      ],
+      "return_type": "bool",
+      "public_vectors": [
+        {
+          "args": [
+            true,
+            false
+          ],
+          "expected": true
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            false,
+            false
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            false,
+            true
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            true,
+            true
+          ],
+          "expected": false
+        }
+      ]
+    },
+    {
+      "task_id": "bool_majority3",
+      "category": "boolean_logic",
+      "status": "executable_v0_1",
+      "entry_fn": "maj",
+      "param_types": [
+        "bool",
+        "bool",
+        "bool"
+      ],
+      "return_type": "bool",
+      "public_vectors": [
+        {
+          "args": [
+            true,
+            false,
+            true
+          ],
+          "expected": true
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            false,
+            false,
+            false
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            true,
+            false,
+            false
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            false,
+            true,
+            true
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            true,
+            true,
+            true
+          ],
+          "expected": true
+        }
+      ]
+    },
+    {
+      "task_id": "bool_in_closed_range",
+      "category": "boolean_logic",
+      "status": "executable_v0_1",
+      "entry_fn": "in_range",
+      "param_types": [
+        "int",
+        "int",
+        "int"
+      ],
+      "return_type": "bool",
+      "public_vectors": [
+        {
+          "args": [
+            5,
+            1,
+            10
+          ],
+          "expected": true
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            1,
+            1,
+            10
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            10,
+            1,
+            10
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            0,
+            1,
+            10
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            5,
+            10,
+            1
+          ],
+          "expected": false
+        }
+      ]
+    },
+    {
+      "task_id": "bool_leap_year",
+      "category": "boolean_logic",
+      "status": "executable_v0_1",
+      "entry_fn": "is_leap",
+      "param_types": [
+        "int"
+      ],
+      "return_type": "bool",
+      "public_vectors": [
+        {
+          "args": [
+            2024
+          ],
+          "expected": true
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            1900
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            2000
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            2023
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            2400
+          ],
+          "expected": true
+        }
+      ]
+    },
+    {
+      "task_id": "bool_strict_monotonic",
+      "category": "boolean_logic",
+      "status": "executable_v0_1",
+      "entry_fn": "strict_inc",
+      "param_types": [
+        "int",
+        "int",
+        "int"
+      ],
+      "return_type": "bool",
+      "public_vectors": [
+        {
+          "args": [
+            1,
+            4,
+            9
+          ],
+          "expected": true
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            1,
+            1,
+            2
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            -10,
+            -5,
+            0
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            5,
+            4,
+            3
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            1,
+            5,
+            5
+          ],
+          "expected": false
+        }
+      ]
+    },
+    {
+      "task_id": "cond_clamp",
+      "category": "conditionals",
+      "status": "executable_v0_1",
+      "entry_fn": "clamp",
+      "param_types": [
+        "int",
+        "int",
+        "int"
+      ],
+      "return_type": "int",
+      "public_vectors": [
+        {
+          "args": [
+            15,
+            0,
+            10
+          ],
+          "expected": 10
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            -5,
+            0,
+            10
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            5,
+            0,
+            10
+          ],
+          "expected": 5
+        },
+        {
+          "args": [
+            -3,
+            -10,
+            -2
+          ],
+          "expected": -3
+        },
+        {
+          "args": [
+            0,
+            0,
+            0
+          ],
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "task_id": "cond_signum",
+      "category": "conditionals",
+      "status": "executable_v0_1",
+      "entry_fn": "sign",
+      "param_types": [
+        "int"
+      ],
+      "return_type": "int",
+      "public_vectors": [
+        {
+          "args": [
+            -42
+          ],
+          "expected": -1
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            0
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            99
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            -1
+          ],
+          "expected": -1
+        },
+        {
+          "args": [
+            1
+          ],
+          "expected": 1
+        }
+      ]
+    },
+    {
+      "task_id": "cond_median3",
+      "category": "conditionals",
+      "status": "executable_v0_1",
+      "entry_fn": "med3",
+      "param_types": [
+        "int",
+        "int",
+        "int"
+      ],
+      "return_type": "int",
+      "public_vectors": [
+        {
+          "args": [
+            9,
+            2,
+            5
+          ],
+          "expected": 5
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            1,
+            2,
+            3
+          ],
+          "expected": 2
+        },
+        {
+          "args": [
+            3,
+            2,
+            1
+          ],
+          "expected": 2
+        },
+        {
+          "args": [
+            4,
+            4,
+            1
+          ],
+          "expected": 4
+        },
+        {
+          "args": [
+            -5,
+            -1,
+            -3
+          ],
+          "expected": -3
+        }
+      ]
+    },
+    {
+      "task_id": "cond_grade_band",
+      "category": "conditionals",
+      "status": "executable_v0_1",
+      "entry_fn": "grade",
+      "param_types": [
+        "int"
+      ],
+      "return_type": "str",
+      "public_vectors": [
+        {
+          "args": [
+            84
+          ],
+          "expected": "B"
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            95
+          ],
+          "expected": "A"
+        },
+        {
+          "args": [
+            90
+          ],
+          "expected": "A"
+        },
+        {
+          "args": [
+            70
+          ],
+          "expected": "C"
+        },
+        {
+          "args": [
+            60
+          ],
+          "expected": "D"
+        },
+        {
+          "args": [
+            59
+          ],
+          "expected": "F"
+        }
+      ]
+    },
+    {
+      "task_id": "cond_triangle_kind",
+      "category": "conditionals",
+      "status": "executable_v0_1",
+      "entry_fn": "tri",
+      "param_types": [
+        "int",
+        "int",
+        "int"
+      ],
+      "return_type": "str",
+      "public_vectors": [
+        {
+          "args": [
+            3,
+            4,
+            5
+          ],
+          "expected": "scalene"
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            5,
+            5,
+            5
+          ],
+          "expected": "equilateral"
+        },
+        {
+          "args": [
+            5,
+            5,
+            3
+          ],
+          "expected": "isosceles"
+        },
+        {
+          "args": [
+            1,
+            2,
+            3
+          ],
+          "expected": "invalid"
+        },
+        {
+          "args": [
+            -1,
+            2,
+            2
+          ],
+          "expected": "invalid"
+        }
+      ]
+    },
+    {
+      "task_id": "fn_abs_diff",
+      "category": "functions",
+      "status": "executable_v0_1",
+      "entry_fn": "abs_diff",
+      "param_types": [
+        "int",
+        "int"
+      ],
+      "return_type": "int",
+      "public_vectors": [
+        {
+          "args": [
+            3,
+            11
+          ],
+          "expected": 8
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            11,
+            3
+          ],
+          "expected": 8
+        },
+        {
+          "args": [
+            -4,
+            6
+          ],
+          "expected": 10
+        },
+        {
+          "args": [
+            -9,
+            -9
+          ],
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "task_id": "fn_max3_composed",
+      "category": "functions",
+      "status": "executable_v0_1",
+      "entry_fn": "max3",
+      "param_types": [
+        "int",
+        "int",
+        "int"
+      ],
+      "return_type": "int",
+      "public_vectors": [
+        {
+          "args": [
+            4,
+            9,
+            7
+          ],
+          "expected": 9
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            -10,
+            -3,
+            -20
+          ],
+          "expected": -3
+        },
+        {
+          "args": [
+            5,
+            5,
+            5
+          ],
+          "expected": 5
+        },
+        {
+          "args": [
+            1,
+            2,
+            100
+          ],
+          "expected": 100
+        }
+      ]
+    },
+    {
+      "task_id": "fn_compose_affine",
+      "category": "functions",
+      "status": "executable_v0_1",
+      "entry_fn": "apply_both",
+      "param_types": [
+        "int"
+      ],
+      "return_type": "int",
+      "public_vectors": [
+        {
+          "args": [
+            4
+          ],
+          "expected": 78
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            0
+          ],
+          "expected": -2
+        },
+        {
+          "args": [
+            -3
+          ],
+          "expected": 22
+        },
+        {
+          "args": [
+            10
+          ],
+          "expected": 438
+        }
+      ]
+    },
+    {
+      "task_id": "fn_multi_print_trace",
+      "category": "functions",
+      "status": "executable_v0_1",
+      "entry_fn": "emit_pair",
+      "param_types": [
+        "int"
+      ],
+      "return_type": "unit",
+      "public_vectors": [
+        {
+          "args": [
+            7
+          ],
+          "expected_stdout": "7\n21\n"
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            0
+          ],
+          "expected_stdout": "0\n0\n"
+        },
+        {
+          "args": [
+            -5
+          ],
+          "expected_stdout": "-5\n-15\n"
+        },
+        {
+          "args": [
+            12
+          ],
+          "expected_stdout": "12\n36\n"
+        }
+      ]
+    },
+    {
+      "task_id": "fn_rect_metrics",
+      "category": "functions",
+      "status": "executable_v0_1",
+      "entry_fn": "score",
+      "param_types": [
+        "int",
+        "int"
+      ],
+      "return_type": "int",
+      "public_vectors": [
+        {
+          "args": [
+            6,
+            4
+          ],
+          "expected": 4
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            1,
+            1
+          ],
+          "expected": -3
+        },
+        {
+          "args": [
+            4,
+            4
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            10,
+            8
+          ],
+          "expected": 44
+        }
+      ]
+    },
+    {
+      "task_id": "rec_factorial",
+      "category": "recursion",
+      "status": "executable_v0_1",
+      "entry_fn": "fact",
+      "param_types": [
+        "int"
+      ],
+      "return_type": "int",
+      "public_vectors": [
+        {
+          "args": [
+            6
+          ],
+          "expected": 720
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            0
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            1
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            10
+          ],
+          "expected": 3628800
+        },
+        {
+          "args": [
+            12
+          ],
+          "expected": 479001600
+        }
+      ]
+    },
+    {
+      "task_id": "rec_fibonacci",
+      "category": "recursion",
+      "status": "executable_v0_1",
+      "entry_fn": "fib",
+      "param_types": [
+        "int"
+      ],
+      "return_type": "int",
+      "public_vectors": [
+        {
+          "args": [
+            10
+          ],
+          "expected": 55
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            0
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            1
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            7
+          ],
+          "expected": 13
+        },
+        {
+          "args": [
+            14
+          ],
+          "expected": 377
+        }
+      ]
+    },
+    {
+      "task_id": "rec_sum_range",
+      "category": "recursion",
+      "status": "executable_v0_1",
+      "entry_fn": "sum_to",
+      "param_types": [
+        "int"
+      ],
+      "return_type": "int",
+      "public_vectors": [
+        {
+          "args": [
+            10
+          ],
+          "expected": 55
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            0
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            -3
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            1
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            50
+          ],
+          "expected": 1275
+        }
+      ]
+    },
+    {
+      "task_id": "rec_digit_sum",
+      "category": "recursion",
+      "status": "executable_v0_1",
+      "entry_fn": "digit_sum",
+      "param_types": [
+        "int"
+      ],
+      "return_type": "int",
+      "public_vectors": [
+        {
+          "args": [
+            4829
+          ],
+          "expected": 23
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            0
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            9
+          ],
+          "expected": 9
+        },
+        {
+          "args": [
+            100001
+          ],
+          "expected": 2
+        },
+        {
+          "args": [
+            987654321
+          ],
+          "expected": 45
+        }
+      ]
+    },
+    {
+      "task_id": "rec_count_digits",
+      "category": "recursion",
+      "status": "executable_v0_1",
+      "entry_fn": "digits",
+      "param_types": [
+        "int"
+      ],
+      "return_type": "int",
+      "public_vectors": [
+        {
+          "args": [
+            12345
+          ],
+          "expected": 5
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            0
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            9
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            10
+          ],
+          "expected": 2
+        },
+        {
+          "args": [
+            99999999
+          ],
+          "expected": 8
+        }
+      ]
+    },
+    {
+      "task_id": "rec_mutual_even_odd",
+      "category": "recursion",
+      "status": "executable_v0_1",
+      "entry_fn": "is_even",
+      "param_types": [
+        "int"
+      ],
+      "return_type": "bool",
+      "public_vectors": [
+        {
+          "args": [
+            8
+          ],
+          "expected": true
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            0
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            1
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            17
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            42
+          ],
+          "expected": true
+        }
+      ]
+    },
+    {
+      "task_id": "str_exact_match_utf8",
+      "category": "string_processing",
+      "status": "executable_v0_1",
+      "entry_fn": "is_greeting",
+      "param_types": [
+        "str"
+      ],
+      "return_type": "bool",
+      "public_vectors": [
+        {
+          "args": [
+            "mañana"
+          ],
+          "expected": true
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            "hola"
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            "café"
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            "manana"
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            "Hola"
+          ],
+          "expected": false
+        }
+      ]
+    },
+    {
+      "task_id": "str_http_status_label",
+      "category": "string_processing",
+      "status": "executable_v0_1",
+      "entry_fn": "status_label",
+      "param_types": [
+        "int"
+      ],
+      "return_type": "str",
+      "public_vectors": [
+        {
+          "args": [
+            404
+          ],
+          "expected": "not_found"
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            200
+          ],
+          "expected": "ok"
+        },
+        {
+          "args": [
+            500
+          ],
+          "expected": "error"
+        },
+        {
+          "args": [
+            301
+          ],
+          "expected": "other"
+        },
+        {
+          "args": [
+            0
+          ],
+          "expected": "other"
+        }
+      ]
+    },
+    {
+      "task_id": "str_concat_join",
+      "category": "string_processing",
+      "status": "exploratory_future",
+      "entry_fn": "join_pair",
+      "param_types": [
+        "str",
+        "str",
+        "str"
+      ],
+      "return_type": "str",
+      "public_vectors": [
+        {
+          "args": [
+            "axl",
+            "v1",
+            "-"
+          ],
+          "expected": "axl-v1"
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            "",
+            "x",
+            ":"
+          ],
+          "expected": ":x"
+        },
+        {
+          "args": [
+            "café",
+            "mañana",
+            "/"
+          ],
+          "expected": "café/mañana"
+        },
+        {
+          "args": [
+            "a",
+            "b",
+            ""
+          ],
+          "expected": "ab"
+        }
+      ]
+    },
+    {
+      "task_id": "str_length_classify",
+      "category": "string_processing",
+      "status": "exploratory_future",
+      "entry_fn": "len_bucket",
+      "param_types": [
+        "str"
+      ],
+      "return_type": "str",
+      "public_vectors": [
+        {
+          "args": [
+            "mañana"
+          ],
+          "expected": "medium"
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            "hi"
+          ],
+          "expected": "short"
+        },
+        {
+          "args": [
+            "abcd"
+          ],
+          "expected": "medium"
+        },
+        {
+          "args": [
+            "12345678"
+          ],
+          "expected": "medium"
+        },
+        {
+          "args": [
+            "algorithm"
+          ],
+          "expected": "long"
+        }
+      ]
+    },
+    {
+      "task_id": "str_normalize_trim_lower",
+      "category": "string_processing",
+      "status": "exploratory_future",
+      "entry_fn": "norm_key",
+      "param_types": [
+        "str"
+      ],
+      "return_type": "str",
+      "public_vectors": [
+        {
+          "args": [
+            "  AXL_Core  "
+          ],
+          "expected": "axl_core"
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            "\tHello\n"
+          ],
+          "expected": "hello"
+        },
+        {
+          "args": [
+            "   "
+          ],
+          "expected": ""
+        },
+        {
+          "args": [
+            "Café"
+          ],
+          "expected": "café"
+        }
+      ]
+    },
+    {
+      "task_id": "algo_gcd_euclid",
+      "category": "algorithmic_composition",
+      "status": "executable_v0_1",
+      "entry_fn": "gcd",
+      "param_types": [
+        "int",
+        "int"
+      ],
+      "return_type": "int",
+      "public_vectors": [
+        {
+          "args": [
+            48,
+            18
+          ],
+          "expected": 6
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            1071,
+            462
+          ],
+          "expected": 21
+        },
+        {
+          "args": [
+            17,
+            13
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            0,
+            9
+          ],
+          "expected": 9
+        },
+        {
+          "args": [
+            25,
+            0
+          ],
+          "expected": 25
+        }
+      ]
+    },
+    {
+      "task_id": "algo_lcm_via_gcd",
+      "category": "algorithmic_composition",
+      "status": "executable_v0_1",
+      "entry_fn": "lcm",
+      "param_types": [
+        "int",
+        "int"
+      ],
+      "return_type": "int",
+      "public_vectors": [
+        {
+          "args": [
+            12,
+            18
+          ],
+          "expected": 36
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            0,
+            5
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            7,
+            11
+          ],
+          "expected": 77
+        },
+        {
+          "args": [
+            21,
+            6
+          ],
+          "expected": 42
+        },
+        {
+          "args": [
+            15,
+            25
+          ],
+          "expected": 75
+        }
+      ]
+    },
+    {
+      "task_id": "algo_fast_pow",
+      "category": "algorithmic_composition",
+      "status": "executable_v0_1",
+      "entry_fn": "fast_pow",
+      "param_types": [
+        "int",
+        "int"
+      ],
+      "return_type": "int",
+      "public_vectors": [
+        {
+          "args": [
+            2,
+            10
+          ],
+          "expected": 1024
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            5,
+            0
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            3,
+            5
+          ],
+          "expected": 243
+        },
+        {
+          "args": [
+            -2,
+            7
+          ],
+          "expected": -128
+        },
+        {
+          "args": [
+            -2,
+            8
+          ],
+          "expected": 256
+        }
+      ]
+    },
+    {
+      "task_id": "algo_collatz_steps",
+      "category": "algorithmic_composition",
+      "status": "executable_v0_1",
+      "entry_fn": "collatz",
+      "param_types": [
+        "int"
+      ],
+      "return_type": "int",
+      "public_vectors": [
+        {
+          "args": [
+            6
+          ],
+          "expected": 8
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            1
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            7
+          ],
+          "expected": 16
+        },
+        {
+          "args": [
+            19
+          ],
+          "expected": 20
+        },
+        {
+          "args": [
+            27
+          ],
+          "expected": 111
+        }
+      ]
+    },
+    {
+      "task_id": "algo_is_prime",
+      "category": "algorithmic_composition",
+      "status": "executable_v0_1",
+      "entry_fn": "is_prime",
+      "param_types": [
+        "int"
+      ],
+      "return_type": "bool",
+      "public_vectors": [
+        {
+          "args": [
+            29
+          ],
+          "expected": true
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            1
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            2
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            49
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            97
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            100
+          ],
+          "expected": false
+        }
+      ]
+    },
+    {
+      "task_id": "algo_int_sqrt",
+      "category": "algorithmic_composition",
+      "status": "executable_v0_1",
+      "entry_fn": "isqrt",
+      "param_types": [
+        "int"
+      ],
+      "return_type": "int",
+      "public_vectors": [
+        {
+          "args": [
+            50
+          ],
+          "expected": 7
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            0
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            1
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            4
+          ],
+          "expected": 2
+        },
+        {
+          "args": [
+            144
+          ],
+          "expected": 12
+        },
+        {
+          "args": [
+            143
+          ],
+          "expected": 11
+        }
+      ]
+    },
+    {
+      "task_id": "err_short_circuit_div0",
+      "category": "error_handling",
+      "status": "executable_v0_1",
+      "entry_fn": "safe_ratio_gt",
+      "param_types": [
+        "int",
+        "int",
+        "int"
+      ],
+      "return_type": "bool",
+      "public_vectors": [
+        {
+          "args": [
+            10,
+            0,
+            2
+          ],
+          "expected": false
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            10,
+            2,
+            4
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            10,
+            2,
+            5
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            -10,
+            3,
+            -4
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            0,
+            0,
+            -1
+          ],
+          "expected": false
+        }
+      ]
+    },
+    {
+      "task_id": "err_safe_div_sentinel",
+      "category": "error_handling",
+      "status": "executable_v0_1",
+      "entry_fn": "safe_div",
+      "param_types": [
+        "int",
+        "int",
+        "int"
+      ],
+      "return_type": "int",
+      "public_vectors": [
+        {
+          "args": [
+            10,
+            0,
+            -1
+          ],
+          "expected": -1
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            -9223372036854775808,
+            -1,
+            0
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            -9223372036854775808,
+            2,
+            0
+          ],
+          "expected": -4611686018427387904
+        },
+        {
+          "args": [
+            -7,
+            3,
+            99
+          ],
+          "expected": -2
+        },
+        {
+          "args": [
+            42,
+            6,
+            0
+          ],
+          "expected": 7
+        }
+      ]
+    },
+    {
+      "task_id": "err_partial_output_before_trap",
+      "category": "error_handling",
+      "status": "executable_v0_1",
+      "entry_fn": "div_trace",
+      "param_types": [
+        "int",
+        "int"
+      ],
+      "return_type": "unit",
+      "public_vectors": [
+        {
+          "args": [
+            12,
+            3
+          ],
+          "expected_stdout": "12\n4\n",
+          "expected_trap": null
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            -7,
+            3
+          ],
+          "expected_stdout": "-7\n-2\n",
+          "expected_trap": null
+        },
+        {
+          "args": [
+            9,
+            0
+          ],
+          "expected_stdout": "9\n",
+          "expected_trap": "R_ZERO"
+        }
+      ]
+    },
+    {
+      "task_id": "err_result_chain",
+      "category": "error_handling",
+      "status": "exploratory_future",
+      "entry_fn": "checked_div2",
+      "param_types": [
+        "int",
+        "int",
+        "int"
+      ],
+      "return_type": "str",
+      "public_vectors": [
+        {
+          "args": [
+            100,
+            5,
+            2
+          ],
+          "expected": "ok:10"
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            100,
+            0,
+            2
+          ],
+          "expected": "err:div0"
+        },
+        {
+          "args": [
+            100,
+            5,
+            0
+          ],
+          "expected": "err:div0"
+        },
+        {
+          "args": [
+            -25,
+            4,
+            2
+          ],
+          "expected": "ok:-3"
+        }
+      ]
+    },
+    {
+      "task_id": "err_assert_precondition",
+      "category": "error_handling",
+      "status": "exploratory_future",
+      "entry_fn": "pos_div",
+      "param_types": [
+        "int",
+        "int"
+      ],
+      "return_type": "int",
+      "public_vectors": [
+        {
+          "args": [
+            20,
+            4
+          ],
+          "expected": 5,
+          "expected_trap": null
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            15,
+            2
+          ],
+          "expected": 7,
+          "expected_trap": null
+        },
+        {
+          "args": [
+            10,
+            0
+          ],
+          "expected": null,
+          "expected_trap": "R_ASSERT"
+        },
+        {
+          "args": [
+            10,
+            -3
+          ],
+          "expected": null,
+          "expected_trap": "R_ASSERT"
+        }
+      ]
+    },
+    {
+      "task_id": "coll_map_filter_squares",
+      "category": "collections_and_transformations",
+      "status": "exploratory_future",
+      "entry_fn": "pos_squares",
+      "param_types": [
+        "list<int>"
+      ],
+      "return_type": "list<int>",
+      "public_vectors": [
+        {
+          "args": [
+            [
+              -2,
+              0,
+              3,
+              4
+            ]
+          ],
+          "expected": [
+            9,
+            16
+          ]
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            []
+          ],
+          "expected": []
+        },
+        {
+          "args": [
+            [
+              -5,
+              -1,
+              0
+            ]
+          ],
+          "expected": []
+        },
+        {
+          "args": [
+            [
+              1,
+              -3,
+              2,
+              5
+            ]
+          ],
+          "expected": [
+            1,
+            4,
+            25
+          ]
+        }
+      ]
+    },
+    {
+      "task_id": "coll_filter_reduce_sum",
+      "category": "collections_and_transformations",
+      "status": "exploratory_future",
+      "entry_fn": "sum_evens",
+      "param_types": [
+        "list<int>"
+      ],
+      "return_type": "int",
+      "public_vectors": [
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4,
+              6
+            ]
+          ],
+          "expected": 12
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            []
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            [
+              1,
+              3,
+              5
+            ]
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            [
+              -4,
+              -2,
+              3,
+              10
+            ]
+          ],
+          "expected": 4
+        }
+      ]
+    },
+    {
+      "task_id": "coll_sort_topk",
+      "category": "collections_and_transformations",
+      "status": "exploratory_future",
+      "entry_fn": "top_k",
+      "param_types": [
+        "list<int>",
+        "int"
+      ],
+      "return_type": "list<int>",
+      "public_vectors": [
+        {
+          "args": [
+            [
+              5,
+              1,
+              9,
+              3,
+              7
+            ],
+            3
+          ],
+          "expected": [
+            9,
+            7,
+            5
+          ]
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            [],
+            2
+          ],
+          "expected": []
+        },
+        {
+          "args": [
+            [
+              4,
+              2,
+              4,
+              1
+            ],
+            2
+          ],
+          "expected": [
+            4,
+            4
+          ]
+        },
+        {
+          "args": [
+            [
+              -10,
+              -2,
+              -5
+            ],
+            5
+          ],
+          "expected": [
+            -2,
+            -5,
+            -10
+          ]
+        }
+      ]
+    },
+    {
+      "task_id": "coll_group_aggregate",
+      "category": "collections_and_transformations",
+      "status": "exploratory_future",
+      "entry_fn": "sum_by_key",
+      "param_types": [
+        "list<(str,int)>"
+      ],
+      "return_type": "list<(str,int)>",
+      "public_vectors": [
+        {
+          "args": [
+            [
+              [
+                "a",
+                2
+              ],
+              [
+                "b",
+                3
+              ],
+              [
+                "a",
+                5
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "a",
+              7
+            ],
+            [
+              "b",
+              3
+            ]
+          ]
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            []
+          ],
+          "expected": []
+        },
+        {
+          "args": [
+            [
+              [
+                "z",
+                -1
+              ],
+              [
+                "a",
+                10
+              ],
+              [
+                "z",
+                4
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              "a",
+              10
+            ],
+            [
+              "z",
+              3
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "task_id": "coll_zip_dot_product",
+      "category": "collections_and_transformations",
+      "status": "exploratory_future",
+      "entry_fn": "dot",
+      "param_types": [
+        "list<int>",
+        "list<int>"
+      ],
+      "return_type": "int",
+      "public_vectors": [
+        {
+          "args": [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              4,
+              5,
+              6
+            ]
+          ],
+          "expected": 32
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            [],
+            []
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            [
+              -2,
+              3
+            ],
+            [
+              5,
+              -1
+            ]
+          ],
+          "expected": -13
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              4,
+              5
+            ]
+          ],
+          "expected": 14
+        }
+      ]
+    },
+    {
+      "task_id": "coll_find_match_tier",
+      "category": "collections_and_transformations",
+      "status": "exploratory_future",
+      "entry_fn": "find_tier",
+      "param_types": [
+        "list<int>",
+        "int"
+      ],
+      "return_type": "str",
+      "public_vectors": [
+        {
+          "args": [
+            [
+              10,
+              45,
+              120
+            ],
+            30
+          ],
+          "expected": "mid"
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            [
+              1,
+              2,
+              3
+            ],
+            10
+          ],
+          "expected": "none"
+        },
+        {
+          "args": [
+            [
+              50,
+              150,
+              200
+            ],
+            100
+          ],
+          "expected": "high"
+        },
+        {
+          "args": [
+            [],
+            0
+          ],
+          "expected": "none"
+        }
+      ]
+    },
+    {
+      "task_id": "mod_precedence_subexpr",
+      "category": "semantic_modifications",
+      "status": "executable_v0_1",
+      "entry_fn": "calc",
+      "param_types": [
+        "int"
+      ],
+      "return_type": "int",
+      "public_vectors": [
+        {
+          "args": [
+            4
+          ],
+          "expected": 17
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            0
+          ],
+          "expected": 5
+        },
+        {
+          "args": [
+            -2
+          ],
+          "expected": -1
+        },
+        {
+          "args": [
+            10
+          ],
+          "expected": 35
+        }
+      ],
+      "base_vectors": [
+        {
+          "args": [
+            4
+          ],
+          "expected": 14
+        },
+        {
+          "args": [
+            0
+          ],
+          "expected": 2
+        }
+      ]
+    },
+    {
+      "task_id": "mod_add_guard_branch",
+      "category": "semantic_modifications",
+      "status": "executable_v0_1",
+      "entry_fn": "safe_inv",
+      "param_types": [
+        "int"
+      ],
+      "return_type": "int",
+      "public_vectors": [
+        {
+          "args": [
+            5
+          ],
+          "expected": 20
+        },
+        {
+          "args": [
+            0
+          ],
+          "expected": 0
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            -4
+          ],
+          "expected": -25
+        },
+        {
+          "args": [
+            3
+          ],
+          "expected": 33
+        },
+        {
+          "args": [
+            101
+          ],
+          "expected": 0
+        }
+      ],
+      "base_vectors": [
+        {
+          "args": [
+            5
+          ],
+          "expected": 20
+        },
+        {
+          "args": [
+            -4
+          ],
+          "expected": -25
+        }
+      ]
+    },
+    {
+      "task_id": "mod_recursion_sum_squares",
+      "category": "semantic_modifications",
+      "status": "executable_v0_1",
+      "entry_fn": "sum_n",
+      "param_types": [
+        "int"
+      ],
+      "return_type": "int",
+      "public_vectors": [
+        {
+          "args": [
+            5
+          ],
+          "expected": 55
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            0
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            1
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            10
+          ],
+          "expected": 385
+        }
+      ],
+      "base_vectors": [
+        {
+          "args": [
+            5
+          ],
+          "expected": 15
+        },
+        {
+          "args": [
+            0
+          ],
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "task_id": "mod_signature_add_param",
+      "category": "semantic_modifications",
+      "status": "executable_v0_1",
+      "entry_fn": "run",
+      "param_types": [
+        "int",
+        "int"
+      ],
+      "return_type": "int",
+      "public_vectors": [
+        {
+          "args": [
+            4,
+            3
+          ],
+          "expected": 27
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            0,
+            5
+          ],
+          "expected": 5
+        },
+        {
+          "args": [
+            -3,
+            4
+          ],
+          "expected": -20
+        },
+        {
+          "args": [
+            7,
+            0
+          ],
+          "expected": 0
+        }
+      ],
+      "base_vectors": [
+        {
+          "args": [
+            4,
+            3
+          ],
+          "expected": 18
+        },
+        {
+          "args": [
+            0,
+            5
+          ],
+          "expected": 2
+        }
+      ]
+    },
+    {
+      "task_id": "mod_swap_helper_body_only",
+      "category": "semantic_modifications",
+      "status": "executable_v0_1",
+      "entry_fn": "pipeline",
+      "param_types": [
+        "int",
+        "int"
+      ],
+      "return_type": "int",
+      "public_vectors": [
+        {
+          "args": [
+            3,
+            8
+          ],
+          "expected": 16
+        }
+      ],
+      "hidden_vectors": [
+        {
+          "args": [
+            10,
+            4
+          ],
+          "expected": 20
+        },
+        {
+          "args": [
+            -2,
+            -5
+          ],
+          "expected": -4
+        },
+        {
+          "args": [
+            0,
+            0
+          ],
+          "expected": 0
+        }
+      ],
+      "base_vectors": [
+        {
+          "args": [
+            3,
+            8
+          ],
+          "expected": 22
+        },
+        {
+          "args": [
+            -2,
+            -5
+          ],
+          "expected": -14
+        }
+      ]
+    }
+  ]
+}

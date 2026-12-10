@@ -1,0 +1,61 @@
+{
+  "experiment_id": "axl-phase2-generation-plan-v1",
+  "schema": 1,
+  "execution_status": "unexecuted_pending_approval",
+  "created_utc": "2026-12-10T01:33:00Z",
+  "corpus_path": "benchmarks/phase1/corpus_phase1.json",
+  "corpus_sha256": "a693efb65fa228b37fb31df60af37397278c582f1cf39674c661bee2fb5b3fc0",
+  "partition": "eval_heldout",
+  "variants": [
+    "infija",
+    "arbol",
+    "prefija",
+    "posfija",
+    "exp01_implicit_entry",
+    "exp04_type_inferred",
+    "exp05_tokenizer_aware_ops",
+    "exp09_context_dependent",
+    "rust",
+    "python"
+  ],
+  "models": [
+    {
+      "registry_key": "openai:gpt-4o",
+      "provider": "openai",
+      "model_id": "gpt-4o",
+      "requires_paid_approval": true
+    },
+    {
+      "registry_key": "google:gemini-2.5-pro",
+      "provider": "google",
+      "model_id": "gemini-2.5-pro",
+      "requires_paid_approval": true
+    },
+    {
+      "registry_key": "anthropic:claude-sonnet",
+      "provider": "anthropic",
+      "model_id": "claude-sonnet",
+      "requires_paid_approval": true
+    },
+    {
+      "registry_key": "local:qwen2.5-coder",
+      "provider": "local_openai_compat",
+      "model_id": "qwen2.5-coder:7b",
+      "requires_paid_approval": false
+    }
+  ],
+  "context_modes": [
+    "cold_context",
+    "repeated_context"
+  ],
+  "familiarity_condition": "C1_fewshot_calibrated",
+  "replicas": 5,
+  "max_attempts": 3,
+  "temperature": 0.0,
+  "top_p": 1.0,
+  "max_output_tokens": 1024,
+  "random_seed": 20260101,
+  "timeout_seconds": 60,
+  "paid_api_calls_executed": false,
+  "notes": "UNEXECUTED Phase 2 experiment plan. Requires Codex's `axl check`/`axl run` CLI and explicit human budget approval before enabling remote GPT/Gemini/Claude adapters. Local models may run at zero API cost once an OpenAI-compatible local server is started."
+}
