@@ -11,6 +11,14 @@ La documentación bilingüe describe la implementación actual y la dirección d
 | [Investigación](research.md) | Evidencia, diseño experimental y limitaciones |
 | [Hoja de ruta](roadmap.md) | Prioridades, criterios de aceptación y contribuciones |
 
+## Motores experimentales y biblioteca de datos
+
+- [Node Engine](node-engine-alpha.md)
+- [Agente compacto](compact-agent-alpha.md)
+- [Parches estructurales](structural-patches-alpha.md)
+- [Ejecución incremental](incremental-alpha.md)
+- [Microtareas nativas de datos](data-microtasks-alpha.md)
+
 ## Referencias normativas y registros históricos
 
 Las especificaciones técnicas y los informes originales permanecen disponibles en su idioma original. Se conservan para evitar modificar silenciosamente el contrato o las mediciones históricas. Las guías de este directorio resumen el contrato actual; si un resumen discrepa, consulta la especificación y las pruebas verificadas.

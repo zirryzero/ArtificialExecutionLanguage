@@ -79,6 +79,9 @@ fn integer(v: &Json) -> Result<i64> {
 
 fn pointer(v: &Json) -> Result<&str> {
     let s = text(v)?;
+    if s.len() > 1024 {
+        return Err(error("D_LIMIT"));
+    }
     if !s.is_empty() && !s.starts_with('/') {
         return Err(error("D_PATH"));
     }
@@ -148,7 +151,7 @@ fn apply(op: &str, args: &[Json]) -> Result<Json> {
                 .iter()
                 .map(integer)
                 .collect::<Result<Vec<_>>>()?;
-            values.sort();
+            values.sort_unstable();
             json!(values)
         }
         ("sum" | "list.sum", [v]) => {

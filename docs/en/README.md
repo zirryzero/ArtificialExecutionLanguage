@@ -11,6 +11,14 @@ The bilingual documentation describes the current implementation and the researc
 | [Research](research.md) | Evidence, experiment design and limitations |
 | [Roadmap](roadmap.md) | Priorities, acceptance criteria and contributions |
 
+## Experimental engines and data library
+
+- [Node Engine](node-engine-alpha.md)
+- [Compact agent](compact-agent-alpha.md)
+- [Structural patches](structural-patches-alpha.md)
+- [Incremental execution](incremental-alpha.md)
+- [Native data microtasks](data-microtasks-alpha.md)
+
 ## Normative references and historical records
 
 The original technical specifications and reports remain available in their original language. They are preserved to avoid silently changing the contract or historical measurements. The guides in this directory summarize the current contract; if a summary conflicts with it, consult the specification and verified tests.

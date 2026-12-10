@@ -12,7 +12,9 @@ La legibilidad humana es secundaria. La meta no es la oscuridad ni el texto más
 
 ## Estado del proyecto
 
-**0.1.0 — prototipo experimental de investigación.** Los cinco frontends, la IR tipada, el verificador independiente, el intérprete determinista y el CLI están disponibles en main. Las identidades persistentes de nodos, los parches transaccionales, las sesiones persistentes, la ejecución por dependencias, las primitivas de archivos/JSON/CSV y la integración con agentes están previstas, no implementadas. El corpus de investigación no demuestra superioridad en modelos reales.
+**0.1.0 — prototipo experimental de investigación.** Los cinco frontends, la IR tipada, el verificador independiente, el intérprete determinista y el CLI están disponibles en main. Están disponibles la edición semántica experimental por sesión, los parches estructurales, el agente compacto, la caché de llamadas puras y un pipeline nativo separado de datos. La persistencia en disco, los tipos JSON y colecciones de primera clase en la IR, las primitivas de archivos/CSV y la integración MCP siguen previstas. El corpus de investigación no demuestra superioridad en modelos reales.
+
+Consulta [microtareas nativas de datos](docs/es/data-microtasks-alpha.md) y [motores experimentales](docs/es/README.md#motores-experimentales-y-biblioteca-de-datos).
 
 ## Inicio rápido
 

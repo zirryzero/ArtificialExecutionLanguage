@@ -12,7 +12,9 @@ Human readability is secondary. The goal is not obscurity or the shortest text a
 
 ## Project status
 
-**0.1.0 — experimental research prototype.** The five frontends, typed IR, independent verifier, deterministic interpreter and CLI are available on main. Persistent node identities, transactional patches, persistent sessions, dependency-aware execution, file/JSON/CSV primitives and agent integration are planned, not implemented. The research corpus is not proof of superior real-model performance.
+**0.1.0 — experimental research prototype.** The five frontends, typed IR, independent verifier, deterministic interpreter and CLI are available on main. Experimental session-local semantic edits, structural patches, the packed agent, pure-call caching and a separate native data pipeline are available. Disk persistence, first-class collection/JSON IR types, file/CSV primitives and MCP integration remain planned. The research corpus is not proof of superior real-model performance.
+
+See [native data microtasks](docs/en/data-microtasks-alpha.md) and [experimental engines](docs/en/README.md#experimental-engines-and-data-library).
 
 ## Quick start
 

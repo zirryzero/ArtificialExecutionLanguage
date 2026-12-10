@@ -1,0 +1,3 @@
+pipe [{"rows":[{"status":"ok","amount":120},{"status":"bad","amount":99},{"status":"ok","amount":80}]},[["get","/rows"],["filter","/status","ok"],["select","/amount"],["sum"]]]
+pipe ["a,b,c",[["split",","],["join","-"]]]
+get [{"name":"AXL","version":1},"/name"]
