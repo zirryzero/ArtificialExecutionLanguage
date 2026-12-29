@@ -151,8 +151,12 @@ class LocalBenchmarkRunner:
         eval_seed: int | None = None,
         require_approved_sandbox: bool = True,
         sandbox_cfg: SandboxConfig | None = None,
+        guides: dict[str, str] | None = None,
+        max_consecutive_infra_errors: int | None = None,
     ) -> None:
         self.adapter = adapter
+        self.guides = guides
+        self.max_consecutive_infra_errors = max_consecutive_infra_errors
         self.variants = list(variants)
         self.axl_bin = axl_bin or os.environ.get("AXL_BIN")
         self.context_modes = context_modes or [ContextMode.COLD_CONTEXT.value, ContextMode.REPEATED_CONTEXT.value]
@@ -282,8 +286,12 @@ class LocalBenchmarkRunner:
         holdout_sha256: str | None = None,
         partition: str = "eval_private_holdout",
         plan_only: bool = False,
+        resume_records: list[dict[str, Any]] | None = None,
     ) -> dict[str, Any]:
         """
+        Each finished episode is appended to `ledger.jsonl` immediately, so an interrupted run keeps
+        its evidence. Episodes present in `resume_records` are kept and not generated again.
+
         Execute (or emit plan-only manifest for) a local-model benchmark experiment.
         FAILS CLOSED via `SandboxEnforcementError` if `require_approved_sandbox=True` and
         the host does not provide approved Linux kernel isolation (`bwrap+prlimit`).
@@ -329,9 +337,14 @@ class LocalBenchmarkRunner:
         if self.axl_bin:
             os.environ["AXL_BIN"] = self.axl_bin
 
-        guides = _load_system_guides()
+        guides = self.guides if self.guides is not None else _load_system_guides()
         rng = random.Random(self.random_seed)
-        records: list[dict[str, Any]] = []
+        records: list[dict[str, Any]] = list(resume_records or [])
+        done = {(r["context_mode"], r["replica"], r["task_id"], r["variant"]) for r in records}
+        ledger_path = out_dir / "ledger.jsonl"
+        ledger_path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in records), encoding="utf-8")
+        consecutive_infra = 0
+        aborted_reason: str | None = None
         srv_digest = (preflight_info["server_metadata"] or {}).get("model_digest")
 
         try:
@@ -349,6 +362,9 @@ class LocalBenchmarkRunner:
                         variant_order = list(self.variants)
                         rng.shuffle(variant_order)
                         for variant in variant_order:
+                            if aborted_reason or (ctx_mode, replica, task["id"], variant) in done:
+                                continue
+                            episode: list[dict[str, Any]] = []
                             sys_prompt = guides.get(variant, DEFAULT_SYSTEM_GUIDES["infija"])
                             feedback: str | None = None
                             prev_src: str | None = None
@@ -410,7 +426,7 @@ class LocalBenchmarkRunner:
                                         timed_out=resp.timed_out,
                                         infra_error=resp.infra_error,
                                     )
-                                    records.append(rec.to_dict())
+                                    episode.append(rec.to_dict())
                                     break
 
                                 ver = verify_candidate(
@@ -463,7 +479,7 @@ class LocalBenchmarkRunner:
                                     timed_out=bool(resp.timed_out or ver.timed_out),
                                     infra_error=None,
                                 )
-                                records.append(rec.to_dict())
+                                episode.append(rec.to_dict())
 
                                 # Stop retrying on pass, unsupported surface, or infrastructure failure
                                 if ver.public_tests_passed is True or ver.outcome_category in {
@@ -474,18 +490,25 @@ class LocalBenchmarkRunner:
                                     break
                                 feedback = ver.public_feedback or f"{ver.diagnostic_phase}:{ver.diagnostic_code}"
                                 prev_src = extracted
+
+                            records.extend(episode)
+                            with ledger_path.open("a", encoding="utf-8") as fh:
+                                fh.writelines(json.dumps(r, ensure_ascii=False) + "\n" for r in episode)
+                            if episode[-1]["outcome_category"] == "infrastructure_error":
+                                consecutive_infra += 1
+                            else:
+                                consecutive_infra = 0
+                            limit = self.max_consecutive_infra_errors
+                            if limit is not None and consecutive_infra >= limit:
+                                aborted_reason = f"{consecutive_infra}_consecutive_infrastructure_errors"
         finally:
             if prev_axl_env is None:
                 os.environ.pop("AXL_BIN", None)
             else:
                 os.environ["AXL_BIN"] = prev_axl_env
 
-        ledger_path = out_dir / "ledger.jsonl"
-        ledger_path.write_text(
-            "\n".join(json.dumps(r, ensure_ascii=False) for r in records) + ("\n" if records else ""),
-            encoding="utf-8",
-        )
         summary = aggregate_attempts(records)
+        summary["aborted_reason"] = aborted_reason
         summary["experiment_id"] = experiment_id
         summary["manifest_sha256"] = hashlib.sha256(manifest_path.read_bytes()).hexdigest()
         summary_path = out_dir / "summary.json"

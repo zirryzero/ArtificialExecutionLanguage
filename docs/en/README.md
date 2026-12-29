@@ -40,3 +40,5 @@ The original technical specifications and reports remain available in their orig
 - [Direct typed graph construction (exp14)](exp14-alpha.md)
 
 - [Bounded prototypes exp19–exp24](exp19-24-alpha.md)
+
+- [Local-model pilot](live-pilot.md)
