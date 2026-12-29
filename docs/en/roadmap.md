@@ -9,11 +9,11 @@ The roadmap below incorporates the founder's AI-agent microtask and direct-repai
 | Milestone | Status | Acceptance focus |
 |---|---|---|
 | Core and five surfaces | Implemented | Verified deterministic semantics and cross-surface equivalence |
-| Local AI pilot | Preparation | Real generation, comparable guides, measured metrics and approved isolation |
+| [Local AI pilot](live-pilot.md) | Ready to run, no results | Real generation, comparable guides, measured metrics and approved isolation |
 | Radical representations | Proposed | Compare exp11–exp16 against existing baselines without selecting by bytes alone |
-| Node Engine | Proposed | Persistent IDs, atomic revisioned patches, stale rejection, no regressions |
-| Microtask Runtime | Proposed | Session isolation, correct invalidation, safe reuse of pure work |
-| Native primitives | Proposed | Typed collections, text, JSON/CSV and capability-scoped file operations |
+| Node Engine | Experimental (alpha), no disk persistence | Persistent IDs, atomic revisioned patches, stale rejection, no regressions |
+| Microtask Runtime | Experimental (alpha), partial | Session isolation, correct invalidation, safe reuse of pure work |
+| Native primitives | Experimental (alpha), outside the core | Typed collections, text, JSON/CSV and capability-scoped file operations |
 | Agent integration | Proposed | Compact protocol, SDK/API and possible MCP adapter |
 | End-to-end microtask benchmarks | Proposed | Compare full workflows with strong Python and Rust controls |
 | Native compilation | Proposed | Demonstrate benefit including compile cost and semantics equivalence |

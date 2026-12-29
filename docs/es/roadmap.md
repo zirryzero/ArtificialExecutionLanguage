@@ -9,11 +9,11 @@ La hoja de ruta incorpora la visión del fundador de microtareas para agentes y 
 | Hito | Estado | Criterio de aceptación |
 |---|---|---|
 | Núcleo y cinco superficies | Implementado | Semántica determinista verificada y equivalencia |
-| Piloto local de IA | Preparación | Generación real, guías comparables, métricas medidas y aislamiento aprobado |
+| [Piloto local de IA](live-pilot.md) | Listo para ejecutar, sin resultados | Generación real, guías comparables, métricas medidas y aislamiento aprobado |
 | Representaciones radicales | Propuesto | Comparar exp11–exp16 con controles sin seleccionar solo por bytes |
-| Node Engine | Propuesto | IDs persistentes, parches atómicos con revisión, rechazo obsoleto, sin regresiones |
-| Microtask Runtime | Propuesto | Aislamiento de sesiones, invalidación correcta, reutilización segura de trabajo puro |
-| Primitivas nativas | Propuesto | Colecciones tipadas, texto, JSON/CSV y archivos limitados por capacidades |
+| Node Engine | Experimental (alpha), sin persistencia en disco | IDs persistentes, parches atómicos con revisión, rechazo obsoleto, sin regresiones |
+| Microtask Runtime | Experimental (alpha), parcial | Aislamiento de sesiones, invalidación correcta, reutilización segura de trabajo puro |
+| Primitivas nativas | Experimental (alpha), fuera del núcleo | Colecciones tipadas, texto, JSON/CSV y archivos limitados por capacidades |
 | Integración con agentes | Propuesto | Protocolo compacto, SDK/API y posible adaptador MCP |
 | Benchmarks completos de microtareas | Propuesto | Comparar flujos completos con controles sólidos Python y Rust |
 | Compilación nativa | Propuesto | Demostrar beneficio incluyendo coste de compilación y equivalencia semántica |

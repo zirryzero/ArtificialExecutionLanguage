@@ -40,3 +40,5 @@ Las especificaciones técnicas y los informes originales permanecen disponibles 
 - [Construcción directa de grafos tipados (exp14)](exp14-alpha.md)
 
 - [Prototipos acotados exp19–exp24](exp19-24-alpha.md)
+
+- [Piloto con un modelo local](live-pilot.md)
